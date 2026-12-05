@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Culture Journey — Phuket Kids Model">
+  <title>Culture Journey — Phuket Kids Model</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../fonts.css">
+  <link rel="stylesheet" href="../social.css">
+  <link rel="stylesheet" href="../journey.css">
+  <script src="../app.js" defer></script>
+</head>
+<body>
+  <header class="container">
+    <a class="logo" href="../index.html#home" aria-label="Phuket Kids Model"><img src="../assets/logo.png" alt="Phuket Kids Model"></a>
+    <button class="menu" aria-expanded="false" aria-controls="nav">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"></path></svg>
+      <span class="sr-only" data-th="เปิดเมนู" data-en="Toggle navigation menu">เปิดเมนู</span>
+    </button>
+    <nav id="nav">
+      <a href="../index.html#home" data-th="หน้าแรก" data-en="Home">หน้าแรก</a>
+      <a href="../index.html#about" data-th="เกี่ยวกับเรา" data-en="About">เกี่ยวกับเรา</a>
+      <a href="../index.html#talents" data-th="ความสามารถ" data-en="Talents">ความสามารถ</a>
+      <a href="../index.html#opportunities" data-th="โอกาส" data-en="Opportunities">โอกาส</a>
+      <a href="../index.html#events" data-th="กิจกรรม" data-en="Events">กิจกรรม</a>
+      <a href="../journey.html" data-th="เรื่องราว" data-en="Stories">เรื่องราว</a>
+    </nav>
+    <div class="actions">
+      <button id="searchToggle" aria-controls="searchBox" aria-expanded="false">
+        <span aria-hidden="true">⌕</span>
+        <span class="sr-only" data-th="ค้นหา" data-en="Search">ค้นหา</span>
+      </button>
+      <button id="lang" aria-label="Switch language">TH | EN</button>
+      <a class="pill" href="../index.html#join" data-th="ร่วมกับเรา ↗" data-en="Join us ↗">ร่วมกับเรา ↗</a>
+    </div>
+  </header>
+  <main class="journey-main">
+    <div class="journey-breadcrumb container">
+      <a href="../index.html" data-th="หน้าแรก" data-en="Home">หน้าแรก</a><span aria-hidden="true">/</span>
+      <a href="../journey.html">Our Journey</a><span aria-hidden="true">/</span>
+      <a href="culture.html" aria-current="page">Culture</a>
+    </div>
+    <section class="journey-detail">
+      <div class="journey-detail__copy">
+        <p class="eyebrow">CULTURE JOURNEY</p>
+        <h1>Culture</h1>
+        <p data-th="วัฒนธรรม ภูมิปัญญา อัตลักษณ์ และเรื่องราวหลากหลายของชุมชนภูเก็ต" data-en="Culture, local wisdom, identity and the diverse stories of Phuket's communities.">วัฒนธรรม ภูมิปัญญา อัตลักษณ์ และเรื่องราวหลากหลายของชุมชนภูเก็ต</p>
+      </div>
+      <aside class="journey-detail__note">
+        <h2 data-th="วัฒนธรรมของชุมชนภูเก็ต" data-en="Culture in Phuket's communities">วัฒนธรรมของชุมชนภูเก็ต</h2>
+        <p data-th="สำรวจหัวข้อทางวัฒนธรรม แล้วค้นพบเรื่องราวที่ผ่านการตรวจสอบและได้รับอนุญาตให้เผยแพร่" data-en="Explore cultural topics and discover stories reviewed and approved for publication.">สำรวจหัวข้อทางวัฒนธรรม แล้วค้นพบเรื่องราวที่ผ่านการตรวจสอบและได้รับอนุญาตให้เผยแพร่</p>
+      </aside>
+    </section>
+    <div id="searchBox" class="culture-search container" hidden>
+      <label for="query" data-th="ค้นหาหมวดวัฒนธรรม" data-en="Search culture categories">ค้นหาหมวดวัฒนธรรม</label>
+      <input id="query" type="search" data-placeholder-th="เช่น มรดกทางวัฒนธรรม" data-placeholder-en="e.g. Cultural Heritage" placeholder="เช่น มรดกทางวัฒนธรรม">
+    </div>
+    <section class="journey-grid culture-categories" id="cultureCategories" aria-label="Culture categories">
+      <article class="journey-card culture-category" data-search-item="Cultural Heritage มรดกทางวัฒนธรรมและประเพณี">
+        <figure class="culture-category__media culture-category--heritage">
+          <img class="culture-category__image" src="../assets/images/journey/culture/cultural-heritage.webp" alt="ภาพขบวนแห่ประเพณีถือศีลกินผักและดอกไม้ไฟในตัวเมืองภูเก็ต" data-alt-th="ภาพขบวนแห่ประเพณีถือศีลกินผักและดอกไม้ไฟในตัวเมืองภูเก็ต" data-alt-en="A participant in Phuket Town's Vegetarian Festival procession amid fireworks." width="1280" height="1926" loading="lazy" decoding="async">
+          <figcaption class="culture-category__credit">
+            <span data-th="ภาพประกอบตัดกรอบ · ไม่ใช่กิจกรรมของ PKM:" data-en="Illustrative crop · not a PKM activity:">ภาพประกอบตัดกรอบ · ไม่ใช่กิจกรรมของ PKM:</span>
+            <a href="https://commons.wikimedia.org/wiki/File:2011_Phuket_Vegetarian_Festival_02.jpg" target="_blank" rel="noopener noreferrer">2011 Phuket Vegetarian Festival 02</a>
+            <span data-th="โดย" data-en="by">โดย</span> <a href="https://www.flickr.com/people/55510802@N06" target="_blank" rel="noopener noreferrer">Joseph Ferris III</a>
+            · <a rel="license noopener noreferrer" href="https://creativecommons.org/licenses/by/2.0/" target="_blank">CC BY 2.0</a>
+          </figcaption>
+        </figure>
+        <div class="journey-card__body">
+          <h2 data-th="มรดกทางวัฒนธรรม" data-en="Cultural Heritage">มรดกทางวัฒนธรรม</h2>
+          <p data-th="มรดกทางวัฒนธรรมและประเพณี" data-en="Cultural heritage and traditions.">มรดกทางวัฒนธรรมและประเพณี</p>
+        </div>
+      </article>
+      <article class="journey-card culture-category" data-search-item="Local Wisdom ภูมิปัญญาท้องถิ่นและงานหัตถกรรม">
+        <figure class="culture-category__media culture-category--wisdom">
+          <img class="culture-category__image" src="../assets/images/journey/culture/local-wisdom.webp" alt="ภาพก๋วยเตี๋ยวหมูซึ่งเป็นอาหารท้องถิ่นในจังหวัดภูเก็ต" data-alt-th="ภาพก๋วยเตี๋ยวหมูซึ่งเป็นอาหารท้องถิ่นในจังหวัดภูเก็ต" data-alt-en="A bowl of local pork noodle soup in Phuket, Thailand." width="1280" height="960" loading="lazy" decoding="async">
+          <figcaption class="culture-category__credit">
+            <span data-th="ภาพประกอบตัดกรอบ · ไม่ใช่กิจกรรมของ PKM:" data-en="Illustrative crop · not a PKM activity:">ภาพประกอบตัดกรอบ · ไม่ใช่กิจกรรมของ PKM:</span>
+            <a href="https://commons.wikimedia.org/wiki/File:Common_local_Thai_food._50%E0%B8%BF_(baht)_=_%241.50_(pork)_noodle_soup_in_Phuket,_Thailand.jpg" target="_blank" rel="noopener noreferrer">Common local Thai food. 50฿ (baht) = $1.50 (pork) noodle soup in Phuket, Thailand</a>
+            <span data-th="โดย" data-en="by">โดย</span> <a href="https://www.flickr.com/photos/sharonhahndarlin/" target="_blank" rel="noopener noreferrer">Sharon Hahn Darlin</a>
+            · <a rel="license noopener noreferrer" href="https://creativecommons.org/licenses/by/2.0/" target="_blank">CC BY 2.0</a>
+          </figcaption>
+        </figure>
+        <div class="journey-card__body">
+          <h2 data-th="ภูมิปัญญาท้องถิ่น" data-en="Local Wisdom">ภูมิปัญญาท้องถิ่น</h2>
+          <p data-th="ภูมิปัญญาท้องถิ่นและงานหัตถกรรม" data-en="Local wisdom and handicrafts.">ภูมิปัญญาท้องถิ่นและงานหัตถกรรม</p>
+        </div>
+      </article>
+      <article class="journey-card culture-category" data-search-item="Cultural Identity อัตลักษณ์ การแต่งกาย และวิถีชีวิต">
+        <figure class="culture-category__media culture-category--identity">
+          <img class="culture-category__image" src="../assets/images/journey/culture/cultural-identity.webp" alt="ภาพชุดบาบ๋าย่าหยาและผ้าบาติกแบบเปอรานากันจัดแสดงในร้านเสื้อผ้า" data-alt-th="ภาพชุดบาบ๋าย่าหยาและผ้าบาติกแบบเปอรานากันจัดแสดงในร้านเสื้อผ้า" data-alt-en="Peranakan kebaya and batik garments displayed in a clothing shop." width="1280" height="960" loading="lazy" decoding="async">
+          <figcaption class="culture-category__credit">
+            <span data-th="ภาพประกอบตัดกรอบ · ไม่ใช่กิจกรรมของ PKM:" data-en="Illustrative crop · not a PKM activity:">ภาพประกอบตัดกรอบ · ไม่ใช่กิจกรรมของ PKM:</span>
+            <a href="https://commons.wikimedia.org/wiki/File:PeranakanClothing_02.jpg" target="_blank" rel="noopener noreferrer">PeranakanClothing 02</a>
+            <span data-th="โดย" data-en="by">โดย</span> <a href="https://commons.wikimedia.org/wiki/User:Honeylemons" target="_blank" rel="noopener noreferrer">Honeylemons</a>
+            · <a rel="license noopener noreferrer" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank">CC BY-SA 4.0</a>
+          </figcaption>
+        </figure>
+        <div class="journey-card__body">
+          <h2 data-th="อัตลักษณ์ทางวัฒนธรรม" data-en="Cultural Identity">อัตลักษณ์ทางวัฒนธรรม</h2>
+          <p data-th="อัตลักษณ์ การแต่งกาย และวิถีชีวิต" data-en="Identity, clothing and ways of life.">อัตลักษณ์ การแต่งกาย และวิถีชีวิต</p>
+        </div>
+      </article>
+      <article class="journey-card culture-category" data-search-item="Community Stories เรื่องราวและความหลากหลายของชุมชนภูเก็ต">
+        <figure class="culture-category__media culture-category--community">
+          <img class="culture-category__image" src="../assets/images/journey/culture/community-stories.webp" alt="ผู้คนเดินชมตลาดนัดภูเก็ตบนถนนถลางในย่านเมืองเก่าภูเก็ต" data-alt-th="ผู้คนเดินชมตลาดนัดภูเก็ตบนถนนถลางในย่านเมืองเก่าภูเก็ต" data-alt-en="People visiting Phuket Weekend Market on Thalang Road in Phuket Old Town." width="1280" height="960" loading="lazy" decoding="async">
+          <figcaption class="culture-category__credit">
+            <span data-th="ภาพประกอบตัดกรอบ · ไม่ใช่กิจกรรมของ PKM:" data-en="Illustrative crop · not a PKM activity:">ภาพประกอบตัดกรอบ · ไม่ใช่กิจกรรมของ PKM:</span>
+            <a href="https://commons.wikimedia.org/wiki/File:Phuket_Weekend_Market.jpg" target="_blank" rel="noopener noreferrer">Phuket Weekend Market</a>
+            <span data-th="โดย" data-en="by">โดย</span> <a href="https://commons.wikimedia.org/wiki/User:Christophe95" target="_blank" rel="noopener noreferrer">Christophe95</a>
+            · <a rel="license noopener noreferrer" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank">CC BY-SA 4.0</a>
+          </figcaption>
+        </figure>
+        <div class="journey-card__body">
+          <h2 data-th="เรื่องราวของชุมชน" data-en="Community Stories">เรื่องราวของชุมชน</h2>
+          <p data-th="เรื่องราวและความหลากหลายของชุมชนภูเก็ต" data-en="Stories and the diversity of Phuket's communities.">เรื่องราวและความหลากหลายของชุมชนภูเก็ต</p>
+        </div>
+      </article>
+    </section>
+    <p id="empty" class="culture-no-results container" role="status" hidden data-th="ไม่พบหมวดวัฒนธรรมที่ค้นหา" data-en="No matching culture categories found.">ไม่พบหมวดวัฒนธรรมที่ค้นหา</p>
+    <section class="culture-stories" id="cultureStories" aria-labelledby="cultureStoriesTitle">
+      <div class="culture-stories__heading">
+        <p class="eyebrow">CULTURE STORIES</p>
+        <h2 id="cultureStoriesTitle" lang="en">Every culture tells a story.</h2>
+        <p lang="th">ทุกวัฒนธรรมมีเรื่องราวให้ค้นพบ</p>
+      </div>
+      <div class="culture-stories__empty" role="status">
+        <h3 data-th="ยังไม่มีเรื่องราวที่ผ่านการตรวจสอบ" data-en="No verified culture stories yet">ยังไม่มีเรื่องราวที่ผ่านการตรวจสอบ</h3>
+        <p data-th="เมื่อมีเรื่องราวหรือกิจกรรมที่ได้รับการยืนยันและอนุญาตให้เผยแพร่ จะแสดงที่นี่" data-en="Verified stories and activities approved for publication will appear here.">เมื่อมีเรื่องราวหรือกิจกรรมที่ได้รับการยืนยันและอนุญาตให้เผยแพร่ จะแสดงที่นี่</p>
+      </div>
+      <template id="cultureStoryTemplate">
+        <article class="culture-story journey-card">
+          <img class="culture-story__cover" data-story-cover alt="">
+          <div class="journey-card__body">
+            <p class="eyebrow" data-story-category></p>
+            <h3 data-story-title></h3>
+            <time class="culture-story__date" data-story-date></time>
+            <p data-story-description></p>
+            <div class="culture-story__gallery" data-story-gallery></div>
+            <video class="culture-story__video" data-story-video controls preload="none"></video>
+            <span class="journey-card__cta"><button class="pill outline" type="button" data-story-link data-th="อ่านเรื่องราว ↗" data-en="Read Story ↗">อ่านเรื่องราว ↗</button></span>
+          </div>
+        </article>
+      </template>
+    </section>
+    <div class="culture-back container">
+      <a class="pill outline" href="../journey.html" data-th="← กลับไปยังเรื่องราวของเรา" data-en="← Back to Our Journey">← กลับไปยังเรื่องราวของเรา</a>
+    </div>
+  </main>
+  <footer class="container"><span>PHUKET KIDS MODEL © 2026</span><div class="social-links"></div></footer>
+</body>
+</html>

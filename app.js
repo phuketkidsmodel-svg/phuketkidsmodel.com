@@ -1,24 +1,26 @@
 // Edit category text and colors here.
+const assetBase=new URL('.',document.currentScript.src);
 const categories=[
-  ['Music & Performance','ดนตรีและการแสดง','music','#A51D40'],
-  ['Creative Arts','ศิลปะและความคิดสร้างสรรค์','arts','#942563'],
-  ['Culture','วัฒนธรรมและภูมิปัญญา','culture','#95751C'],
-  ['Innovation','นวัตกรรมและการเรียนรู้','innovation','#126C85'],
-  ['Sports','กีฬาและสุขภาพ','sports','#A85B18'],
-  ['Other Talents','ความสามารถอื่น ๆ','other','#42752B']
+  ['Fashion','แฟชั่นและการสร้างสรรค์ลุค','fashion','#A51D40'],
+  ['Media','สื่อและงานแสดง','media','#942563'],
+  ['Music','ดนตรีและการแสดง','music','#95751C'],
+  ['Culture','วัฒนธรรมและชุมชน','culture','#126C85'],
+  ['Learning','การเรียนรู้และพัฒนาตัวเอง','learning','#A85B18'],
+  ['Community','การมีส่วนร่วมกับชุมชน','community','#42752B']
 ];
 const categoryIconPaths={
+  fashion:['M8 4 12 2l4 2 3 5-3 2-1-2v11H9V9l-1 2-3-2Z','M9 9h6'],
+  media:['M3 7h18v12H3Z','M7 3h10','M8 12l4-2 4 2-4 2Z'],
   music:['M9 18V5l12-2v13','M9 9l12-2','M5 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z','M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z'],
-  arts:['M12 20h9','M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z','m15 5 3 3'],
   culture:['M3 21h18','M6 18v-7','M10 18v-7','M14 18v-7','M18 18v-7','M4 10h16','M12 3 3 7v3h18V7Z'],
-  innovation:['M9 18h6','M10 22h4','M8.2 14.5A7 7 0 1 1 15.8 14.5c-1.1.9-1.8 2-1.8 3.5h-4c0-1.5-.7-2.6-1.8-3.5Z','M12 2v2','M4.93 4.93l1.42 1.42','M19.07 4.93l-1.42 1.42'],
-  sports:['M8 21h8','M12 17v4','M7 4h10v5a5 5 0 0 1-10 0V4Z','M7 7H4v2a4 4 0 0 0 4 4','M17 7h3v2a4 4 0 0 1-4 4'],
-  other:['m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z','m19 14 1 2.5 2.5 1-2.5 1L19 21l-1-2.5-2.5-1 2.5-1 1-2.5Z']
+  learning:['M9 18h6','M10 22h4','M8.2 14.5A7 7 0 1 1 15.8 14.5c-1.1.9-1.8 2-1.8 3.5h-4c0-1.5-.7-2.6-1.8-3.5Z','M12 2v2','M4.93 4.93l1.42 1.42','M19.07 4.93l-1.42 1.42'],
+  community:['M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2','M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z','M22 21v-2a4 4 0 0 0-3-3.87','M16 3.13a4 4 0 0 1 0 7.75']
 };
 let language='th',offset=0;
 const $=id=>document.getElementById(id);
 const cards=$('cards');
 function render(){
+  if(!cards) return;
   cards.replaceChildren();
   const q=$('query').value.trim().toLowerCase();
   const ordered=categories.slice(offset).concat(categories.slice(0,offset));
@@ -49,25 +51,45 @@ function render(){
     arrow.textContent='→';
     button.append(icon,title,description,arrow);
     button.onclick=()=>{
-      $('detailTitle').textContent=c[0];
-      $('detailText').textContent=language==='th'?`${c[1]} — รอเผยแพร่ผลงานที่ได้รับอนุญาตจากผู้ปกครอง`:'Approved portfolios will appear here.';
-      $('detail').showModal();
+      window.location.href=`journey/${c[2]}.html`;
     };
     cards.append(button);
   }
 }
 render();
-$('query').oninput=render;
-$('prev').onclick=()=>{offset=(offset+categories.length-1)%categories.length;render()};
-$('next').onclick=()=>{offset=(offset+1)%categories.length;render()};
-$('searchToggle').onclick=()=>{
-  $('searchBox').hidden=!$('searchBox').hidden;
-  if(!$('searchBox').hidden){$('talents').scrollIntoView();$('query').focus()}
+if($('query')) $('query').oninput=()=>{
+  if(cards){
+    render();
+    return;
+  }
+  const query=$('query').value.trim().toLowerCase();
+  const items=[...document.querySelectorAll('[data-search-item]')];
+  let matches=0;
+  for(const item of items){
+    const searchable=`${item.dataset.searchItem} ${item.textContent}`.toLowerCase();
+    item.hidden=!searchable.includes(query);
+    if(!item.hidden)matches++;
+  }
+  if($('empty')) $('empty').hidden=matches>0;
 };
-$('lang').onclick=()=>{
+if($('prev')) $('prev').onclick=()=>{offset=(offset+categories.length-1)%categories.length;render()};
+if($('next')) $('next').onclick=()=>{offset=(offset+1)%categories.length;render()};
+if($('searchToggle')&&$('searchBox')) $('searchToggle').onclick=()=>{
+  $('searchBox').hidden=!$('searchBox').hidden;
+  $('searchToggle').setAttribute('aria-expanded',String(!$('searchBox').hidden));
+  if(!$('searchBox').hidden){
+    ($('talents')||$('cultureCategories')||$('searchBox')).scrollIntoView();
+    $('query').focus();
+  }
+};
+if($('lang')) $('lang').onclick=()=>{
   language=language==='th'?'en':'th';
   document.documentElement.lang=language;
   document.querySelectorAll('[data-th][data-en]').forEach(el=>el.textContent=el.dataset[language]);
+  document.querySelectorAll('[data-alt-th][data-alt-en]').forEach(el=>el.alt=el.dataset[language==='th'?'altTh':'altEn']);
+  document.querySelectorAll('[data-placeholder-th][data-placeholder-en]').forEach(el=>{
+    el.placeholder=language==='th'?el.dataset.placeholderTh:el.dataset.placeholderEn;
+  });
   render();
 };
 const menu=document.querySelector('.menu');
@@ -79,8 +101,8 @@ $('nav').addEventListener('click',()=>{
   $('nav').classList.remove('open');
   menu.setAttribute('aria-expanded','false');
 });
-$('close').onclick=()=>$('detail').close();
-$('detailJoin').onclick=()=>$('detail').close();
+if($('close')) $('close').onclick=()=>$('detail').close();
+if($('detailJoin')) $('detailJoin').onclick=()=>$('detail').close();
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&$('nav').classList.contains('open')){$('nav').classList.remove('open');menu.setAttribute('aria-expanded','false');menu.focus()}});
 const socialAccounts=[
   {platform:'facebook',label:'Facebook',url:'https://www.facebook.com/PhuketKidsModel',icon:'assets/social/facebook-f.svg'},
@@ -103,12 +125,13 @@ for(const account of socialAccounts){
   link.dataset.platform=account.platform;
   link.setAttribute('aria-label',`Phuket Kids Model on ${account.label}`);
   const icon=document.createElement('img');
-  icon.src=account.icon;
+  icon.src=new URL(account.icon,assetBase).href;
   icon.alt='';
   icon.setAttribute('aria-hidden','true');
   link.append(icon);
   socialLinks.append(link);
 }
 const facebookAccount=socialAccounts.find(account=>account.platform==='facebook');
-document.querySelector('#join .pill').href=facebookAccount.url;
+const joinButton=document.querySelector('#join .pill');
+if(joinButton) joinButton.href=facebookAccount.url;
 document.querySelector('footer > span').textContent='PHUKET KIDS MODEL © 2026';
