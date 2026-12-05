@@ -1,0 +1,72 @@
+.social-links {
+  gap: 12px;
+}
+
+.social-links a {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--social-background);
+  color: #fff;
+  transition: transform 180ms ease, filter 180ms ease;
+}
+
+.social-links a[data-platform="facebook"] {
+  --social-background: #1877f2;
+}
+
+.social-links a[data-platform="instagram"] {
+  --social-background: linear-gradient(45deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5);
+}
+
+.social-links a[data-platform="x"],
+.social-links a[data-platform="tiktok"] {
+  --social-background: #000;
+}
+
+.social-links a[data-platform="youtube"] {
+  --social-background: #ff0033;
+}
+
+.social-links a[data-platform="line"] {
+  --social-background: #06c755;
+}
+
+.social-links a:hover {
+  border-color: transparent;
+  background: var(--social-background);
+  color: #fff;
+  filter: brightness(1.12);
+  transform: translateY(-2px);
+}
+
+.social-links a:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.social-links img {
+  display: block;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+
+@media (max-width: 650px) {
+  footer {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .social-links a {
+    transition: none;
+  }
+
+  .social-links a:hover {
+    transform: none;
+  }
+}
