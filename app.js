@@ -11,6 +11,7 @@ const socialAccounts=[
   {platform:'line',label:'LINE',url:null}
 ];
 const socialLinks=document.querySelector('.social-links');
+socialLinks.replaceChildren();
 socialLinks.setAttribute('role','group');
 socialLinks.setAttribute('aria-label','Social media');
 for(const account of socialAccounts){

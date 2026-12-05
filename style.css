@@ -599,8 +599,6 @@ footer {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  min-height: 96px;
-  padding-block: 22px;
   border-top: 4px solid transparent;
   border-image: var(--gradient) 1;
   color: var(--muted);
