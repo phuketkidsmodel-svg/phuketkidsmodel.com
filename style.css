@@ -342,11 +342,7 @@ h1 {
   overflow-wrap: anywhere;
 }
 
-.section,
-#about,
-#opportunities,
-#events,
-#join {
+.section {
   display: grid;
   grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
   align-content: start;
@@ -360,36 +356,15 @@ h1 {
 .section > .section-head,
 .section > #searchBox,
 .section > .cards,
-.section > #empty,
-#about > .eyebrow,
-#about > h2,
-#about > p,
-#opportunities > .eyebrow,
-#opportunities > h2,
-#opportunities > p,
-#events > .eyebrow,
-#events > h2,
-#events > p,
-#join > .eyebrow,
-#join > h2,
-#join > p,
-#join > .pill {
+.section > #empty {
   grid-column: 1 / -1;
 }
 
-.section > .eyebrow,
-#about > .eyebrow,
-#opportunities > .eyebrow,
-#events > .eyebrow,
-#join > .eyebrow {
+.section > .eyebrow {
   margin-bottom: 0;
 }
 
 .section > h2,
-#about > h2,
-#opportunities > h2,
-#events > h2,
-#join > h2,
 .section-head h2 {
   font-size: clamp(30px, 3.8vw, 52px);
   line-height: 1.12;
@@ -401,28 +376,13 @@ h1 {
   font-family: var(--font-en), var(--font-th);
 }
 
-#about > h2 {
-  margin-bottom: 18px;
-  color: #fff;
-  letter-spacing: -0.035em;
-}
-
-#about > h2::after {
-  content: none;
-}
-
-.section > p:not(.eyebrow),
-#about > p:not(.eyebrow),
-#opportunities > p:not(.eyebrow),
-#events > p:not(.eyebrow),
-#join > p:not(.eyebrow) {
+.section:not(.lower-section) > p:not(.eyebrow) {
   grid-column: span 8;
   max-width: 72ch;
   color: var(--muted);
 }
 
-.section > .pill,
-#join > .pill {
+.section:not(.lower-section) > .pill {
   grid-column: 1 / -1;
   justify-self: start;
 }
@@ -583,9 +543,9 @@ input {
   inset: 0 var(--container-gutter);
   border-radius: 24px;
   background:
-    radial-gradient(ellipse at 18% 20%, rgb(0 185 229 / 12%), transparent 38%),
-    radial-gradient(ellipse at 82% 78%, rgb(216 43 141 / 12%), transparent 40%),
-    radial-gradient(ellipse at 68% 12%, rgb(114 188 57 / 10%), transparent 34%),
+    radial-gradient(ellipse at 18% 20%, rgb(0 185 229 / 10%), transparent 38%),
+    radial-gradient(ellipse at 82% 78%, rgb(216 43 141 / 10%), transparent 40%),
+    radial-gradient(ellipse at 68% 12%, rgb(114 188 57 / 8%), transparent 34%),
     #181c25;
   content: "";
 }
@@ -601,6 +561,7 @@ input {
 .signature h2 {
   font-family: var(--font-en), var(--font-th);
   margin-bottom: 10px;
+  color: #fff;
   font-size: clamp(34px, 4.4vw, 60px);
   line-height: 1;
   letter-spacing: -0.04em;
@@ -637,14 +598,44 @@ input {
   border-radius: 24px;
 }
 
+.signature {
+  margin-top: 24px;
+}
+
+.signature + .lower-section,
+.lower-section + .lower-section {
+  margin-top: 24px;
+}
+
+.signature > div > .eyebrow,
+.lower-section > .eyebrow {
+  margin-bottom: 6px;
+  text-align: center;
+}
+
+.signature > div > .eyebrow::after,
+.lower-section > .eyebrow::after {
+  display: block;
+  width: 48px;
+  height: 4px;
+  margin: 8px auto 0;
+  border-radius: 99px;
+  background: var(--gradient);
+  content: "";
+}
+
 .lower-section {
   position: relative;
   isolation: isolate;
-  align-content: center;
+  display: flex;
+  flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 24px;
   padding: 48px 32px;
   text-align: center;
+  width: 100%;
+  min-width: 0;
   scroll-margin-top: 20px;
 }
 
@@ -657,12 +648,39 @@ input {
   content: "";
 }
 
+#about.lower-section::before {
+  background:
+    radial-gradient(ellipse at 18% 20%, rgb(0 185 229 / 8%), transparent 38%),
+    radial-gradient(ellipse at 82% 78%, rgb(114 188 57 / 7%), transparent 40%),
+    #181c25;
+}
+
+#opportunities.lower-section::before {
+  background:
+    radial-gradient(ellipse at 50% 20%, rgb(255 196 0 / 8%), transparent 42%),
+    #181c25;
+}
+
+#events.lower-section::before {
+  background:
+    radial-gradient(ellipse at 20% 20%, rgb(22 139 194 / 8%), transparent 38%),
+    radial-gradient(ellipse at 80% 80%, rgb(216 43 141 / 7%), transparent 40%),
+    #181c25;
+}
+
+#join.lower-section::before {
+  background:
+    radial-gradient(ellipse at 20% 80%, rgb(216 43 141 / 8%), transparent 38%),
+    radial-gradient(ellipse at 80% 20%, rgb(255 133 21 / 7%), transparent 40%),
+    #181c25;
+}
+
 .lower-section > .eyebrow,
 .lower-section > h2,
-.lower-section > p,
-.lower-section > .pill {
-  grid-column: 1 / -1;
-  justify-self: center;
+.lower-section > p {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
 }
 
 .lower-section > h2 {
@@ -672,24 +690,28 @@ input {
 }
 
 .lower-section > h2::after {
-  display: block;
-  width: 100px;
-  height: 4px;
-  margin: 12px auto 0;
-  border-radius: 99px;
-  background: var(--gradient);
-  content: "";
+  content: none;
 }
 
 .lower-section > p:not(.eyebrow) {
-  max-width: 72ch;
-  margin: 0;
+  width: 100%;
+  max-width: 720px;
+  margin: 12px auto 0;
   color: var(--muted);
   text-align: center;
 }
 
-.lower-section > .pill {
-  width: auto;
+.lower-section__cta {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  margin-top: 20px;
+}
+
+.lower-section__cta .pill {
+  max-width: 100%;
   background: #fff;
   color: #181c25;
 }
@@ -699,6 +721,7 @@ footer {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
+  margin-top: 40px;
   border-top: 4px solid transparent;
   border-image: var(--gradient) 1;
   color: var(--muted);
@@ -736,6 +759,15 @@ dialog::backdrop {
     --container-gutter: 32px;
     --content-gap: 20px;
     --grid-columns: 8;
+  }
+
+  .signature {
+    margin-top: 20px;
+  }
+
+  .signature + .lower-section,
+  .lower-section + .lower-section {
+    margin-top: 20px;
   }
 
   .lower-section {
@@ -797,11 +829,7 @@ dialog::backdrop {
     grid-column: span 4;
   }
 
-  .section > p:not(.eyebrow),
-  #about > p:not(.eyebrow),
-  #opportunities > p:not(.eyebrow),
-  #events > p:not(.eyebrow),
-  #join > p:not(.eyebrow) {
+  .section:not(.lower-section) > p:not(.eyebrow) {
     grid-column: span 6;
   }
 
@@ -815,6 +843,15 @@ dialog::backdrop {
     --container-gutter: 20px;
     --content-gap: 16px;
     --grid-columns: 4;
+  }
+
+  .signature {
+    margin-top: 16px;
+  }
+
+  .signature + .lower-section,
+  .lower-section + .lower-section {
+    margin-top: 16px;
   }
 
   header {
@@ -887,21 +924,13 @@ dialog::backdrop {
     grid-column: span 2;
   }
 
-  .section,
-  #about,
-  #opportunities,
-  #events,
-  #join {
+  .section {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 12px 16px;
     padding-block: 40px;
   }
 
-  .section > p:not(.eyebrow),
-  #about > p:not(.eyebrow),
-  #opportunities > p:not(.eyebrow),
-  #events > p:not(.eyebrow),
-  #join > p:not(.eyebrow) {
+  .section:not(.lower-section) > p:not(.eyebrow) {
     grid-column: 1 / -1;
   }
 
