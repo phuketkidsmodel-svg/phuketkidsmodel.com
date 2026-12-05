@@ -401,6 +401,16 @@ h1 {
   font-family: var(--font-en), var(--font-th);
 }
 
+#about > h2 {
+  margin-bottom: 18px;
+  color: #fff;
+  letter-spacing: -0.035em;
+}
+
+#about > h2::after {
+  content: none;
+}
+
 .section > p:not(.eyebrow),
 #about > p:not(.eyebrow),
 #opportunities > p:not(.eyebrow),
@@ -471,37 +481,27 @@ h1 {
 }
 
 .card {
-  position: relative;
-  isolation: isolate;
   display: flex;
   grid-column: span 2;
   flex-direction: column;
   align-items: flex-start;
   min-width: 0;
-  min-height: clamp(190px, 18vw, 230px);
-  overflow: hidden;
-  padding: 16px;
+  height: 200px;
+  padding: 20px;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: 20px;
   background: var(--card-color);
   color: #fff;
   text-align: left;
-  transition: transform 180ms ease;
-}
-
-.card::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background:
-    linear-gradient(90deg, var(--card-color) 0%, transparent 100%),
-    linear-gradient(0deg, #0008, transparent),
-    var(--photo) right center / auto 100% no-repeat;
-  content: "";
+  transition: filter 180ms ease;
 }
 
 .card:hover {
-  transform: translateY(-3px);
+  filter: brightness(1.08);
+}
+
+.card:focus-visible {
+  outline: 3px solid #fff;
 }
 
 .card strong {
@@ -509,25 +509,37 @@ h1 {
   font-size: clamp(16px, 1.35vw, 20px);
   line-height: 1.2;
   overflow-wrap: anywhere;
-  text-shadow: 0 1px 5px #0008;
 }
 
 .card small {
   font-size: 12px;
   overflow-wrap: anywhere;
-  text-shadow: 0 1px 5px #000;
 }
 
 .card .icon {
-  font-size: 28px;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
 }
 
 .card .arrow {
+  display: grid;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
   margin-top: auto;
-  padding: 0 8px;
+  padding: 0;
   border: 1px solid #fff;
   border-radius: 50%;
+  color: #fff;
   font-size: 20px;
+  line-height: 1;
+  place-items: center;
 }
 
 #searchBox {
@@ -556,42 +568,130 @@ input {
 .signature {
   position: relative;
   isolation: isolate;
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
   align-items: center;
-  min-height: 360px;
-  padding-block: 40px;
+  gap: var(--content-gap);
+  overflow: hidden;
+  padding-block: 28px;
+  border-radius: 24px;
 }
 
 .signature::before {
   position: absolute;
   z-index: -1;
   inset: 0 var(--container-gutter);
-  border-radius: 26px;
+  border-radius: 24px;
   background:
-    linear-gradient(90deg, #10131ef2 12%, #10131eaa 56%, #10131e22 100%),
-    url("assets/owner.jpg") right center / auto 100% no-repeat,
-    #10131e;
+    radial-gradient(ellipse at 18% 20%, rgb(0 185 229 / 12%), transparent 38%),
+    radial-gradient(ellipse at 82% 78%, rgb(216 43 141 / 12%), transparent 40%),
+    radial-gradient(ellipse at 68% 12%, rgb(114 188 57 / 10%), transparent 34%),
+    #181c25;
   content: "";
 }
 
 .signature > div {
-  max-width: 560px;
+  position: relative;
+  grid-column: 1 / -1;
+  width: min(100%, 760px);
+  margin-inline: auto;
+  text-align: center;
 }
 
 .signature h2 {
   font-family: var(--font-en), var(--font-th);
-  margin-bottom: 14px;
-  font-size: clamp(34px, 4.8vw, 64px);
+  margin-bottom: 10px;
+  font-size: clamp(34px, 4.4vw, 60px);
   line-height: 1;
   letter-spacing: -0.04em;
 }
 
+.signature-gradient {
+  background: var(--gradient);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.signature h3 {
+  margin-bottom: 8px;
+  font-size: clamp(22px, 2.2vw, 30px);
+  color: #fff;
+}
+
 .signature p {
-  color: var(--muted);
+  color: #fff;
 }
 
 .signature .outline {
-  border-color: var(--yellow);
+  border: 0;
+}
+
+.signature .pill {
+  background: #fff;
+  color: #181c25;
+}
+
+.signature,
+.lower-section {
+  border-radius: 24px;
+}
+
+.lower-section {
+  position: relative;
+  isolation: isolate;
+  align-content: center;
+  align-items: center;
+  gap: 24px;
+  padding: 48px 32px;
+  text-align: center;
+  scroll-margin-top: 20px;
+}
+
+.lower-section::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 var(--container-gutter);
+  border-radius: 24px;
+  background: #181c25;
+  content: "";
+}
+
+.lower-section > .eyebrow,
+.lower-section > h2,
+.lower-section > p,
+.lower-section > .pill {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+
+.lower-section > h2 {
+  margin: 0;
+  color: #fff;
+  letter-spacing: -0.035em;
+}
+
+.lower-section > h2::after {
+  display: block;
+  width: 100px;
+  height: 4px;
+  margin: 12px auto 0;
+  border-radius: 99px;
+  background: var(--gradient);
+  content: "";
+}
+
+.lower-section > p:not(.eyebrow) {
+  max-width: 72ch;
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.lower-section > .pill {
+  width: auto;
+  background: #fff;
+  color: #181c25;
 }
 
 footer {
@@ -636,6 +736,11 @@ dialog::backdrop {
     --container-gutter: 32px;
     --content-gap: 20px;
     --grid-columns: 8;
+  }
+
+  .lower-section {
+    gap: 24px;
+    padding: 40px 24px;
   }
 
   header {
@@ -700,8 +805,8 @@ dialog::backdrop {
     grid-column: span 6;
   }
 
-  .card {
-    min-height: 200px;
+  .cards {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
 
@@ -816,25 +921,28 @@ dialog::backdrop {
 
   .cards {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
+    gap: 16px;
   }
 
   .card {
     grid-column: span 2;
-    min-height: 190px;
-    padding: 14px;
   }
 
   .signature {
-    min-height: 340px;
-    padding-block: 32px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding-block: 28px;
   }
 
   .signature::before {
     background:
-      linear-gradient(90deg, #10131ef5 0%, #10131ebd 65%, #10131e77 100%),
-      url("assets/owner.jpg") right center / auto 100% no-repeat,
-      #10131e;
+      radial-gradient(ellipse at 18% 20%, rgb(0 185 229 / 8%), transparent 34%),
+      radial-gradient(ellipse at 82% 78%, rgb(216 43 141 / 8%), transparent 36%),
+      #181c25;
+  }
+
+  .lower-section {
+    gap: 16px;
+    padding: 32px 20px;
   }
 
   footer {
@@ -850,6 +958,14 @@ dialog::backdrop {
   .hero .buttons .pill {
     width: 100%;
   }
+
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .card {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 375px) {
@@ -861,9 +977,5 @@ dialog::backdrop {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-
-  .card:hover {
-    transform: none;
   }
 }
