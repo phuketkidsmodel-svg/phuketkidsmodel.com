@@ -4,7 +4,7 @@ let language='th',offset=0;const $=id=>document.getElementById(id);const cards=$
 const socialAccounts=[
   {platform:'facebook',label:'Facebook',url:'https://www.facebook.com/PhuketKidsModel',icon:'assets/social/facebook-f.svg'},
   {platform:'instagram',label:'Instagram',url:'https://www.instagram.com/phuketkidsmodel/',icon:'assets/social/instagram.svg'},
-  {platform:'x',label:'X',url:null},
+  {platform:'x',label:'X',url:'https://x.com/phuketkidsmodel',icon:'assets/social/x-twitter.svg'},
   {platform:'youtube',label:'YouTube',url:'https://www.youtube.com/@phuketkidsmodel3503',icon:'assets/social/youtube.svg'},
   {platform:'tiktok',label:'TikTok',url:null},
   {platform:'line',label:'LINE',url:null}
