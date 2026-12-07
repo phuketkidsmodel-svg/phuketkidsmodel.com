@@ -102,5 +102,35 @@ window.PKM_API = {
   },
   adminMembers() {
     return this.request('/api/admin/members');
+  },
+  adminPortfolios() {
+    return this.request('/api/admin/portfolios');
+  },
+  adminMedia() {
+    return this.request('/api/admin/media');
+  },
+  adminSetMediaStatus(id, status) {
+    return this.request(`/api/admin/media/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status })
+    });
+  },
+  adminMemberships() {
+    return this.request('/api/admin/memberships');
+  },
+  adminPayments() {
+    return this.request('/api/admin/payments');
+  },
+  adminProjects() {
+    return this.request('/api/admin/employer-requests');
+  },
+  adminShortlists() {
+    return this.request('/api/admin/shortlists');
+  },
+  adminConsents() {
+    return this.request('/api/admin/consents');
+  },
+  adminAudit() {
+    return this.request('/api/admin/audit');
   }
 };

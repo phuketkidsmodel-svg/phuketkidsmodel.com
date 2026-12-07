@@ -11,7 +11,7 @@ The static site includes preview surfaces for:
 - Public digital talent portfolio layout for approved member profiles
 - Admin dashboard, member data, portfolio, membership, payment, employer, consent and report views
 
-The existing pages are frontend previews. When served by `server.js`, registration, login, profile updates, requests and media uploads use the SQLite backend. Browser-only storage remains a fallback for static deployments; it is not a substitute for server authentication or consent records.
+Member-facing pages include preview behavior. When served by `server.js`, registration, login, profile updates, requests and media uploads use the SQLite backend. Browser-only storage remains a fallback for static deployments; it is not a substitute for server authentication or consent records. The admin console is server-backed and requires an authenticated admin account.
 
 ## Backend setup
 
@@ -31,6 +31,10 @@ The backend provides:
 - Role-based admin API endpoints
 - Signed Stripe checkout and webhook hooks
 - Local media upload storage
+
+### Admin console
+
+Open `admin.html` through the running backend and sign in with an account whose role is `admin`. The dashboard and its member, portfolio, media, payment, employer request, shortlist, consent, and audit views load from protected admin APIs. Unauthenticated requests receive `401`; other roles receive `403`. Admins can approve or reject pending media from the Media view. Settings are informational; sensitive server configuration remains outside the browser.
 
 ### Member data hierarchy
 

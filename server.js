@@ -529,11 +529,79 @@ app.post('/api/payments/checkout', requireAuth, async (req, res, next) => {
 });
 
 app.get('/api/admin/dashboard', requireAuth, requireRole('admin'), (req, res) => {
+  const memberStats = db.prepare(`
+    SELECT COUNT(*) AS total,
+      COALESCE(SUM(CASE WHEN u.active=1 THEN 1 ELSE 0 END),0) AS active,
+      COALESCE(SUM(CASE WHEN p.consent_status='pending' THEN 1 ELSE 0 END),0) AS pending
+    FROM users u LEFT JOIN member_profiles p ON p.user_id=u.id
+    WHERE u.role='member'
+  `).get();
+  const membershipOverview = db.prepare(`
+    SELECT COALESCE(mp.name,m.plan) AS plan, m.status, COUNT(*) AS count
+    FROM memberships m
+    LEFT JOIN membership_plans mp ON mp.id=m.plan_id
+    GROUP BY COALESCE(mp.name,m.plan),m.status
+    ORDER BY plan,m.status
+  `).all();
+  const memberGrowth = db.prepare(`
+    WITH RECURSIVE months(month,step) AS (
+      SELECT strftime('%Y-%m','now','start of month','-5 months'),0
+      UNION ALL
+      SELECT strftime('%Y-%m',month||'-01','+1 month'),step+1 FROM months WHERE step<5
+    )
+    SELECT months.month,COUNT(users.id) AS count
+    FROM months LEFT JOIN users
+      ON strftime('%Y-%m',users.created_at)=months.month AND users.role='member'
+    GROUP BY months.month ORDER BY months.month
+  `).all();
+  const recentApplications = db.prepare(`
+    SELECT u.display_name,u.email,u.created_at,p.consent_status,
+      COALESCE((SELECT status FROM memberships WHERE user_id=u.id ORDER BY created_at DESC LIMIT 1),'not_started') AS membership_status
+    FROM users u LEFT JOIN member_profiles p ON p.user_id=u.id
+    WHERE u.role='member' ORDER BY u.created_at DESC LIMIT 5
+  `).all();
+  const upcomingRenewals = db.prepare(`
+    SELECT m.id,m.plan,m.renews_at,u.display_name,u.email
+    FROM memberships m JOIN users u ON u.id=m.user_id
+    WHERE m.status='active' AND m.renews_at BETWEEN date('now') AND date('now','+30 days')
+    ORDER BY m.renews_at ASC LIMIT 5
+  `).all();
+  const portfolioUpdates = db.prepare(`
+    SELECT year,status,COUNT(*) AS count
+    FROM portfolio_versions
+    GROUP BY year,status ORDER BY year DESC,status
+  `).all();
+  const recentEmployerRequests = db.prepare(`
+    SELECT organization,talent_type,status,created_at
+    FROM project_requests ORDER BY created_at DESC LIMIT 5
+  `).all();
+  const storageByFolder = db.prepare(`
+    SELECT COALESCE(folder,'other') AS folder,COUNT(*) AS files,COALESCE(SUM(size_bytes),0) AS bytes
+    FROM media GROUP BY COALESCE(folder,'other')
+    ORDER BY folder
+  `).all();
+  const storageTotal = db.prepare(`
+    SELECT COUNT(*) AS files,COALESCE(SUM(size_bytes),0) AS bytes FROM media
+  `).get();
+  const systemNotifications = db.prepare(`
+    SELECT notification_type,title,body,read_at,created_at
+    FROM notifications WHERE user_id=? ORDER BY created_at DESC LIMIT 5
+  `).all(req.session.user.id);
   res.json({
     members: db.prepare(`SELECT COUNT(*) AS count FROM users WHERE role IN ('member','guardian')`).get().count,
     mediaPending: db.prepare(`SELECT COUNT(*) AS count FROM media WHERE status='pending'`).get().count,
     employerRequestsPending: db.prepare(`SELECT COUNT(*) AS count FROM project_requests WHERE status='pending'`).get().count,
-    payments: db.prepare(`SELECT COUNT(*) AS count FROM payments`).get().count
+    payments: db.prepare(`SELECT COUNT(*) AS count FROM payments`).get().count,
+    memberStats,
+    membershipOverview,
+    memberGrowth,
+    recentApplications,
+    upcomingRenewals,
+    portfolioUpdates,
+    recentEmployerRequests,
+    storageByFolder,
+    storageTotal,
+    systemNotifications
   });
 });
 
@@ -544,6 +612,30 @@ app.get('/api/admin/members', requireAuth, requireRole('admin'), (req, res) => {
     ORDER BY u.created_at DESC
   `).all();
   res.json({ members: rows });
+});
+
+app.get('/api/admin/portfolios', requireAuth, requireRole('admin'), (req, res) => {
+  const rows = db.prepare(`
+    SELECT v.id,v.year,v.version_label,v.status,v.created_at,u.display_name AS member_name,
+      (SELECT COUNT(*) FROM portfolio_media pm WHERE pm.portfolio_version_id=v.id) AS media_count,
+      (SELECT COUNT(*) FROM achievements a WHERE a.portfolio_version_id=v.id) AS achievement_count,
+      (SELECT COUNT(*) FROM training_records t WHERE t.portfolio_version_id=v.id) AS training_count
+    FROM portfolio_versions v
+    JOIN member_profiles p ON p.id=v.member_profile_id
+    JOIN users u ON u.id=p.user_id
+    ORDER BY v.year DESC,v.created_at DESC
+  `).all();
+  res.json({ portfolios: rows });
+});
+
+app.get('/api/admin/media', requireAuth, requireRole('admin'), (req, res) => {
+  const rows = db.prepare(`
+    SELECT m.id,m.kind,m.original_name,m.mime_type,m.size_bytes,m.portfolio_year,m.folder,m.status,m.created_at,
+      u.display_name AS member_name
+    FROM media m JOIN users u ON u.id=m.user_id
+    ORDER BY m.created_at DESC LIMIT 200
+  `).all();
+  res.json({ media: rows });
 });
 
 app.patch('/api/admin/media/:id', requireAuth, requireRole('admin'), (req, res) => {
@@ -567,6 +659,16 @@ app.get('/api/admin/memberships', requireAuth, requireRole('admin'), (req, res) 
 app.get('/api/admin/employer-requests', requireAuth, requireRole('admin'), (req, res) => {
   const rows = db.prepare(`SELECT * FROM project_requests ORDER BY created_at DESC`).all();
   res.json({ requests: rows });
+});
+
+app.get('/api/admin/shortlists', requireAuth, requireRole('admin'), (req, res) => {
+  const rows = db.prepare(`
+    SELECT s.id,s.name,s.status,s.created_at,e.organization,
+      (SELECT COUNT(*) FROM shortlist_members sm WHERE sm.shortlist_id=s.id AND sm.status='active') AS member_count
+    FROM talent_shortlists s JOIN employer_accounts e ON e.id=s.employer_account_id
+    ORDER BY s.created_at DESC
+  `).all();
+  res.json({ shortlists: rows });
 });
 
 app.get('/api/admin/consents', requireAuth, requireRole('admin'), (req, res) => {

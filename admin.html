@@ -1,31 +1,113 @@
 <!doctype html>
-<html lang="th">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Admin Back Office — Phuket Kids Model</title>
+  <meta name="robots" content="noindex,nofollow">
+  <title>PKM Admin — Phuket Kids Model</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="social.css">
   <link rel="stylesheet" href="features.css">
+  <link rel="stylesheet" href="admin.css">
   <script src="app.js" defer></script>
   <script src="features-api.js" defer></script>
   <script src="features.js" defer></script>
+  <script src="admin-dashboard.js" defer></script>
 </head>
 <body>
-  <header class="container"><a class="logo" href="index.html#home"><img src="assets/branding/phuket-kids-model-logo.png" alt="Phuket Kids Model"></a><button class="menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"></path></svg></button><nav id="nav"><a href="index.html">หน้าแรก</a><a href="membership.html">Membership</a><a href="member-portal.html">Member Portal</a></nav><div class="actions"><button id="lang">TH | EN</button></div></header>
+  <header class="container">
+    <a class="logo" href="index.html#home" aria-label="Phuket Kids Model">
+      <img src="assets/branding/phuket-kids-model-logo.png" alt="Phuket Kids Model">
+    </a>
+    <button class="menu" aria-expanded="false" aria-controls="nav">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"></path></svg>
+      <span class="sr-only">Open menu</span>
+    </button>
+    <nav id="nav">
+      <a href="index.html">Home</a>
+      <a href="membership.html">Membership</a>
+      <a href="member-portal.html">Member Portal</a>
+    </nav>
+  </header>
   <main class="feature-page">
     <div class="feature-shell" data-default-route="dashboard">
-      <aside class="feature-sidebar"><h2>Admin Back Office</h2><nav class="feature-nav"><a href="#dashboard" data-feature-link="dashboard" aria-current="page">Dashboard</a><a href="#members" data-feature-link="members">Member Database</a><a href="#portfolios" data-feature-link="portfolios">Portfolio Management</a><a href="#memberships" data-feature-link="memberships">Membership Management</a><a href="#payments" data-feature-link="payments">Payment Management</a><a href="#requests" data-feature-link="requests">Employer Requests</a><a href="#consent" data-feature-link="consent">Consent Management</a><a href="#reports" data-feature-link="reports">Reports</a></nav></aside>
-      <div class="feature-main">
-        <section class="feature-route is-active" data-feature-route="dashboard" id="dashboard"><div class="feature-heading"><div><p class="eyebrow">ADMIN</p><h1>Dashboard</h1></div><p>Static operational preview. Real administration requires role-based authenticated access.</p></div><div class="feature-grid"><article class="feature-stat"><strong>0</strong><span>Members in preview database</span></article><article class="feature-stat"><strong>0</strong><span>Portfolio approvals due</span></article><article class="feature-stat"><strong>0</strong><span>Employer requests due</span></article></div></section>
-        <section class="feature-route" data-feature-route="members" id="members" hidden><div class="feature-heading"><div><p class="eyebrow">MEMBER DATABASE</p><h1>Members</h1></div></div><div class="feature-toolbar"><input data-pkm-search type="search" placeholder="Search members"><select><option>All statuses</option><option>Active</option><option>Pending</option></select></div><div class="feature-table-wrap"><table class="feature-table"><thead><tr><th>Name</th><th>Talent</th><th>Status</th><th>Consent</th></tr></thead><tbody><tr data-pkm-filter-row><td>No preview records</td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div></section>
-        <section class="feature-route" data-feature-route="portfolios" id="portfolios" hidden><div class="feature-heading"><div><p class="eyebrow">PORTFOLIO MANAGEMENT</p><h1>Review queue</h1></div></div><div class="feature-note">Portfolio approval queue is empty. Add backend review, audit, watermark and consent controls before production use.</div></section>
-        <section class="feature-route" data-feature-route="memberships" id="memberships" hidden><div class="feature-heading"><div><p class="eyebrow">MEMBERSHIP MANAGEMENT</p><h1>Plans and status</h1></div></div><div class="feature-grid"><article class="feature-card"><h2>Young Talent</h2><p>0 preview members</p></article><article class="feature-card"><h2>Creative Member</h2><p>0 preview members</p></article><article class="feature-card"><h2>Family Support</h2><p>0 preview members</p></article></div></section>
-        <section class="feature-route" data-feature-route="payments" id="payments" hidden><div class="feature-heading"><div><p class="eyebrow">PAYMENT MANAGEMENT</p><h1>Transactions</h1></div></div><div class="feature-note">No payment processor or transaction storage is configured. Do not collect card or banking details on this static site.</div></section>
-        <section class="feature-route" data-feature-route="requests" id="requests" hidden><div class="feature-heading"><div><p class="eyebrow">EMPLOYER REQUESTS</p><h1>Requests</h1></div></div><div class="feature-note">No employer requests are stored in this preview.</div></section>
-        <section class="feature-route" data-feature-route="consent" id="consent" hidden><div class="feature-heading"><div><p class="eyebrow">CONSENT MANAGEMENT</p><h1>Guardian consents</h1></div></div><div class="feature-note">Consent records require a secure audit trail, guardian identity verification and expiry handling.</div></section>
-        <section class="feature-route" data-feature-route="reports" id="reports" hidden><div class="feature-heading"><div><p class="eyebrow">REPORTS</p><h1>Operational reports</h1></div></div><div class="feature-grid"><article class="feature-card"><h2>Membership report</h2><p>No verified data.</p></article><article class="feature-card"><h2>Privacy report</h2><p>No verified data.</p></article><article class="feature-card"><h2>Opportunity report</h2><p>No verified data.</p></article></div></section>
+      <aside class="feature-sidebar">
+        <h2>PKM Admin</h2>
+        <nav class="feature-nav" aria-label="Admin navigation">
+          <a href="#dashboard" data-feature-link="dashboard" aria-current="page">Dashboard</a>
+          <a href="#members" data-feature-link="members">Members</a>
+          <a href="#portfolios" data-feature-link="portfolios">Portfolios</a>
+          <a href="#media" data-feature-link="media">Media</a>
+          <a href="#payments" data-feature-link="payments">Payments</a>
+          <a href="#projects" data-feature-link="projects">Projects</a>
+          <a href="#shortlists" data-feature-link="shortlists">Shortlists</a>
+          <a href="#consents" data-feature-link="consents">Consents</a>
+          <a href="#reports" data-feature-link="reports">Reports</a>
+          <a href="#settings" data-feature-link="settings">Settings</a>
+        </nav>
+      </aside>
+      <div class="feature-main admin-main">
+        <section class="feature-route is-active" data-feature-route="dashboard" id="dashboard">
+          <div class="admin-page-heading">
+            <div><p class="eyebrow">PHUKET KIDS MODEL</p><h1>Admin Dashboard</h1></div>
+            <div class="admin-account"><span>ADMIN ACCOUNT</span><strong id="admin-account-name">Checking session…</strong></div>
+          </div>
+          <p class="admin-status" id="admin-dashboard-status" role="status">Loading dashboard data…</p>
+          <div class="admin-kpis">
+            <article class="feature-stat"><span>Total Members</span><strong id="admin-total-members">—</strong></article>
+            <article class="feature-stat"><span>Active Accounts</span><strong id="admin-active-members">—</strong></article>
+            <article class="feature-stat"><span>Pending Consent</span><strong id="admin-pending-members">—</strong></article>
+          </div>
+          <div class="admin-dashboard-grid">
+            <section class="admin-widget"><h2>Membership Overview</h2><div class="feature-table-wrap"><table class="feature-table"><thead><tr><th>Plan</th><th>Status</th><th>Members</th></tr></thead><tbody id="admin-membership-overview"></tbody></table></div></section>
+            <section class="admin-widget"><h2>Member Growth · Last 6 Months</h2><div class="admin-growth-chart" id="admin-member-growth" role="img" aria-label="Member growth over the last six months"></div></section>
+            <section class="admin-widget"><h2>Recent Applications</h2><div class="feature-table-wrap"><table class="feature-table"><thead><tr><th>Member</th><th>Consent</th><th>Applied</th></tr></thead><tbody id="admin-recent-applications"></tbody></table></div></section>
+            <section class="admin-widget"><h2>Upcoming Renewals · 30 Days</h2><div class="feature-table-wrap"><table class="feature-table"><thead><tr><th>Member</th><th>Plan</th><th>Renewal</th></tr></thead><tbody id="admin-upcoming-renewals"></tbody></table></div></section>
+            <section class="admin-widget"><h2>Portfolio Update Status</h2><div class="feature-table-wrap"><table class="feature-table"><thead><tr><th>Year</th><th>Status</th><th>Portfolios</th></tr></thead><tbody id="admin-portfolio-updates"></tbody></table></div></section>
+            <section class="admin-widget"><h2>Employer Requests</h2><div class="feature-table-wrap"><table class="feature-table"><thead><tr><th>Organization</th><th>Project</th><th>Status</th></tr></thead><tbody id="admin-employer-requests"></tbody></table></div></section>
+            <section class="admin-widget"><h2>Storage Usage</h2><p class="admin-storage-total" id="admin-storage-total">—</p><div class="feature-table-wrap"><table class="feature-table"><thead><tr><th>Folder</th><th>Files</th><th>Used</th></tr></thead><tbody id="admin-storage-breakdown"></tbody></table></div></section>
+            <section class="admin-widget"><h2>System Notifications</h2><ul class="admin-notifications" id="admin-system-notifications"></ul></section>
+          </div>
+        </section>
+
+        <section class="feature-route" data-feature-route="members" id="members" hidden>
+          <div class="feature-heading"><div><p class="eyebrow">MEMBER DATABASE</p><h1>Members</h1></div></div>
+          <div class="feature-toolbar"><input data-pkm-search type="search" placeholder="Search members" aria-label="Search members"></div>
+          <div class="feature-table-wrap"><table class="feature-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Talent</th><th>Consent</th><th>Status</th></tr></thead><tbody id="admin-members"></tbody></table></div>
+        </section>
+        <section class="feature-route" data-feature-route="portfolios" id="portfolios" hidden>
+          <div class="feature-heading"><div><p class="eyebrow">PORTFOLIO MANAGEMENT</p><h1>Portfolios</h1></div></div>
+          <div class="feature-table-wrap"><table class="feature-table"><thead><tr><th>Member</th><th>Year</th><th>Version</th><th>Status</th><th>Media</th><th>Achievements</th><th>Training</th></tr></thead><tbody id="admin-portfolios"></tbody></table></div>
+        </section>
+        <section class="feature-route" data-feature-route="media" id="media" hidden>
+          <div class="feature-heading"><div><p class="eyebrow">PRIVATE MEDIA</p><h1>Media Review</h1></div><p>Media files stay private. Review status here; download access remains owner/admin protected.</p></div>
+          <div class="feature-table-wrap"><table class="feature-table"><thead><tr><th>Member</th><th>File</th><th>Folder / Year</th><th>Size</th><th>Status</th><th>Review</th></tr></thead><tbody id="admin-media"></tbody></table></div>
+        </section>
+        <section class="feature-route" data-feature-route="payments" id="payments" hidden>
+          <div class="feature-heading"><div><p class="eyebrow">PAYMENT MANAGEMENT</p><h1>Payments</h1></div></div>
+          <div class="feature-table-wrap"><table class="feature-table"><thead><tr><th>Member</th><th>Amount</th><th>Currency</th><th>Status</th><th>Date</th></tr></thead><tbody id="admin-payments"></tbody></table></div>
+        </section>
+        <section class="feature-route" data-feature-route="projects" id="projects" hidden>
+          <div class="feature-heading"><div><p class="eyebrow">PROJECT MANAGEMENT</p><h1>Employer Requests</h1></div></div>
+          <div class="feature-table-wrap"><table class="feature-table"><thead><tr><th>Organization</th><th>Contact</th><th>Talent</th><th>Preferred date</th><th>Status</th></tr></thead><tbody id="admin-projects"></tbody></table></div>
+        </section>
+        <section class="feature-route" data-feature-route="shortlists" id="shortlists" hidden>
+          <div class="feature-heading"><div><p class="eyebrow">TALENT DISCOVERY</p><h1>Shortlists</h1></div></div>
+          <div class="feature-table-wrap"><table class="feature-table"><thead><tr><th>Organization</th><th>Shortlist</th><th>Members</th><th>Status</th><th>Created</th></tr></thead><tbody id="admin-shortlists"></tbody></table></div>
+        </section>
+        <section class="feature-route" data-feature-route="consents" id="consents" hidden>
+          <div class="feature-heading"><div><p class="eyebrow">CONSENT MANAGEMENT</p><h1>Consents</h1></div></div>
+          <div class="feature-table-wrap"><table class="feature-table"><thead><tr><th>Member</th><th>Guardian</th><th>Type</th><th>Permission</th><th>Recorded</th><th>Expires</th></tr></thead><tbody id="admin-consents"></tbody></table></div>
+        </section>
+        <section class="feature-route" data-feature-route="reports" id="reports" hidden>
+          <div class="feature-heading"><div><p class="eyebrow">AUDIT &amp; REPORTS</p><h1>Recent Activity</h1></div></div>
+          <div class="feature-table-wrap"><table class="feature-table"><thead><tr><th>Action</th><th>Entity</th><th>User</th><th>Date</th><th>Details</th></tr></thead><tbody id="admin-audit"></tbody></table></div>
+        </section>
+        <section class="feature-route" data-feature-route="settings" id="settings" hidden>
+          <div class="feature-heading"><div><p class="eyebrow">SYSTEM</p><h1>Settings</h1></div></div>
+          <div class="feature-note">Server settings and secrets are managed through environment configuration, not this browser page.</div>
+        </section>
       </div>
     </div>
   </main>
