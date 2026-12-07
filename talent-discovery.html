@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Talent Discovery — Phuket Kids Model</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="social.css">
+  <link rel="stylesheet" href="features.css">
+  <script src="app.js" defer></script>
+  <script src="features-api.js" defer></script>
+  <script src="features.js" defer></script>
+</head>
+<body>
+  <header class="container"><a class="logo" href="index.html#home"><img src="assets/branding/phuket-kids-model-logo.png" alt="Phuket Kids Model"></a><button class="menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"></path></svg></button><nav id="nav"><a href="index.html">หน้าแรก</a><a href="our-story.html">Our Story</a><a href="journey.html">Journey</a><a href="membership.html">Membership</a></nav><div class="actions"><button id="lang">TH | EN</button></div></header>
+  <main class="feature-page">
+    <div class="feature-shell" data-default-route="profiles">
+      <aside class="feature-sidebar"><h2>Talent Discovery</h2><nav class="feature-nav"><a href="#profiles" data-feature-link="profiles" aria-current="page">Approved Talent Profiles</a><a href="#search" data-feature-link="search">Search &amp; Filter</a><a href="#request" data-feature-link="request">Request Talent</a></nav></aside>
+      <div class="feature-main">
+        <section class="feature-route is-active" data-feature-route="profiles" id="profiles">
+          <div class="feature-heading"><div><p class="eyebrow">APPROVED PROFILES</p><h1>Discover approved talent.</h1></div><p>Public profiles appear only after member and guardian consent and PKM review.</p></div>
+          <div class="feature-note">No talent profiles are publicly approved in this static preview.</div>
+          <div class="feature-actions"><a class="pill outline" href="talent-profile.html">View digital portfolio layout</a></div>
+        </section>
+        <section class="feature-route" data-feature-route="search" id="search" hidden>
+          <div class="feature-heading"><div><p class="eyebrow">SEARCH &amp; FILTER</p><h1>Find talent.</h1></div></div>
+          <div class="feature-toolbar"><input data-pkm-search type="search" placeholder="Search approved profiles"><select aria-label="Talent category"><option>All categories</option><option>Fashion</option><option>Media</option><option>Music</option><option>Culture</option></select><select aria-label="Location"><option>All Phuket areas</option></select></div>
+          <div class="feature-table-wrap"><table class="feature-table"><thead><tr><th>Profile</th><th>Category</th><th>Status</th><th>Action</th></tr></thead><tbody><tr data-pkm-filter-row><td>No approved profiles</td><td>—</td><td><span class="feature-chip">Awaiting approval</span></td><td><a class="pill outline" href="#request">Request info</a></td></tr></tbody></table></div>
+        </section>
+        <section class="feature-route" data-feature-route="request" id="request" hidden>
+          <div class="feature-heading"><div><p class="eyebrow">REQUEST TALENT</p><h1>Employer request.</h1></div><p>Submitting a request does not guarantee availability or approval. Protect private and guardian details.</p></div>
+          <form class="feature-form" data-pkm-save><label>Organization<input name="organization" required></label><label>Contact email<input name="email" type="email" required></label><label>Requested talent type<select name="talentType"><option>Fashion</option><option>Media</option><option>Music</option><option>Culture</option></select></label><label>Preferred date<input name="date" type="date"></label><label class="feature-span-2">Project details<textarea name="details" required></textarea></label><label class="feature-span-2"><input name="consent" type="checkbox" required> I agree to use member information only for this approved request.</label><div class="feature-actions"><button class="pill" type="submit">Save request preview</button><span class="feature-status" data-form-status role="status"></span></div></form>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="container"><span>PHUKET KIDS MODEL © 2026</span><div class="social-links"></div></footer>
+</body>
+</html>

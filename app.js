@@ -1,12 +1,12 @@
 // Edit category text and colors here.
 const assetBase=new URL('.',document.currentScript.src);
 const categories=[
-  ['Fashion','แฟชั่นและการสร้างสรรค์ลุค','fashion','#A51D40'],
-  ['Media','สื่อและงานแสดง','media','#942563'],
-  ['Music','ดนตรีและการแสดง','music','#95751C'],
-  ['Culture','วัฒนธรรมและชุมชน','culture','#126C85'],
-  ['Learning','การเรียนรู้และพัฒนาตัวเอง','learning','#A85B18'],
-  ['Community','การมีส่วนร่วมกับชุมชน','community','#42752B']
+  ['Fashion','สไตล์และการสร้างสรรค์ลุค','fashion','#A51D40','assets/images/journey/fashion/fashion-cover.jpg','Personal style and creative looks'],
+  ['Media','สื่อ การเล่าเรื่อง และการแสดง','media','#942563','assets/images/journey/media/media-cover.jpg','Media, storytelling and performance'],
+  ['Music','เสียง ดนตรี และการแสดงบนเวที','music','#95751C','assets/images/journey/music/music-cover.jpg','Music, sound and stage performance'],
+  ['Culture','วัฒนธรรมและชุมชนสร้างสรรค์','culture','#126C85','assets/images/journey/culture/culture-cover.jpg','Culture and a creative community'],
+  ['Learning','ผู้เรียนรู้ที่กำลังค้นพบตัวเอง','learning','#A85B18','assets/images/journey/hero/journey-hero.jpg','Learning and personal discovery'],
+  ['Community','การร่วมมือในชุมชนสร้างสรรค์','community','#42752B','assets/images/journey/community/community-cover.jpg','Working together in community']
 ];
 const categoryIconPaths={
   fashion:['M8 4 12 2l4 2 3 5-3 2-1-2v11H9V9l-1 2-3-2Z','M9 9h6'],
@@ -31,6 +31,12 @@ function render(){
     button.className='card';
     button.dataset.category=c[2];
     button.style.setProperty('--card-color',c[3]);
+    const image=document.createElement('img');
+    image.className='card__image';
+    image.src=c[4];
+    image.alt='';
+    image.setAttribute('aria-hidden','true');
+    image.loading='lazy';
     const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');
     icon.classList.add('icon');
     icon.setAttribute('viewBox','0 0 24 24');
@@ -44,12 +50,12 @@ function render(){
     const title=document.createElement('strong');
     title.textContent=c[0];
     const description=document.createElement('small');
-    description.textContent=language==='th'?c[1]:'Explore this category';
+    description.textContent=language==='th'?c[1]:c[5];
     const arrow=document.createElement('span');
     arrow.className='arrow';
     arrow.setAttribute('aria-hidden','true');
     arrow.textContent='→';
-    button.append(icon,title,description,arrow);
+    button.append(image,icon,title,description,arrow);
     button.onclick=()=>{
       window.location.href=`journey/${c[2]}.html`;
     };
@@ -87,6 +93,8 @@ if($('lang')) $('lang').onclick=()=>{
   document.documentElement.lang=language;
   document.querySelectorAll('[data-th][data-en]').forEach(el=>el.textContent=el.dataset[language]);
   document.querySelectorAll('[data-alt-th][data-alt-en]').forEach(el=>el.alt=el.dataset[language==='th'?'altTh':'altEn']);
+  document.querySelectorAll('[data-aria-th][data-aria-en]').forEach(el=>el.setAttribute('aria-label',el.dataset[language==='th'?'ariaTh':'ariaEn']));
+  document.querySelectorAll('[data-content-th][data-content-en]').forEach(el=>el.content=el.dataset[language==='th'?'contentTh':'contentEn']);
   document.querySelectorAll('[data-placeholder-th][data-placeholder-en]').forEach(el=>{
     el.placeholder=language==='th'?el.dataset.placeholderTh:el.dataset.placeholderEn;
   });

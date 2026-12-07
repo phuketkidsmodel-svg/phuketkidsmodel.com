@@ -1,6 +1,39 @@
 # phuketkidsmodel.com
 Phuket Kids Model — Youth Creative Platform. Empowering young talents, celebrating creativity, and creating opportunities for the next generation in Phuket.
 
+## Membership and platform preview
+
+The static site includes preview surfaces for:
+
+- Membership benefits, registration, plans and member login
+- Member dashboard, profile, portfolio, achievements, annual update and privacy settings
+- Approved talent discovery, search/filter and talent requests
+- Public digital talent portfolio layout for approved member profiles
+- Admin dashboard, member data, portfolio, membership, payment, employer, consent and report views
+
+The existing pages are frontend previews. When served by `server.js`, registration, login, profile updates, requests and media uploads use the SQLite backend. Browser-only storage remains a fallback for static deployments; it is not a substitute for server authentication or consent records.
+
+## Backend setup
+
+```bash
+npm install
+cp .env.example .env
+npm start
+```
+
+The backend provides:
+
+- bcrypt password hashing and server-side sessions
+- SQLite member, profile, membership, media, consent, request, payment and audit tables
+- Guardian relationships, verified member talents and consent records
+- Portfolio versions for 2027–2031, linked to photos, videos, audio, achievements and training records
+- Owner/admin-protected media downloads
+- Role-based admin API endpoints
+- Signed Stripe checkout and webhook hooks
+- Local media upload storage
+
+The included payment integration is disabled until `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` are configured. The session store is in-memory and should be replaced with a persistent or external session store before a multi-process production deployment. SQLite should be replaced or carefully managed for high-concurrency and hosted production environments.
+
 ## Advertising and partnerships
 
 The static site includes a configurable, disabled-by-default advertising layer:

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Approved digital talent portfolio — Phuket Kids Model">
+  <title>Digital Talent Portfolio — Phuket Kids Model</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="social.css">
+  <link rel="stylesheet" href="features.css">
+  <script src="app.js" defer></script>
+  <script src="features-api.js" defer></script>
+</head>
+<body>
+  <header class="container">
+    <a class="logo" href="index.html#home" aria-label="Phuket Kids Model"><img src="assets/branding/phuket-kids-model-logo.png" alt="Phuket Kids Model"></a>
+    <button class="menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"></path></svg><span class="sr-only">Menu</span></button>
+    <nav id="nav">
+      <a href="index.html" data-th="หน้าแรก" data-en="Home">หน้าแรก</a>
+      <a href="our-story.html" data-th="เกี่ยวกับเรา" data-en="About">เกี่ยวกับเรา</a>
+      <a href="journey.html" data-th="เรื่องราว" data-en="Stories">เรื่องราว</a>
+      <a href="talent-discovery.html" aria-current="page" data-th="ค้นพบความสามารถ" data-en="Talent Discovery">ค้นพบความสามารถ</a>
+      <a href="membership.html" data-th="สมาชิก" data-en="Membership">สมาชิก</a>
+    </nav>
+    <div class="actions"><button id="lang" aria-label="Switch language">TH | EN</button></div>
+  </header>
+
+  <main class="feature-page">
+    <div class="talent-profile">
+      <section class="talent-profile__hero" aria-labelledby="talent-name">
+        <div class="talent-profile__photo" role="img" aria-label="Approved profile photo placeholder">
+          <span>Approved<br>profile photo</span>
+        </div>
+        <div class="talent-profile__identity">
+          <p class="eyebrow">DIGITAL TALENT PORTFOLIO</p>
+          <h1 id="talent-name" data-th="ชื่อที่แสดง" data-en="Display Name">ชื่อที่แสดง</h1>
+          <h2 data-th="สมาชิกความสามารถ PKM" data-en="PKM Talent Member">สมาชิกความสามารถ PKM</h2>
+          <p data-th="หมวดความสามารถ" data-en="Talent category">หมวดความสามารถ</p>
+          <div class="talent-profile__chips" aria-label="Talents">
+            <span class="feature-chip" data-th="ดนตรี" data-en="Music">ดนตรี</span>
+            <span class="feature-chip" data-th="การแสดง" data-en="Performance">การแสดง</span>
+            <span class="feature-chip" data-th="ผลงาน 2027" data-en="Portfolio 2027">ผลงาน 2027</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="talent-profile__grid">
+        <section class="talent-profile__section" aria-labelledby="about-heading">
+          <h2 id="about-heading">ABOUT ME</h2>
+          <p data-th="เรื่องราวและความสนใจ" data-en="Story and interests">เรื่องราวและความสนใจ</p>
+        </section>
+        <section class="talent-profile__section" aria-labelledby="talents-heading">
+          <h2 id="talents-heading">MY TALENTS</h2>
+          <p data-th="ข้อมูลความสามารถที่ผ่านการอนุมัติ" data-en="Approved talent details">ข้อมูลความสามารถที่ผ่านการอนุมัติ</p>
+        </section>
+      </div>
+
+      <section class="talent-profile__section" style="margin-top:20px" aria-labelledby="gallery-heading">
+        <h2 id="gallery-heading">PHOTO GALLERY</h2>
+        <div class="talent-profile__gallery">
+          <div class="talent-profile__gallery-item">Approved photo 01</div>
+          <div class="talent-profile__gallery-item">Approved photo 02</div>
+          <div class="talent-profile__gallery-item">Approved photo 03</div>
+        </div>
+      </section>
+
+      <section class="talent-profile__section" style="margin-top:20px" aria-labelledby="video-heading">
+        <h2 id="video-heading">VIDEO PORTFOLIO</h2>
+        <div class="talent-profile__videos">
+          <div class="talent-profile__video">Approved video 01</div>
+          <div class="talent-profile__video">Approved video 02</div>
+          <div class="talent-profile__video">Approved video 03</div>
+        </div>
+      </section>
+
+      <section class="talent-profile__section" style="margin-top:20px" aria-labelledby="audio-heading">
+        <h2 id="audio-heading">AUDIO PORTFOLIO</h2>
+        <div class="talent-profile__audio">
+          <div class="talent-profile__audio-item"><span aria-hidden="true">▶</span><div><strong>Audio Track 01</strong><br><span class="feature-chip">Approved sample</span></div></div>
+          <div class="talent-profile__audio-item"><span aria-hidden="true">▶</span><div><strong>Audio Track 02</strong><br><span class="feature-chip">Approved sample</span></div></div>
+        </div>
+      </section>
+
+      <div class="talent-profile__grid">
+        <section class="talent-profile__section" aria-labelledby="achievements-heading">
+          <h2 id="achievements-heading">ACHIEVEMENTS</h2>
+          <p data-th="ผลงาน รางวัล และประสบการณ์ที่ผ่านการตรวจสอบ" data-en="Verified works, awards and experiences">ผลงาน รางวัล และประสบการณ์ที่ผ่านการตรวจสอบ</p>
+        </section>
+        <section class="talent-profile__section" aria-labelledby="timeline-heading">
+          <h2 id="timeline-heading">PORTFOLIO TIMELINE</h2>
+          <div class="talent-profile__timeline">
+            <article><strong>2027</strong><span class="feature-chip">Portfolio V01</span></article>
+            <article><strong>2028</strong><span class="feature-chip">Portfolio V02</span></article>
+            <article><strong>2029</strong><span class="feature-chip">Portfolio V03</span></article>
+            <article><strong>2030</strong><span class="feature-chip">Portfolio V04</span></article>
+            <article><strong>2031</strong><span class="feature-chip">Portfolio V05</span></article>
+          </div>
+        </section>
+      </div>
+
+      <section class="talent-profile__request" aria-label="Request this talent">
+        <div>
+          <h2>Request Talent Through PKM</h2>
+          <p>Requests are reviewed against guardian consent and profile approval.</p>
+        </div>
+        <a class="pill" href="talent-discovery.html#request">REQUEST TALENT THROUGH PKM</a>
+      </section>
+    </div>
+  </main>
+
+  <footer class="container"><span>PHUKET KIDS MODEL © 2026</span><div class="social-links"></div></footer>
+</body>
+</html>
