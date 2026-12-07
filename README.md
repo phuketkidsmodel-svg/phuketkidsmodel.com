@@ -52,6 +52,27 @@ USERS
 
 Each member profile belongs to a user account. Guardian relationships and consent records connect member and guardian accounts; talents, portfolio versions, achievements and training records are associated with the member profile. Payments reference both the member account and, when available, a membership. Achievements and training records may also be linked to a specific portfolio year. `guardian_profiles` stores additional details for guardian accounts.
 
+### Private media storage
+
+```text
+PKM PRIVATE MEDIA STORAGE
+└── member_uuid/
+    ├── portfolio_2027/
+    │   ├── profile/
+    │   ├── photos/
+    │   ├── videos/
+    │   ├── audio/
+    │   └── documents/
+    └── portfolio_2028/
+        ├── profile/
+        ├── photos/
+        ├── videos/
+        ├── audio/
+        └── documents/
+```
+
+The upload API creates these folders under `UPLOAD_DIR` (default: `./uploads`). Static website requests to that storage directory are denied; media is available only through the authenticated, owner/admin-authorized download flow.
+
 ### Database tables
 
 | Database table | หน้าที่ |

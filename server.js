@@ -18,6 +18,15 @@ const siteUrl = process.env.SITE_URL || `http://localhost:${port}`;
 const db = openDatabase(databasePath);
 
 fs.mkdirSync(uploadDir, { recursive: true });
+const publicRoot = path.resolve(__dirname);
+const isPathWithin = (directory, candidate) => {
+  const relativePath = path.relative(directory, candidate);
+  return relativePath === '' || (
+    relativePath !== '..' &&
+    !relativePath.startsWith(`..${path.sep}`) &&
+    !path.isAbsolute(relativePath)
+  );
+};
 app.disable('x-powered-by');
 app.use(helmet({
   contentSecurityPolicy: false,
@@ -520,14 +529,26 @@ app.get('/api/media/:id/download', requireAuth, (req, res) => {
     return res.status(403).json({ error: 'Invalid download signature' });
   }
   const resolved = path.resolve(uploadDir, record.stored_relative_path);
-  if (!resolved.startsWith(uploadDir + path.sep)) return res.status(403).end();
+  if (resolved === uploadDir || !isPathWithin(uploadDir, resolved)) return res.status(403).end();
   if (!fs.existsSync(resolved)) return res.status(404).json({ error: 'Stored media not found' });
   res.setHeader('Cache-Control', 'private, no-store');
   res.setHeader('Content-Disposition', `inline; filename="${path.basename(record.original_name).replace(/["\r\n]/g, '_')}"`);
   res.sendFile(resolved);
 });
 
-app.use(express.static(path.resolve(__dirname), {
+app.use((req, res, next) => {
+  let requestPath;
+  try {
+    requestPath = decodeURIComponent(req.path);
+  } catch {
+    return res.status(400).end();
+  }
+  const staticPath = path.resolve(publicRoot, `.${requestPath}`);
+  if (isPathWithin(uploadDir, staticPath)) return res.status(404).end();
+  next();
+});
+
+app.use(express.static(publicRoot, {
   index: 'index.html',
   extensions: ['html']
 }));
