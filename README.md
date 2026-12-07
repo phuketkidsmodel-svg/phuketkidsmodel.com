@@ -71,7 +71,7 @@ PKM PRIVATE MEDIA STORAGE
         └── documents/
 ```
 
-The upload API creates these folders under `UPLOAD_DIR` (default: `./uploads`). Static website requests to that storage directory are denied; media is available only through the authenticated, owner/admin-authorized download flow.
+The upload API creates these folders under `UPLOAD_DIR` (default: `./uploads`). Per member and portfolio year, uploads are limited to 1 profile photo (5 MB), 20 portfolio photos (5 MB each), 5 video clips (100 MB each), 5 audio files (20 MB each), and 10 PDF documents (5 MB each), for a maximum of 755 MB. File types are restricted to match their folder. Static website requests to that storage directory are denied; media is available only through the authenticated, owner/admin-authorized download flow.
 
 ### Database tables
 

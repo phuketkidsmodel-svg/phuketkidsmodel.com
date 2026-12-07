@@ -16,6 +16,14 @@ const databasePath = process.env.DATABASE_PATH || './data/pkm.sqlite';
 const uploadDir = path.resolve(process.env.UPLOAD_DIR || './uploads');
 const siteUrl = process.env.SITE_URL || `http://localhost:${port}`;
 const db = openDatabase(databasePath);
+const mediaLimits = {
+  profile: { maxFiles: 1, maxFileBytes: 5 * 1024 * 1024 },
+  photos: { maxFiles: 20, maxFileBytes: 5 * 1024 * 1024 },
+  videos: { maxFiles: 5, maxFileBytes: 100 * 1024 * 1024 },
+  audio: { maxFiles: 5, maxFileBytes: 20 * 1024 * 1024 },
+  documents: { maxFiles: 10, maxFileBytes: 5 * 1024 * 1024 }
+};
+const mediaUploadReservations = new Map();
 
 fs.mkdirSync(uploadDir, { recursive: true });
 const publicRoot = path.resolve(__dirname);
@@ -296,34 +304,132 @@ app.post('/api/profile/training', requireAuth, (req, res) => {
   res.status(201).json({ id: result.lastInsertRowid, status: 'pending' });
 });
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
+const storage = {
+  _handleFile(req, file, callback) {
     const memberUuid = req.session.user?.memberUuid;
     const year = String(req.body.year || '').match(/^20(27|28|29|30|31)$/)?.[0];
-    const folder = ['profile', 'photos', 'videos', 'audio', 'documents'].includes(req.body.folder) ? req.body.folder : null;
-    if (!memberUuid || !year || !folder) return cb(new Error('Valid member UUID, portfolio year and media folder required'));
+    const folder = String(req.body.folder || '');
+    const policy = mediaLimits[folder];
+    if (
+      !memberUuid ||
+      !year ||
+      !policy ||
+      req.pkmMediaUpload?.year !== Number(year) ||
+      req.pkmMediaUpload?.folder !== folder
+    ) {
+      return callback(new multer.MulterError('LIMIT_UNEXPECTED_FILE', file.fieldname));
+    }
+
     const destination = path.join(uploadDir, memberUuid, `portfolio_${year}`, folder);
-    fs.mkdirSync(destination, { recursive: true });
-    cb(null, destination);
-  },
-  filename: (req, file, cb) => {
+    try {
+      fs.mkdirSync(destination, { recursive: true });
+    } catch (error) {
+      return callback(error);
+    }
     const ext = path.extname(file.originalname).toLowerCase().replace(/[^a-z0-9.]/g, '');
-    cb(null, `${require('node:crypto').randomUUID()}${ext}`);
+    const filename = `${require('node:crypto').randomUUID()}${ext}`;
+    const filepath = path.join(destination, filename);
+    const output = fs.createWriteStream(filepath, { flags: 'wx' });
+    let size = 0;
+    let failed = false;
+
+    const fail = error => {
+      if (failed) return;
+      failed = true;
+      file.stream.unpipe(output);
+      file.stream.resume();
+      output.destroy();
+      output.once('close', () => {
+        fs.rm(filepath, { force: true }, removeError => callback(removeError || error));
+      });
+    };
+
+    file.stream.on('data', chunk => {
+      size += chunk.length;
+      if (size > policy.maxFileBytes) {
+        fail(new multer.MulterError('LIMIT_FILE_SIZE', file.fieldname));
+      }
+    });
+    output.once('error', fail);
+    output.once('finish', () => {
+      if (failed) return;
+      failed = true;
+      callback(null, { destination, filename, path: filepath, size });
+    });
+    file.stream.pipe(output);
+  },
+  _removeFile(req, file, callback) {
+    fs.rm(file.path, { force: true }, callback);
   }
-});
+};
 const upload = multer({
   storage,
-  limits: { fileSize: 100 * 1024 * 1024, files: 10 },
+  limits: { fileSize: mediaLimits.videos.maxFileBytes, files: 20 },
   fileFilter: (req, file, cb) => {
-    if (/^(image\/|video\/|audio\/)/.test(file.mimetype) || file.mimetype === 'application/pdf') return cb(null, true);
-    cb(new Error('Only image, video, audio and PDF uploads are allowed'));
+    const year = Number(req.body.year);
+    const folder = String(req.body.folder || '');
+    const policy = mediaLimits[folder];
+    if (!Number.isInteger(year) || year < 2027 || year > 2031 || !policy) {
+      return cb(new multer.MulterError('LIMIT_UNEXPECTED_FILE', file.fieldname));
+    }
+    const matchesFolder = folder === 'profile' || folder === 'photos'
+      ? file.mimetype.startsWith('image/')
+      : folder === 'videos'
+        ? file.mimetype.startsWith('video/')
+        : folder === 'audio'
+          ? file.mimetype.startsWith('audio/')
+          : file.mimetype === 'application/pdf';
+    if (!matchesFolder) return cb(new multer.MulterError('LIMIT_UNEXPECTED_FILE', file.fieldname));
+
+    if (!req.pkmMediaUpload) {
+      const existingCount = db.prepare(`
+        SELECT COUNT(*) AS count FROM media
+        WHERE user_id=? AND portfolio_year=? AND folder=?
+      `).get(req.session.user.id, year, folder).count;
+      const reservationKey = `${req.session.user.id}:${year}:${folder}`;
+      const reservedCount = mediaUploadReservations.get(reservationKey) || 0;
+      req.pkmMediaUpload = {
+        year,
+        folder,
+        reservationKey,
+        count: 0,
+        remaining: Math.max(0, policy.maxFiles - existingCount - reservedCount),
+        released: false
+      };
+    }
+
+    const state = req.pkmMediaUpload;
+    if (state.year !== year || state.folder !== folder) {
+      return cb(new multer.MulterError('LIMIT_UNEXPECTED_FILE', file.fieldname));
+    }
+    if (state.count >= state.remaining) {
+      return cb(new multer.MulterError('LIMIT_FILE_COUNT', file.fieldname));
+    }
+    state.count += 1;
+    mediaUploadReservations.set(state.reservationKey, (mediaUploadReservations.get(state.reservationKey) || 0) + 1);
+    cb(null, true);
   }
 });
 
-app.post('/api/media', requireAuth, upload.array('files', 10), (req, res) => {
+function releaseMediaUploadReservation(req) {
+  const state = req.pkmMediaUpload;
+  if (!state || state.released) return;
+  state.released = true;
+  const remaining = Math.max(0, (mediaUploadReservations.get(state.reservationKey) || 0) - state.count);
+  if (remaining) mediaUploadReservations.set(state.reservationKey, remaining);
+  else mediaUploadReservations.delete(state.reservationKey);
+}
+
+app.post('/api/media', requireAuth, (req, res, next) => {
+  upload.array('files', 20)(req, res, error => {
+    releaseMediaUploadReservation(req);
+    if (error) return next(error);
+    next();
+  });
+}, (req, res) => {
   const year = Number(req.body.year);
   const folder = String(req.body.folder || '');
-  if (!Number.isInteger(year) || year < 2027 || year > 2031 || !['profile', 'photos', 'videos', 'audio', 'documents'].includes(folder)) {
+  if (!Number.isInteger(year) || year < 2027 || year > 2031 || !mediaLimits[folder]) {
     return res.status(400).json({ error: 'Valid portfolio year and media folder required' });
   }
   const memberUuid = req.session.user.memberUuid;
