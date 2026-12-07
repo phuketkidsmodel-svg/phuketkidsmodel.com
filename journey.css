@@ -212,6 +212,80 @@
   color: var(--muted);
 }
 
+.journey-process {
+  padding-block: clamp(40px, 5vw, 72px);
+  border-top: 1px solid #ffffff18;
+}
+
+.journey-process__heading {
+  max-width: 720px;
+  margin-bottom: 28px;
+}
+
+.journey-process__heading h2 {
+  margin: 0 0 12px;
+  font-family: var(--font-en), var(--font-th);
+  font-size: clamp(30px, 3.8vw, 52px);
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+}
+
+.journey-process__heading > p:last-child {
+  margin: 0;
+  color: var(--muted);
+}
+
+.journey-process__steps {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  max-width: 860px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.journey-process__steps::before {
+  position: absolute;
+  top: 20px;
+  bottom: 20px;
+  left: 19px;
+  border-left: 1px solid #ffffff35;
+  content: "";
+}
+
+.journey-process__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+  padding: 12px 16px 12px 0;
+  border: 1px solid #ffffff18;
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.journey-process__step > span {
+  z-index: 1;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid #ffffff35;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--yellow);
+  font-family: var(--font-en), sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.journey-process__step p {
+  margin: 0;
+}
+
 .journey-detail {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -428,6 +502,10 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .journey-process__step {
+    gap: 12px;
+  }
+
   .culture-stories__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
@@ -478,6 +556,14 @@
   .journey-platform__grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
+  }
+
+  .journey-process {
+    padding-block: 40px;
+  }
+
+  .journey-process__step {
+    padding-right: 12px;
   }
 
   .journey-card__body,
