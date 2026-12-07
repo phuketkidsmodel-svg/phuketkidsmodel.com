@@ -32,6 +32,26 @@ The backend provides:
 - Signed Stripe checkout and webhook hooks
 - Local media upload storage
 
+### Member data hierarchy
+
+```text
+USERS
+  └── MEMBER PROFILES
+      ├── GUARDIAN RELATIONSHIPS
+      ├── MEMBER TALENTS
+      ├── CONSENT RECORDS
+      ├── MEMBERSHIPS
+      │   └── PAYMENTS
+      └── PORTFOLIO VERSIONS
+          ├── PHOTOS
+          ├── VIDEOS
+          ├── AUDIO
+          ├── ACHIEVEMENTS
+          └── TRAINING RECORDS
+```
+
+Each member profile belongs to a user account. Guardian relationships and consent records connect member and guardian accounts; talents, portfolio versions, achievements and training records are associated with the member profile. Payments reference both the member account and, when available, a membership. Achievements and training records may also be linked to a specific portfolio year. `guardian_profiles` stores additional details for guardian accounts.
+
 ### Database tables
 
 | Database table | หน้าที่ |
