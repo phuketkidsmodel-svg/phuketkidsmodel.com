@@ -70,8 +70,11 @@ function requireRole(...roles) {
 }
 
 function audit(req, action, entityType = null, entityId = null, metadata = null) {
-  db.prepare(`INSERT INTO audit_log (user_id,action,entity_type,entity_id,metadata) VALUES (?,?,?,?,?)`)
-    .run(req.session.user?.id || null, action, entityType, entityId, metadata ? JSON.stringify(metadata) : null);
+  const values = [req.session.user?.id || null, action, entityType, entityId, metadata ? JSON.stringify(metadata) : null];
+  db.transaction(() => {
+    db.prepare(`INSERT INTO audit_logs (user_id,action,entity_type,entity_id,metadata) VALUES (?,?,?,?,?)`).run(...values);
+    db.prepare(`INSERT INTO audit_log (user_id,action,entity_type,entity_id,metadata) VALUES (?,?,?,?,?)`).run(...values);
+  })();
 }
 
 function cleanUser(row) {
@@ -116,6 +119,9 @@ app.post('/api/auth/register', async (req, res, next) => {
       .run(memberUuid, email, passwordHash, role, displayName);
     const user = db.prepare(`SELECT id,member_uuid,email,role,display_name FROM users WHERE id=?`).get(result.lastInsertRowid);
     db.prepare(`INSERT INTO member_profiles (user_id) VALUES (?)`).run(user.id);
+    if (role === 'guardian') {
+      db.prepare(`INSERT INTO guardian_profiles (user_id) VALUES (?)`).run(user.id);
+    }
     req.session.user = cleanUser(user);
     audit(req, 'auth.register', 'user', user.id);
     res.status(201).json({ user: cleanUser(user) });
@@ -224,10 +230,12 @@ app.post('/api/profile/talents', requireAuth, (req, res) => {
   if (!profile) return res.status(404).json({ error: 'Profile not found' });
   const talentName = String(req.body.talentName || '').trim();
   if (!talentName) return res.status(400).json({ error: 'Talent name required' });
+  const category = String(req.body.category || '').trim().slice(0, 100);
+  const categoryRow = db.prepare(`SELECT id FROM talent_categories WHERE name=? COLLATE NOCASE OR slug=? COLLATE NOCASE`).get(category, category);
   const result = db.prepare(`
-    INSERT INTO member_talents (member_profile_id,talent_name,category,level,verified)
-    VALUES (?,?,?,?,0)
-  `).run(profile.id, talentName.slice(0, 100), String(req.body.category || '').slice(0, 100), String(req.body.level || '').slice(0, 50));
+    INSERT INTO member_talents (member_profile_id,talent_name,category,level,verified,category_id)
+    VALUES (?,?,?,?,0,?)
+  `).run(profile.id, talentName.slice(0, 100), category, String(req.body.level || '').slice(0, 50), categoryRow?.id || null);
   audit(req, 'talent.create', 'member_talent', result.lastInsertRowid);
   res.status(201).json({ id: result.lastInsertRowid, status: 'pending_verification' });
 });
@@ -311,12 +319,35 @@ app.post('/api/media', requireAuth, upload.array('files', 10), (req, res) => {
   }
   const memberUuid = req.session.user.memberUuid;
   const insert = db.prepare(`INSERT INTO media (user_id,kind,original_name,stored_name,mime_type,size_bytes,portfolio_year,folder,stored_relative_path,status) VALUES (?,?,?,?,?,?,?,?,?, 'pending')`);
+  const profile = db.prepare(`SELECT id FROM member_profiles WHERE user_id=?`).get(req.session.user.id);
+  const getPortfolioVersion = db.prepare(`
+    INSERT INTO portfolio_versions (member_profile_id,year,version_label,status)
+    VALUES (?,?,?,'draft')
+    ON CONFLICT(member_profile_id,year) DO NOTHING
+  `);
+  const selectPortfolioVersion = db.prepare(`SELECT id FROM portfolio_versions WHERE member_profile_id=? AND year=?`);
+  const insertPortfolioMedia = db.prepare(`
+    INSERT INTO portfolio_media (portfolio_version_id,media_id,media_type,title,status)
+    VALUES (?,?,?,?, 'pending')
+  `);
+  const legacyMediaInsert = {
+    photo: db.prepare(`INSERT INTO photos (portfolio_version_id,media_id,title,status) VALUES (?,?,?,'pending')`),
+    video: db.prepare(`INSERT INTO videos (portfolio_version_id,media_id,title,status) VALUES (?,?,?,'pending')`),
+    audio: db.prepare(`INSERT INTO audio (portfolio_version_id,media_id,title,status) VALUES (?,?,?,'pending')`)
+  };
   const ids = [];
   for (const file of req.files || []) {
     const kind = file.mimetype.startsWith('image/') ? 'photo' : file.mimetype.startsWith('video/') ? 'video' : file.mimetype.startsWith('audio/') ? 'audio' : 'document';
     const relativePath = path.posix.join(memberUuid, `portfolio_${year}`, folder, file.filename);
     const result = insert.run(req.session.user.id, kind, file.originalname.slice(0, 255), file.filename, file.mimetype, file.size, year, folder, relativePath);
     ids.push(result.lastInsertRowid);
+    if (profile && ['photo', 'video', 'audio'].includes(kind) && folder !== 'profile') {
+      getPortfolioVersion.run(profile.id, year, `Portfolio V${String(year - 2026).padStart(2, '0')}`);
+      const version = selectPortfolioVersion.get(profile.id, year);
+      const title = file.originalname.slice(0, 255);
+      insertPortfolioMedia.run(version.id, result.lastInsertRowid, kind, title);
+      legacyMediaInsert[kind].run(version.id, result.lastInsertRowid, title);
+    }
   }
   audit(req, 'media.upload', 'media', null, { ids });
   res.status(201).json({ uploaded: ids.length, ids });
@@ -339,9 +370,27 @@ app.post('/api/employer-requests', express.json(), (req, res) => {
   const details = String(req.body.details || '').trim();
   if (!organization || !contactEmail || !details) return res.status(400).json({ error: 'Organization, email and details are required' });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) return res.status(400).json({ error: 'Valid contact email required' });
-  const result = db.prepare(`INSERT INTO employer_requests (organization,contact_email,talent_type,preferred_date,details) VALUES (?,?,?,?,?)`)
-    .run(organization.slice(0, 200), contactEmail.slice(0, 200), String(req.body.talentType || '').slice(0, 100), String(req.body.preferredDate || '').slice(0, 20), details.slice(0, 5000));
-  audit(req, 'employer_request.create', 'employer_request', result.lastInsertRowid);
+  const talentType = String(req.body.talentType || '').slice(0, 100);
+  const preferredDate = String(req.body.preferredDate || '').slice(0, 20);
+  const normalizedOrganization = organization.slice(0, 200);
+  const normalizedEmail = contactEmail.slice(0, 200);
+  const normalizedDetails = details.slice(0, 5000);
+  const result = db.transaction(() => {
+    db.prepare(`INSERT INTO employer_requests (organization,contact_email,talent_type,preferred_date,details) VALUES (?,?,?,?,?)`)
+      .run(normalizedOrganization, normalizedEmail, talentType, preferredDate, normalizedDetails);
+    return db.prepare(`
+      INSERT INTO project_requests (organization,contact_email,talent_type,talent_category_id,preferred_date,details)
+      VALUES (?,?,?,?,?,?)
+    `).run(
+      normalizedOrganization,
+      normalizedEmail,
+      talentType,
+      db.prepare(`SELECT id FROM talent_categories WHERE name=? COLLATE NOCASE OR slug=? COLLATE NOCASE`).get(talentType, talentType)?.id || null,
+      preferredDate,
+      normalizedDetails
+    );
+  })();
+  audit(req, 'employer_request.create', 'project_request', result.lastInsertRowid);
   res.status(201).json({ id: result.lastInsertRowid, status: 'pending' });
 });
 
@@ -368,7 +417,7 @@ app.get('/api/admin/dashboard', requireAuth, requireRole('admin'), (req, res) =>
   res.json({
     members: db.prepare(`SELECT COUNT(*) AS count FROM users WHERE role IN ('member','guardian')`).get().count,
     mediaPending: db.prepare(`SELECT COUNT(*) AS count FROM media WHERE status='pending'`).get().count,
-    employerRequestsPending: db.prepare(`SELECT COUNT(*) AS count FROM employer_requests WHERE status='pending'`).get().count,
+    employerRequestsPending: db.prepare(`SELECT COUNT(*) AS count FROM project_requests WHERE status='pending'`).get().count,
     payments: db.prepare(`SELECT COUNT(*) AS count FROM payments`).get().count
   });
 });
@@ -401,7 +450,7 @@ app.get('/api/admin/memberships', requireAuth, requireRole('admin'), (req, res) 
 });
 
 app.get('/api/admin/employer-requests', requireAuth, requireRole('admin'), (req, res) => {
-  const rows = db.prepare(`SELECT * FROM employer_requests ORDER BY created_at DESC`).all();
+  const rows = db.prepare(`SELECT * FROM project_requests ORDER BY created_at DESC`).all();
   res.json({ requests: rows });
 });
 
@@ -426,7 +475,7 @@ app.get('/api/admin/payments', requireAuth, requireRole('admin'), (req, res) => 
 });
 
 app.get('/api/admin/audit', requireAuth, requireRole('admin'), (req, res) => {
-  const rows = db.prepare(`SELECT * FROM audit_log ORDER BY id DESC LIMIT 500`).all();
+  const rows = db.prepare(`SELECT * FROM audit_logs ORDER BY id DESC LIMIT 500`).all();
   res.json({ audit: rows });
 });
 

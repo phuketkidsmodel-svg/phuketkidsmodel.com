@@ -32,6 +32,35 @@ The backend provides:
 - Signed Stripe checkout and webhook hooks
 - Local media upload storage
 
+### Database tables
+
+| Database table | หน้าที่ |
+|---|---|
+| `users` | บัญชีผู้ใช้งาน |
+| `member_profiles` | ข้อมูลสมาชิก |
+| `guardian_profiles` | ข้อมูลผู้ปกครอง |
+| `guardian_relationships` | ความสัมพันธ์และสิทธิ์ดูแล |
+| `talent_categories` | หมวดหมู่ความสามารถ |
+| `member_talents` | ความสามารถของสมาชิก |
+| `portfolio_versions` | แฟ้มผลงานแยกตามปี |
+| `portfolio_media` | ภาพ เสียง และคลิปในแฟ้มผลงาน |
+| `achievements` | ผลงานและรางวัล |
+| `training_records` | ประวัติการฝึกฝน |
+| `membership_plans` | ประเภทสมาชิก |
+| `memberships` | รอบและสถานะสมาชิก |
+| `payments` | ประวัติการชำระเงิน |
+| `consent_records` | ประวัติการอนุญาตใช้ข้อมูล |
+| `employer_accounts` | บัญชีผู้ว่าจ้างและสถานะการตรวจสอบ |
+| `project_requests` | รายละเอียดคำของาน |
+| `talent_shortlists` | รายการคัดเลือกความสามารถ |
+| `shortlist_members` | สมาชิกในรายการคัดเลือก |
+| `access_grants` | สิทธิ์เข้าถึงแฟ้มผลงาน |
+| `audit_logs` | ประวัติการเข้าถึงและแก้ไข |
+| `notifications` | การแจ้งเตือนผู้ใช้งาน |
+| `data_requests` | คำขอสำเนา แก้ไข หรือลบข้อมูล |
+
+Existing data is retained during schema initialization. Legacy media and employer-request tables remain available for compatibility; previously linked portfolio assets and project requests are backfilled into the normalized tables.
+
 The included payment integration is disabled until `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` are configured. The session store is in-memory and should be replaced with a persistent or external session store before a multi-process production deployment. SQLite should be replaced or carefully managed for high-concurrency and hosted production environments.
 
 ## Advertising and partnerships
