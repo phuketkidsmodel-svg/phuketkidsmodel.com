@@ -1,9 +1,9 @@
 // Edit category text and colors here.
 const assetBase=new URL('.',document.currentScript.src);
 const categories=[
-  ['ดนตรี','เสียง ดนตรี และการแสดงบนเวที','music','#95751C','assets/images/journey/music/music-cover.jpg','Music, sound and stage performance','MUSIC'],
-  ['การแสดง','การแสดง การเล่าเรื่อง และ Presence บนเวที','performance','#942563','assets/images/journey/media/media-cover.jpg','Performance, storytelling and stage presence','PERFORMANCE'],
-  ['การเต้น','การเคลื่อนไหว จังหวะ และการเต้น','dance','#126C85','assets/images/journey/culture/culture-cover.jpg','Dance, movement and rhythm','DANCE']
+  ["ดนตรีสด","ร้องเพลง เล่นเครื่องดนตรี และแสดงสดในงานอีเวนต์","music","#95751C","assets/images/journey/music/music-cover.jpg","Vocals, instrumental performances and live event music.","Live Music"],
+  ["การแสดงและงานหน้ากล้อง","ละครเวที โฆษณา และคอนเทนต์วิดีโอ","performance","#942563","assets/images/journey/media/media-cover.jpg","Stage acting, commercials and video content.","Acting & On-Camera"],
+  ["การเต้นและโชว์เวที","แดนซ์คัฟเวอร์ โชว์กลุ่ม และการแสดงเปิดงาน","dance","#126C85","assets/images/journey/culture/culture-cover.jpg","Dance covers, group routines and opening performances.","Dance & Stage Shows"]
 ];
 const categoryIconPaths={
   music:['M9 18V5l12-2v13','M9 9l12-2','M5 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z','M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z'],
