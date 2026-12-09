@@ -11,15 +11,16 @@ The static site includes preview surfaces for:
 - Public digital talent portfolio layout for approved member profiles
 - Admin dashboard, member data, portfolio, membership, payment, employer, consent and report views
 
-Member-facing pages include preview behavior. When served by `server.js`, registration, login, profile updates, requests and media uploads use the SQLite backend. Browser-only storage remains a fallback for static deployments; it is not a substitute for server authentication or consent records. The admin console is server-backed and requires an authenticated admin account.
+Member-facing pages include preview behavior. When served by `server.js`, login, profile updates, requests and media uploads use the SQLite backend. Registration and password reset are disabled until secure delivery and recovery are implemented. Browser-only storage remains a fallback for static deployments; it is not a substitute for server authentication or consent records. The admin console is server-backed and requires an authenticated admin account.
 
 ## Backend setup
 
 ```bash
 npm install
 cp .env.example .env
-npm start
 ```
+
+Set `SESSION_SECRET` and `MFA_ENCRYPTION_KEY` in the private `.env` file or environment to distinct, independently generated high-entropy values of at least 32 bytes. Keep them out of source control and logs; retain the MFA key securely because changing it makes existing MFA secrets unreadable. Set `SITE_URL` to the actual origin. For HTTPS behind a trusted single reverse proxy, set `TRUST_PROXY=1`. Then run `npm start`.
 
 The backend provides:
 
@@ -106,7 +107,7 @@ The upload API creates these folders under `UPLOAD_DIR` (default: `./uploads`). 
 
 Existing data is retained during schema initialization. Legacy media and employer-request tables remain available for compatibility; previously linked portfolio assets and project requests are backfilled into the normalized tables.
 
-The included payment integration is disabled until `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` are configured. The session store is in-memory and should be replaced with a persistent or external session store before a multi-process production deployment. SQLite should be replaced or carefully managed for high-concurrency and hosted production environments.
+The included payment integration is disabled until `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` are configured. The development session store is in-memory, so sessions are lost on restart. Production startup is blocked until a durable session store is implemented. SQLite should be replaced or carefully managed for high-concurrency and hosted production environments.
 
 ## Advertising and partnerships
 

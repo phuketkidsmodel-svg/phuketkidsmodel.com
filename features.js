@@ -30,6 +30,10 @@ const PKM = (() => {
         event.preventDefault();
         const data = Object.fromEntries(new FormData(form).entries());
         const status = form.querySelector('[data-form-status]');
+        if (location.pathname.endsWith('membership.html')) {
+          setStatus(status, 'บันทึกข้อมูลตัวอย่างสำหรับการสมัครสมาชิกแล้ว ยังไม่มีการเปิดรับสมัครหรือส่งข้อมูลจริง', 'Membership preview saved only on this page. No real registration or personal data submission occurred.');
+          return;
+        }
         if (window.PKM_API) {
           window.PKM_API.register({
             email: data.guardianEmail,
@@ -53,28 +57,19 @@ const PKM = (() => {
         event.preventDefault();
         const data = Object.fromEntries(new FormData(form).entries());
         const status = form.querySelector('[data-form-status]');
-        if (window.PKM_API && location.pathname.endsWith('talent-discovery.html')) {
-          window.PKM_API.employerRequest({
-            organization: data.organization,
-            contactEmail: data.email,
-            talentType: data.talentType,
-            preferredDate: data.date,
-            details: data.details
-          }).then(() => {
-            setStatus(status, 'ส่งคำขอความสามารถเพื่อรอการตรวจสอบแล้ว', 'Talent request submitted for review.');
-          }).catch(error => {
-            if (status) status.textContent = error.message;
-          });
+        if (location.pathname.endsWith('talent-discovery.html')) {
+          setStatus(status, 'บันทึกคำขอฉบับทดลองในหน้าตัวอย่างแล้ว ยังไม่มีการส่งข้อมูลหรือจองงาน', 'Preview request saved on this page. No data was submitted and no booking was created.');
           return;
         }
         if (window.PKM_API) {
           window.PKM_API.saveProfile({
             primary_talent: data.talent,
             summary: data.summary || data.interests || ''
-          }).catch(error => {
-            if (status) status.textContent = error.message;
           }).then(() => {
             if (status && !status.textContent) setStatus(status, 'บันทึกการเปลี่ยนแปลงในระบบแล้ว', 'Changes saved to the backend.');
+            document.dispatchEvent(new CustomEvent('pkm:profile-updated'));
+          }).catch(error => {
+            if (status) status.textContent = error.message;
           });
           return;
         }
@@ -123,9 +118,43 @@ const PKM = (() => {
     });
   };
 
+  const bindPreviewDrafts = () => {
+    document.querySelectorAll('form[data-pkm-save], form[data-pkm-register], form[data-pkm-login]').forEach(form => {
+      const draftKey = `pkm-preview-draft:${location.pathname}:${form.dataset.pkmSave !== undefined ? 'save' : form.dataset.pkmRegister !== undefined ? 'register' : 'login'}`;
+      try {
+        const draft = JSON.parse(sessionStorage.getItem(draftKey) || '{}');
+        for (const [name, value] of Object.entries(draft)) {
+          const field = form.elements.namedItem(name);
+          if (!field) continue;
+          if (field.type === 'checkbox') field.checked = Boolean(value);
+          else if (field.type !== 'password') field.value = value;
+        }
+      } catch {}
+
+      form.addEventListener('input', () => {
+        const draft = {};
+        new FormData(form).forEach((value, name) => {
+          const field = form.elements.namedItem(name);
+          if (field?.type === 'checkbox') draft[name] = field.checked;
+          else if (field?.type !== 'password') draft[name] = value;
+        });
+        try { sessionStorage.setItem(draftKey, JSON.stringify(draft)); } catch {}
+      });
+      form.addEventListener('change', () => {
+        const draft = {};
+        [...form.elements].forEach(field => {
+          if (!field.name || field.type === 'password') return;
+          draft[field.name] = field.type === 'checkbox' ? field.checked : field.value;
+        });
+        try { sessionStorage.setItem(draftKey, JSON.stringify(draft)); } catch {}
+      });
+    });
+  };
+
   document.addEventListener('DOMContentLoaded', () => {
     navigate();
     bindForms();
+    bindPreviewDrafts();
     bindSearch();
     bindToggles();
   });

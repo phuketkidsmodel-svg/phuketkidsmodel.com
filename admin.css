@@ -2,6 +2,42 @@
   min-width: 0;
 }
 
+.admin-auth-panel {
+  max-width: 760px;
+  margin: 48px auto;
+  padding: 28px;
+}
+
+.admin-auth-panel h1 {
+  margin: 8px 0 16px;
+  font-size: clamp(32px, 5vw, 48px);
+}
+
+.admin-password-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-password-field input {
+  min-width: 0;
+}
+
+.admin-password-toggle {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #ffffff25;
+  border-radius: 8px;
+  background: #11151c;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.admin-auth-panel .feature-form {
+  margin-top: 16px;
+}
+
 .admin-page-heading {
   display: flex;
   justify-content: space-between;

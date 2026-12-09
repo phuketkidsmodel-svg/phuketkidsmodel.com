@@ -4,7 +4,8 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "check": "node --check server.js && node --check db.js && node --check features-api.js"
+    "check": "node --check server.js && node --check db.js && node --check features-api.js",
+    "setup-owner": "node scripts/create-owner.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",

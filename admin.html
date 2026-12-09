@@ -25,16 +25,46 @@
       <span class="sr-only">Open menu</span>
     </button>
     <nav id="nav">
-      <a href="index.html">Home</a>
-      <a href="membership.html">Membership</a>
-      <a href="member-portal.html">Member Portal</a>
+      <a href="index.html" data-th="หน้าแรก" data-en="Home">หน้าแรก</a>
+      <a href="membership.html" data-th="สมาชิก" data-en="Membership">สมาชิก</a>
+      <a href="member-portal.html" data-th="พอร์ทัลสมาชิก" data-en="Member Portal">พอร์ทัลสมาชิก</a>
     </nav>
+    <div class="actions"><button id="lang" aria-label="Switch language">TH</button></div>
   </header>
   <main class="feature-page">
-    <div class="feature-shell" data-default-route="dashboard">
+    <section class="feature-panel admin-auth-panel" id="admin-auth-panel" hidden>
+      <p class="eyebrow">SECURE ADMIN ACCESS</p>
+      <h1 data-th="เข้าสู่ระบบผู้ดูแล" data-en="Administrator sign in">เข้าสู่ระบบผู้ดูแล</h1>
+      <p id="admin-auth-status" class="feature-status" role="status" hidden></p>
+      <form class="feature-form" id="admin-login-form">
+        <label><span data-th="อีเมล" data-en="Email">อีเมล</span><input name="email" type="email" autocomplete="username" required></label>
+        <label>
+          <span data-th="รหัสผ่าน" data-en="Password">รหัสผ่าน</span>
+          <div class="admin-password-field">
+            <input name="password" type="password" autocomplete="current-password" required>
+            <button type="button" class="admin-password-toggle" aria-pressed="false" data-th="แสดง" data-en="Show">แสดง</button>
+          </div>
+        </label>
+        <div class="feature-actions">
+          <button class="pill" type="submit" data-th="เข้าสู่ระบบ" data-en="Sign in">เข้าสู่ระบบ</button>
+          <button class="pill outline" type="button" id="admin-forgot-password" data-th="ลืมรหัสผ่าน" data-en="Forgot password">ลืมรหัสผ่าน</button>
+          <span class="feature-status" id="admin-login-status" role="status"></span>
+        </div>
+      </form>
+      <form class="feature-form" id="admin-mfa-setup-form" hidden>
+        <label class="feature-span-2">Confirm password<input name="password" type="password" autocomplete="current-password" required></label>
+        <div class="feature-actions"><button class="pill" type="submit">Set up authenticator</button></div>
+      </form>
+      <div id="admin-mfa-secret" class="feature-note" hidden></div>
+      <form class="feature-form" id="admin-mfa-code-form" hidden>
+        <label class="feature-span-2">Authenticator code<input name="code" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" required></label>
+        <div class="feature-actions"><button class="pill" type="submit">Verify code</button></div>
+      </form>
+    </section>
+    <div class="feature-shell" data-default-route="dashboard" id="admin-feature-shell" hidden>
       <aside class="feature-sidebar">
         <h2>PKM Admin</h2>
-        <nav class="feature-nav" aria-label="Admin navigation">
+        <nav class="feature-nav" aria-label="Admin navigation" data-aria-th="เมนูผู้ดูแล" data-aria-en="Admin navigation">
           <a href="#dashboard" data-feature-link="dashboard" aria-current="page">Dashboard</a>
           <a href="#members" data-feature-link="members">Members</a>
           <a href="#portfolios" data-feature-link="portfolios">Portfolios</a>

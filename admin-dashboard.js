@@ -2,12 +2,41 @@
   const api = window.PKM_API;
   const loadedRoutes = new Set();
   const pendingRoutes = new Map();
+  let adminReady = false;
   const number = value => Number(value || 0).toLocaleString();
   const date = value => value ? String(value).slice(0, 10) : '—';
   const element = (tag, text, className) => {
     const node = document.createElement(tag);
     if (text !== undefined && text !== null) node.textContent = String(text);
     if (className) node.className = className;
+    return node;
+  };
+  const auditActor = row => {
+    const node = element('span');
+    const id = row.original_actor_id ?? row.user_id;
+    const suffix = id === null || id === undefined ? '' : ` #${id}`;
+    if (row.actor_reference_status === 'unresolved_original_reference') {
+      node.dataset.th = `บุคคลในประวัติที่ไม่สามารถระบุตัวตน${suffix}`;
+      node.dataset.en = `Unresolved historical actor${suffix}`;
+    } else if (row.actor_reference_status === 'no_actor_recorded') {
+      node.dataset.th = 'ระบบ';
+      node.dataset.en = 'System';
+    } else if (row.actor_reference_status === 'linked_user') {
+      if (row.actor_is_active === 1) {
+        node.dataset.th = `ผู้ใช้ที่ใช้งานอยู่${suffix}`;
+        node.dataset.en = `Active user${suffix}`;
+      } else if (row.actor_is_active === 0) {
+        node.dataset.th = `ผู้ใช้ที่ปิดใช้งาน${suffix}`;
+        node.dataset.en = `Inactive user${suffix}`;
+      } else {
+        node.dataset.th = `ผู้ใช้ที่เชื่อมโยง${suffix}`;
+        node.dataset.en = `Linked user${suffix}`;
+      }
+    } else {
+      node.dataset.th = 'ไม่ทราบสถานะผู้ดำเนินการ';
+      node.dataset.en = 'Unknown actor status';
+    }
+    node.textContent = document.documentElement.lang === 'en' ? node.dataset.en : node.dataset.th;
     return node;
   };
   const bytes = value => {
@@ -234,7 +263,7 @@
       const data = await api.adminAudit();
       renderTable('admin-audit', data.audit || [], [
         { key: 'action' }, { render: row => [row.entity_type, row.entity_id].filter(Boolean).join(' #') },
-        { render: row => row.user_id || 'System' }, { render: row => date(row.created_at) },
+        { render: auditActor }, { render: row => date(row.created_at) },
         { key: 'metadata' }
       ]);
     }
@@ -251,21 +280,21 @@
           loadedRoutes.add(route);
           setStatus('');
         })
-        .catch(error => setStatus(`Could not load dashboard: ${error.message}`))
+        .catch(error => setStatus(`${window.PKM_I18N?.get('couldNotLoadDashboard') || 'Could not load dashboard'}: ${error.message}`))
         .finally(() => pendingRoutes.delete(route));
       pendingRoutes.set(route, request);
-      setStatus('Loading dashboard data…');
+      setStatus(window.PKM_I18N?.get('loadingDashboard') || 'Loading dashboard data…');
       return request;
     }
     const loader = routeLoaders[route];
     if (!loader || loadedRoutes.has(route) || pendingRoutes.has(route)) return pendingRoutes.get(route);
-    setStatus('Loading data…', route);
+    setStatus(window.PKM_I18N?.get('loadingData') || 'Loading data…', route);
     const request = loader()
       .then(() => {
         loadedRoutes.add(route);
         setStatus('', route);
       })
-      .catch(error => setStatus(`Could not load data: ${error.message}`, route))
+      .catch(error => setStatus(`${window.PKM_I18N?.get('couldNotLoadData') || 'Could not load data'}: ${error.message}`, route))
       .finally(() => pendingRoutes.delete(route));
     pendingRoutes.set(route, request);
     return request;
@@ -277,12 +306,152 @@
       'dashboard';
   }
 
+  function showAdminAuth(mode, message = '') {
+    const panel = document.getElementById('admin-auth-panel');
+    const shell = document.getElementById('admin-feature-shell');
+    const login = document.getElementById('admin-login-form');
+    const setup = document.getElementById('admin-mfa-setup-form');
+    const code = document.getElementById('admin-mfa-code-form');
+    const secret = document.getElementById('admin-mfa-secret');
+    const status = document.getElementById('admin-auth-status');
+    panel.hidden = false;
+    shell.hidden = true;
+    login.hidden = mode !== 'login';
+    setup.hidden = mode !== 'setup';
+    code.hidden = mode !== 'verify' && mode !== 'confirm';
+    secret.hidden = mode !== 'confirm';
+    status.hidden = !message;
+    status.textContent = message;
+    if (mode === 'verify' || mode === 'confirm') {
+      code.querySelector('input[name="code"]').value = '';
+      code.querySelector('input[name="code"]').focus();
+    }
+  }
+
+  function enterAdmin() {
+    adminReady = true;
+    document.getElementById('admin-auth-panel').hidden = true;
+    document.getElementById('admin-feature-shell').hidden = false;
+    loadRoute(activeRoute());
+  }
+
+  function bindAdminAuth() {
+    const login = document.getElementById('admin-login-form');
+    const setup = document.getElementById('admin-mfa-setup-form');
+    const code = document.getElementById('admin-mfa-code-form');
+    const secret = document.getElementById('admin-mfa-secret');
+    let mfaSetupPending = false;
+
+    const passwordInput = login.querySelector('input[name="password"]');
+    const passwordToggle = login.querySelector('.admin-password-toggle');
+    if(passwordToggle && passwordInput){
+      passwordToggle.addEventListener('click',()=>{
+        const showing=passwordInput.type==='text';
+        passwordInput.type=showing?'password':'text';
+        passwordToggle.setAttribute('aria-pressed',String(!showing));
+        passwordToggle.textContent=document.documentElement.lang==='th'?(showing?'แสดง':'ซ่อน'):(showing?'Show':'Hide');
+      });
+    }
+
+    const forgotButton=document.getElementById('admin-forgot-password');
+    if(forgotButton){
+      forgotButton.addEventListener('click',async()=>{
+        const email=login.querySelector('input[name="email"]').value.trim();
+        const status=document.getElementById('admin-login-status');
+        if(!email){
+          status.hidden=false;
+          status.textContent=document.documentElement.lang==='th'?'กรุณากรอกอีเมลก่อน':'Please enter your email first.';
+          return;
+        }
+        forgotButton.disabled=true;
+        try{
+          await api.forgotPassword(email);
+          status.hidden=false;
+          status.textContent=document.documentElement.lang==='th'?'ส่งคำขอตั้งรหัสผ่านใหม่แล้ว':'Password reset requested.';
+        }catch(error){
+          status.hidden=false;
+          status.textContent=error.message==='Password reset is unavailable'
+            ? (document.documentElement.lang==='th'?'ขณะนี้ยังไม่สามารถตั้งรหัสผ่านใหม่ได้':'Password reset is currently unavailable.')
+            : error.message;
+        }finally{forgotButton.disabled=false;}
+      });
+    }
+
+    login.addEventListener('submit', async event => {
+      event.preventDefault();
+      const data = Object.fromEntries(new FormData(login).entries());
+      const submit=login.querySelector('button[type="submit"]');
+      if(submit){submit.disabled=true;submit.dataset.originalText=submit.textContent;submit.textContent=document.documentElement.lang==='th'?'กำลังเข้าสู่ระบบ…':'Signing in…';}
+      const status=document.getElementById('admin-login-status');
+      status.hidden=true;
+      try {
+        const result = await api.login(data.email, data.password);
+        if (!['owner', 'super_admin', 'pkm_staff', 'portfolio_editor', 'finance_admin'].includes(result.user?.role)) {
+          showAdminAuth('login', document.documentElement.lang==='th'?'บัญชีนี้ไม่มีสิทธิ์จัดการเว็บไซต์':'This account does not have administrator access.');
+          return;
+        }
+        if (result.mfaSetupRequired) {
+          setup.querySelector('input[name="password"]').value = data.password;
+          showAdminAuth('setup');
+        } else if (result.mfaRequired) {
+          showAdminAuth('verify');
+        } else {
+          enterAdmin();
+        }
+      } catch (error) {
+        status.hidden=false;
+        status.textContent=document.documentElement.lang==='th'?(error.message==='Authentication required'?'กรุณาเข้าสู่ระบบเพื่อจัดการเว็บไซต์':error.message==='Invalid email or password'?'อีเมลหรือรหัสผ่านไม่ถูกต้อง':error.message):error.message;
+        showAdminAuth('login', status.textContent);
+      } finally {
+        if(submit){submit.disabled=false;submit.textContent=submit.dataset.originalText|| (document.documentElement.lang==='th'?'เข้าสู่ระบบ':'Sign in');}
+      }
+    });
+
+    setup.addEventListener('submit', async event => {
+      event.preventDefault();
+      try {
+        const result = await api.mfaSetup(setup.querySelector('input[name="password"]').value);
+        secret.textContent = `Add this key to an authenticator app, then enter its six-digit code: ${result.secret} · ${result.otpauthUri}`;
+        mfaSetupPending = true;
+        showAdminAuth('confirm');
+      } catch (error) {
+        showAdminAuth('setup', error.message);
+      }
+    });
+
+    code.addEventListener('submit', async event => {
+      event.preventDefault();
+      const value = code.querySelector('input[name="code"]').value;
+      try {
+        if (mfaSetupPending) await api.mfaConfirmSetup(value);
+        else await api.mfaVerify(value);
+        enterAdmin();
+      } catch (error) {
+        showAdminAuth(mfaSetupPending ? 'confirm' : 'verify', error.message);
+      }
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     if (!api) {
-      setStatus('Admin API is unavailable. Reload the page or contact support.');
+      setStatus(window.PKM_I18N?.get('adminUnavailable') || 'Admin API is unavailable. Reload the page or contact support.');
       return;
     }
-    loadRoute(activeRoute());
+    bindAdminAuth();
+    api.me().then(session => {
+      const staff = ['owner', 'super_admin', 'pkm_staff', 'portfolio_editor', 'finance_admin'].includes(session.user?.role);
+      if (!staff) {
+        showAdminAuth('login', 'This account does not have administrator access.');
+      } else if (session.mfa?.setupRequired) {
+        showAdminAuth('setup');
+      } else if (!session.mfa?.verified) {
+        showAdminAuth('verify');
+      } else {
+        enterAdmin();
+      }
+    }).catch(error => showAdminAuth('login', error.message));
   });
-  window.addEventListener('hashchange', () => loadRoute(activeRoute()));
+  window.addEventListener('hashchange', () => {
+    if (adminReady) loadRoute(activeRoute());
+  });
 })();

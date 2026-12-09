@@ -1,10 +1,19 @@
 window.PKM_API = {
+  async csrfToken() {
+    const response = await fetch('/api/auth/csrf', { credentials: 'same-origin', cache: 'no-store' });
+    if (!response.ok) throw new Error('Unable to secure request');
+    const payload = await response.json();
+    return payload.token;
+  },
   async request(path, options = {}) {
+    const method = (options.method || 'GET').toUpperCase();
+    const csrfToken = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method) ? await this.csrfToken() : null;
     const response = await fetch(path, {
       ...options,
       headers: {
         'Content-Type': 'application/json',
-        ...(options.headers || {})
+        ...(options.headers || {}),
+        ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {})
       },
       credentials: 'same-origin'
     });
@@ -29,8 +38,44 @@ window.PKM_API = {
   logout() {
     return this.request('/api/auth/logout', { method: 'POST', body: '{}' });
   },
+  verifyEmail(token) {
+    return this.request('/api/auth/verify-email', {
+      method: 'POST',
+      body: JSON.stringify({ token })
+    });
+  },
+  forgotPassword(email) {
+    return this.request('/api/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ email })
+    });
+  },
+  resetPassword(token, password) {
+    return this.request('/api/auth/reset-password', {
+      method: 'POST',
+      body: JSON.stringify({ token, password })
+    });
+  },
   me() {
     return this.request('/api/auth/me');
+  },
+  mfaSetup(password) {
+    return this.request('/api/auth/mfa/setup', {
+      method: 'POST',
+      body: JSON.stringify({ password })
+    });
+  },
+  mfaConfirmSetup(code) {
+    return this.request('/api/auth/mfa/confirm-setup', {
+      method: 'POST',
+      body: JSON.stringify({ code })
+    });
+  },
+  mfaVerify(code) {
+    return this.request('/api/auth/mfa/verify', {
+      method: 'POST',
+      body: JSON.stringify({ code })
+    });
   },
   profile() {
     return this.request('/api/profile');
@@ -73,9 +118,11 @@ window.PKM_API = {
     for (const file of files) form.append('files', file);
     form.append('year', String(year));
     form.append('folder', folder);
+    const csrfToken = await this.csrfToken();
     const response = await fetch('/api/media', {
       method: 'POST',
       body: form,
+      headers: { 'X-CSRF-Token': csrfToken },
       credentials: 'same-origin'
     });
     const payload = await response.json().catch(() => ({}));

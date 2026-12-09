@@ -176,6 +176,79 @@ nav a:hover {
   white-space: nowrap;
 }
 
+.pkm-membership-menu {
+  position: relative;
+}
+
+.pkm-membership-menu__panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 30;
+  width: 230px;
+  padding: 8px;
+  border: 1px solid #ffffff18;
+  border-radius: 8px;
+  background: #151a24;
+  box-shadow: 0 18px 48px #0008;
+}
+
+.pkm-membership-menu__panel a {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.pkm-membership-menu__panel a:hover,
+.pkm-membership-menu__panel a:focus-visible {
+  background: #ffffff10;
+}
+
+.pkm-membership-menu__trigger {
+  border: 0;
+}
+
+.pkm-membership-menu__trigger::after {
+  content: "▾";
+  display: inline-block;
+  margin-left: 7px;
+  font-size: 12px;
+  transform: translateY(-1px);
+}
+
+.language-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  color: var(--muted);
+  font-family: var(--font-en), var(--font-th);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.language-switcher button {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.language-switcher button.is-active {
+  background: #ffffff12;
+  color: var(--text);
+  font-weight: 800;
+}
+
+.language-switcher span {
+  color: #ffffff55;
+}
+
 .pill {
   display: inline-flex;
   align-items: center;
@@ -1414,20 +1487,34 @@ dialog::backdrop {
   }
 
   .logo {
-    flex-basis: 150px;
-    width: 150px;
+    flex-basis: 120px;
+    width: 120px;
     height: 55px;
   }
 
   .menu {
-    flex-basis: 40px;
-    width: 40px;
+    flex-basis: 36px;
+    width: 36px;
     height: 40px;
     padding: 8px;
   }
 
   .actions {
-    gap: 4px;
+    gap: 2px;
+  }
+
+  .language-switcher {
+    gap: 2px;
+  }
+
+  .language-switcher button {
+    min-width: 28px;
+    padding-inline: 4px;
+  }
+
+  .pkm-membership-menu__trigger {
+    padding: 8px 9px;
+    font-size: 12px;
   }
 
   .actions button {
@@ -1436,6 +1523,11 @@ dialog::backdrop {
 
   .actions .pill {
     display: none;
+  }
+
+  .actions .pkm-membership-menu,
+  .actions .pkm-membership-menu__trigger {
+    display: inline-flex;
   }
 
   .hero {
@@ -1546,6 +1638,17 @@ dialog::backdrop {
 }
 
 @media (max-width: 360px) {
+  .pkm-membership-menu__panel {
+    width: min(230px, calc(100vw - 40px));
+  }
+
+  .pkm-membership-menu__panel a {
+    display: block;
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+
   .actions #searchToggle {
     display: none;
   }
