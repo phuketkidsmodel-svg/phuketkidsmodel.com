@@ -1678,59 +1678,102 @@ dialog::backdrop {
   }
 }
 
+html[lang="th"] #home .hero-title > [lang="en"],
+html[lang="en"] #home .hero-title > [lang="th"],
+html[lang="th"] #home .hero-tagline > [lang="th"],
+html[lang="en"] #home .hero-tagline > [lang="en"] {
+  display: none;
+}
+
+#home .hero-title {
+  margin-block: 0 10px;
+  font-size: clamp(38px, 5.2vw, 74px);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+
+#home .hero-tagline {
+  margin-bottom: 6px;
+  color: var(--text);
+  font-weight: 700;
+}
+
+#home .hero-story-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 8px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+#home .hero-art {
+  margin: 0;
+}
+
+#home .hero-art img {
+  border-radius: 16px;
+}
+
+#home .hero-art figcaption {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: right;
+}
+
 @media (max-width: 650px) {
   #home > .hero {
-    gap: 10px;
-    padding-block: 12px 16px;
-  }
-
-  #home .hero-copy .eyebrow {
-    margin-bottom: 5px;
-    font-size: 11px;
+    gap: 12px;
+    padding-block: 16px;
   }
 
   #home .hero-title {
-    margin-block: 8px 10px;
-    font-size: clamp(34px, 11vw, 54px);
-  }
-
-  #home .hero h2 {
-    margin-bottom: 5px;
-    font-size: clamp(16px, 4.4vw, 21px);
+    font-size: clamp(32px, 8.8vw, 51px);
   }
 
   #home .hero-copy > p:not(.eyebrow) {
-    margin-bottom: 0;
     font-size: 14px;
     line-height: 1.45;
   }
 
+  #home .hero-copy > p:last-of-type {
+    margin-bottom: 0;
+  }
+
   #home .hero .buttons {
-    gap: 6px;
+    gap: 8px;
     margin-top: 10px;
   }
 
   #home .hero .buttons .pill {
     width: auto;
     min-height: 44px;
-    padding-inline: 12px;
+    padding-inline: 14px;
+    font-size: 13px;
+  }
+
+  #home .hero-story-link {
     font-size: 13px;
   }
 
   #home .hero-art img {
-    max-height: 34vh;
-    max-height: 34svh;
+    height: min(35vh, 300px);
+    height: min(35svh, 300px);
+    object-fit: cover;
+    object-position: center 40%;
+  }
+
+  #home .hero-art figcaption {
+    text-align: left;
   }
 }
 
 @media (max-width: 650px) and (max-height: 650px) {
-  #home .hero-title {
-    font-size: clamp(32px, 9vw, 42px);
-  }
-
   #home .hero-art img {
-    max-height: 26vh;
-    max-height: 26svh;
+    height: 30vh;
+    height: 30svh;
   }
 }
 
@@ -1744,9 +1787,5 @@ dialog::backdrop {
     flex-basis: 90px;
     width: 90px;
     height: 44px;
-  }
-
-  #home .hero .buttons .pill {
-    padding-inline: 7px;
   }
 }
