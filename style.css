@@ -1394,7 +1394,7 @@ dialog::backdrop {
     margin-left: auto;
   }
 
-  nav {
+  header > nav {
     position: absolute;
     z-index: 6;
     top: calc(100% - 1px);
@@ -1412,7 +1412,7 @@ dialog::backdrop {
     box-shadow: 0 16px 32px #0008;
   }
 
-  nav.open {
+  header > nav.open {
     display: flex;
   }
 

@@ -30,7 +30,7 @@ function render(){
   cards.replaceChildren();
   const q=$('query').value.trim().toLowerCase();
   const ordered=categories.slice(offset).concat(categories.slice(0,offset));
-  const matches=ordered.filter(c=>c.slice(0,2).join(' ').toLowerCase().includes(q));
+  const matches=ordered.filter(c=>[c[0],c[1],c[5],c[6]].join(' ').toLowerCase().includes(q));
   $('empty').hidden=matches.length>0;
   for(const c of matches){
     const button=document.createElement('button');
@@ -63,11 +63,7 @@ function render(){
     arrow.textContent='→';
     button.append(image,icon,title,description,arrow);
     button.onclick=()=>{
-      if(c[2]==='music'){
-        window.location.href='talent-profile.html?talent=printer-guitarist';
-      }else{
-        window.location.href='talent-discovery.html#profiles';
-      }
+      window.location.href=new URL(`talent-discovery.html#${c[2]}`,assetBase);
     };
     cards.append(button);
   }

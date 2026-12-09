@@ -13,15 +13,26 @@ const PKM = (() => {
   };
 
   const navigate = () => {
-    const hash = location.hash.replace(/^#\/?/, '') || document.querySelector('[data-default-route]')?.dataset.defaultRoute;
-    document.querySelectorAll('[data-feature-route]').forEach(route => {
-      const active = route.dataset.featureRoute === hash;
+    const shell = document.querySelector('[data-default-route]');
+    if (!shell) return;
+    let fragment = location.hash.replace(/^#\/?/, '');
+    try { fragment = decodeURIComponent(fragment); } catch {}
+    const target = document.getElementById(fragment);
+    const targetRoute = target?.closest('[data-feature-route]');
+    const current = targetRoute && shell.contains(targetRoute)
+      ? targetRoute.dataset.featureRoute
+      : shell.dataset.defaultRoute;
+    shell.querySelectorAll('[data-feature-route]').forEach(route => {
+      const active = route.dataset.featureRoute === current;
       route.classList.toggle('is-active', active);
       route.hidden = !active;
     });
-    document.querySelectorAll('[data-feature-link]').forEach(link => {
-      link.setAttribute('aria-current', link.dataset.featureLink === hash ? 'page' : 'false');
+    shell.querySelectorAll('[data-feature-link]').forEach(link => {
+      link.setAttribute('aria-current', link.dataset.featureLink === current ? 'page' : 'false');
     });
+    if (target && targetRoute && target !== targetRoute && shell.contains(targetRoute)) {
+      target.scrollIntoView({ block: 'start' });
+    }
   };
 
   const bindForms = () => {
@@ -80,8 +91,12 @@ const PKM = (() => {
     document.querySelectorAll('[data-pkm-login]').forEach(form => {
       form.addEventListener('submit', event => {
         event.preventDefault();
-        const data = Object.fromEntries(new FormData(form).entries());
         const status = form.querySelector('[data-form-status]');
+        if (location.hostname.endsWith('.github.io')) {
+          setStatus(status, 'เว็บตัวอย่างนี้ยังไม่เปิดให้เข้าสู่ระบบสมาชิก', 'Member sign-in is unavailable on this preview site.');
+          return;
+        }
+        const data = Object.fromEntries(new FormData(form).entries());
         window.PKM_API.login(data.email, data.password).then(() => {
           location.href = 'member-portal.html';
         }).catch(error => {
@@ -93,12 +108,24 @@ const PKM = (() => {
 
   const bindSearch = () => {
     document.querySelectorAll('[data-pkm-search]').forEach(input => {
-      input.addEventListener('input', () => {
+      const section = input.closest('[data-feature-route]') || document;
+      const category = section.querySelector('[data-pkm-category]');
+      const updateResults = () => {
         const query = input.value.trim().toLowerCase();
-        document.querySelectorAll('[data-pkm-filter-row]').forEach(row => {
-          row.hidden = Boolean(query) && !row.textContent.toLowerCase().includes(query);
+        let visibleCount = 0;
+        section.querySelectorAll('[data-pkm-filter-row]').forEach(row => {
+          const translated = Array.from(row.querySelectorAll('[data-th][data-en]'))
+            .flatMap(label => [label.dataset.th, label.dataset.en]);
+          const searchable = [row.textContent, ...translated].join(' ').toLowerCase();
+          row.hidden = !searchable.includes(query) ||
+            Boolean(category?.value && row.dataset.category !== category.value);
+          if (!row.hidden) visibleCount += 1;
         });
-      });
+        const empty = section.querySelector('[data-pkm-no-results]');
+        if (empty) empty.hidden = visibleCount !== 0;
+      };
+      input.addEventListener('input', updateResults);
+      category?.addEventListener('change', updateResults);
     });
   };
 
