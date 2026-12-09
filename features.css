@@ -499,7 +499,6 @@
 .talent-profile__category {
   margin: 0 0 10px;
   color: var(--blue);
-  font-family: var(--font-en), var(--font-th);
   font-size: 14px;
   font-weight: 800;
   letter-spacing: 0;
@@ -508,14 +507,12 @@
 .talent-profile__talent-id {
   margin: 0 0 18px;
   color: var(--muted);
-  font-family: var(--font-en), var(--font-th);
   font-size: 13px;
 }
 
 .talent-profile__identity h1 {
   max-width: 760px;
   margin: 0 0 14px;
-  font-family: var(--font-en), var(--font-th);
   font-size: clamp(52px, 7vw, 92px);
   line-height: 0.96;
   letter-spacing: 0;
@@ -568,7 +565,6 @@
 .talent-profile__section-number {
   margin: 3px 0 0;
   color: #ffffff55;
-  font-family: var(--font-en), var(--font-th);
   font-size: 13px;
 }
 
@@ -591,7 +587,6 @@
   min-width: 150px;
   padding: 14px 0;
   border-top: 1px solid #ffffff24;
-  font-family: var(--font-en), var(--font-th);
 }
 
 .talent-profile__featured-placeholder {
@@ -654,7 +649,6 @@
 .talent-profile__timeline strong {
   display: block;
   margin-bottom: 6px;
-  font-family: var(--font-en), var(--font-th);
 }
 
 .talent-profile__request {
