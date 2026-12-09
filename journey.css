@@ -185,36 +185,40 @@
 
 .journey-platform__grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
 }
 
-.journey-platform__card {
+.journey-platform__link {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
   min-width: 0;
-  padding: 20px;
-  border: 1px solid #ffffff18;
+  min-height: 92px;
+  padding: clamp(12px, 2vw, 20px);
+  border: 1px solid #ffffff24;
   border-radius: 16px;
-  background:
-    linear-gradient(135deg, rgb(0 185 229 / 8%), transparent 58%),
-    var(--surface);
-}
-
-.journey-platform__card > span {
-  color: var(--yellow);
-  font-family: var(--font-en), sans-serif;
-  font-size: 12px;
+  background: var(--surface);
   font-weight: 700;
-  letter-spacing: .1em;
+  line-height: 1.4;
 }
 
-.journey-platform__card h3 {
-  margin: 14px 0 8px;
-  font-size: 18px;
+.journey-platform__link:hover,
+.journey-platform__link:focus-visible {
+  border-color: var(--blue);
+  background: #192532;
 }
 
-.journey-platform__card p {
-  margin: 0;
-  color: var(--muted);
+.journey-platform__icon {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .journey-brief {
@@ -611,7 +615,6 @@
   }
 
   .journey-platform__grid {
-    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
 
