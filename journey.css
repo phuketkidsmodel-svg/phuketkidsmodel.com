@@ -70,6 +70,11 @@
   max-width: 780px;
 }
 
+.journey-hero h1:lang(th) {
+  line-height: 1.32;
+  letter-spacing: normal;
+}
+
 .journey-hero p {
   max-width: 62ch;
   color: var(--muted);
@@ -639,5 +644,11 @@
   .culture-stories__grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
+  }
+}
+
+@media (max-width: 650px) {
+  .journey-hero h1:lang(th) {
+    font-size: clamp(36px, 10vw, 52px);
   }
 }
