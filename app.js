@@ -169,6 +169,7 @@ if($('lang')){
   if($('lang').tagName==='BUTTON') $('lang').onclick=()=>applyLanguage(language==='th'?'en':'th',true);
 }
 function renderMembershipMenu(){
+  const membershipUrl=new URL('membership.html',assetBase);
   document.querySelectorAll('.actions').forEach(actions=>{
     if(actions.querySelector('[data-pkm-membership-menu]')) return;
     const joinLink=[...actions.querySelectorAll('a.pill')].find(link=>
@@ -186,11 +187,11 @@ function renderMembershipMenu(){
         <span data-membership-trigger>${language==='th'?'ร่วมกับเรา':'JOIN PKM'}</span>
       </button>
       <div class="pkm-membership-menu__panel" role="menu" hidden>
-        <a role="menuitem" href="/membership.html#register" data-membership-action="register"></a>
-        <a role="menuitem" href="/membership.html#benefits" data-membership-action="benefits"></a>
-        <a role="menuitem" href="/membership.html#login" data-membership-action="login"></a>
-        <a role="menuitem" href="/membership.html#login" data-membership-action="portfolio"></a>
-        <a role="menuitem" href="/membership.html#login" data-membership-action="renew"></a>
+        <a role="menuitem" href="${membershipUrl}#register" data-membership-action="register"></a>
+        <a role="menuitem" href="${membershipUrl}#benefits" data-membership-action="benefits"></a>
+        <a role="menuitem" href="${membershipUrl}#login" data-membership-action="login"></a>
+        <a role="menuitem" href="${membershipUrl}#login" data-membership-action="portfolio"></a>
+        <a role="menuitem" href="${membershipUrl}#login" data-membership-action="renew"></a>
       </div>`;
 
     const trigger=menu.querySelector('.pkm-membership-menu__trigger');
@@ -253,10 +254,11 @@ function renderMembershipMenu(){
       if(action==='portfolio'||action==='renew'){
         event.preventDefault();
         const destination=action==='portfolio'?'member-portal.html#portfolio':'member-portal.html#annual';
+        const loginUrl=new URL('#login',membershipUrl);
         if(window.PKM_API){
-          window.PKM_API.me().then(()=>{location.href='/'+destination;}).catch(()=>{location.href='/membership.html#login';});
+          window.PKM_API.me().then(()=>{location.href=new URL(destination,assetBase);}).catch(()=>{location.href=loginUrl;});
         }else{
-          location.href='/membership.html#login';
+          location.href=loginUrl;
         }
       }
       closeMenu(false);
