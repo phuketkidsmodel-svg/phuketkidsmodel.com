@@ -1735,11 +1735,16 @@ html[lang="en"] #home .hero-tagline > [lang="en"] {
     font-size: 13px;
   }
 
+  #home .hero-art {
+    width: min(100%, 480px, 56svh);
+    justify-self: center;
+  }
+
   #home .hero-art img {
     height: min(35vh, 300px);
     height: min(35svh, 300px);
     object-fit: cover;
-    object-position: center 18%;
+    object-position: center top;
   }
 
   #home .hero-art figcaption {
@@ -1748,6 +1753,10 @@ html[lang="en"] #home .hero-tagline > [lang="en"] {
 }
 
 @media (max-width: 650px) and (max-height: 650px) {
+  #home .hero-art {
+    width: min(100%, 48svh);
+  }
+
   #home .hero-art img {
     height: 30vh;
     height: 30svh;
