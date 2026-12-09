@@ -1,16 +1,28 @@
 // Edit category text and colors here.
 const assetBase=new URL('.',document.currentScript.src);
 const categories=[
-  ["ดนตรีสด","ร้องเพลง เล่นเครื่องดนตรี และแสดงสดในงานอีเวนต์","music","#95751C","assets/images/journey/music/music-cover.jpg","Vocals, instrumental performances and live event music.","Live Music"],
-  ["การแสดงและงานหน้ากล้อง","ละครเวที โฆษณา และคอนเทนต์วิดีโอ","performance","#942563","assets/images/journey/media/media-cover.jpg","Stage acting, commercials and video content.","Acting & On-Camera"],
-  ["การเต้นและโชว์เวที","แดนซ์คัฟเวอร์ โชว์กลุ่ม และการแสดงเปิดงาน","dance","#126C85","assets/images/journey/culture/culture-cover.jpg","Dance covers, group routines and opening performances.","Dance & Stage Shows"]
+  ["modeling","นางแบบ นายแบบ และแฟชั่นโชว์","เดินแบบรันเวย์ ถ่ายแฟชั่น และนำเสนอเสื้อผ้า","Modeling & Runway","Runway modeling, fashion photography and garment presentation.","#67466e"],
+  ["pageants","เวทีประกวดและนางงาม","แนะนำตัว ตอบคำถาม และแสดงความสามารถตามกติกาเวที","Pageants & Competitions","Introductions, interviews and talent rounds according to event rules.","#775626"],
+  ["thai-music","วงดนตรีไทย","วงปี่พาทย์ วงเครื่องสาย และวงมโหรี","Thai Music Ensembles","Piphat, khruang sai and mahori ensembles.","#6a4d37"],
+  ["music","วงดนตรีสากล","วงอะคูสติก วงป๊อป–ร็อก และวงบรรเลงแจ๊ส","Contemporary & International Bands","Acoustic groups, pop and rock bands, and jazz ensembles.","#285a67"],
+  ["vocals","ขับร้องและร้องเพลง","เพลงไทย ลูกทุ่ง ลูกกรุง และเพลงสากล ร้องเดี่ยวหรือร้องกลุ่ม","Singing & Vocals","Thai songs, luk thung, luk krung and international repertoire, solo or in groups.","#6e445c"],
+  ["folk","หมอลำและการแสดงพื้นบ้าน","ลำกลอน ลำเรื่องต่อกลอน และการแสดงประกอบแคน","Mor Lam & Folk Performance","Lam klon verse, lam rueang narrative performance and khaen accompaniment.","#795032"],
+  ["dance","การเต้นร่วมสมัยและโชว์","ฮิปฮอป แดนซ์คัฟเวอร์ และโชว์เต้นเป็นทีม","Contemporary Dance & Shows","Hip-hop, dance covers and group choreography.","#814557"],
+  ["thai-dance","รำไทยและนาฏศิลป์","รำไทย ระบำ โขน และโนรา ศิลปะการแสดงของภาคใต้","Thai Dance & Dance-Drama","Ram Thai, rabam, khon and Nora dance-drama from southern Thailand.","#375f55"],
+  ["performance","ละครและงานหน้ากล้อง","ละครเวที การแสดงหน้ากล้อง โฆษณา และวิดีโอ","Acting for Stage & Screen","Stage acting, on-camera performance, commercials and video.","#3b5680"]
 ];
 const categoryIconPaths={
-  music:['M9 18V5l12-2v13','M9 9l12-2','M5 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z','M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z'],
-  performance:['M3 7h18v12H3Z','M7 3h10','M8 12l4-2 4 2-4 2Z'],
-  dance:['M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z','M10 8l-3 5 3 2-3 6','M14 8l3 5-3 2 3 6','M7 13l-3-2','M17 13l3-2']
+  "modeling":["M5 20 10 4h4l5 16M8 12h8M3 20h18"],
+  "pageants":["m3 6 4 5 5-7 5 7 4-5-2 11H5L3 6Zm3 14h12"],
+  "thai-music":["M4 8h16v8H4zM7 8v8m3-8v8m4-8v8m3-8v8M3 19h18"],
+  "music":["M9 18V5l12-2v13","M9 9l12-2","M5 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z","M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"],
+  "vocals":["M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0V5Z","M6 10v1a6 6 0 0 0 12 0v-1m-6 7v4m-4 0h8"],
+  "folk":["M7 8v12m3-15v15m4-17v17m3-13v13M5 14h14"],
+  "dance":["M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z","M10 8l-3 5 3 2-3 6","M14 8l3 5-3 2 3 6","M7 13l-3-2","M17 13l3-2"],
+  "thai-dance":["m12 3 3 4-3 4-3-4 3-4Zm0 8 5 4 3-3m-8-1-5 4-3-3m8-1v5m0 0-4 5m4-5 4 5"],
+  "performance":["M3 7h18v12H3Z","M7 3h10","M8 12l4-2 4 2-4 2Z"]
 };
-let language='th',offset=0;
+let language='th';
 try {
   const savedLanguage=localStorage.getItem('pkm-language');
   if(savedLanguage==='th'||savedLanguage==='en') language=savedLanguage;
@@ -29,43 +41,36 @@ function render(){
   if(!cards) return;
   cards.replaceChildren();
   const q=$('query').value.trim().toLowerCase();
-  const ordered=categories.slice(offset).concat(categories.slice(0,offset));
-  const matches=ordered.filter(c=>[c[0],c[1],c[5],c[6]].join(' ').toLowerCase().includes(q));
+  const matches=categories.filter(([,th,thaiDescription,en,englishDescription])=>
+    [th,thaiDescription,en,englishDescription].join(' ').toLowerCase().includes(q)
+  );
   $('empty').hidden=matches.length>0;
-  for(const c of matches){
-    const button=document.createElement('button');
-    button.className='card';
-    button.dataset.category=c[2];
-    button.style.setProperty('--card-color',c[3]);
-    const image=document.createElement('img');
-    image.className='card__image';
-    image.src=c[4];
-    image.alt='';
-    image.setAttribute('aria-hidden','true');
-    image.loading='lazy';
+  for(const [category,th,thaiDescription,en,englishDescription,color] of matches){
+    const card=document.createElement('a');
+    card.className='card';
+    card.href=new URL(`talent-discovery.html#${category}`,assetBase);
+    card.dataset.category=category;
+    card.style.setProperty('--card-color',color);
     const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');
     icon.classList.add('icon');
     icon.setAttribute('viewBox','0 0 24 24');
     icon.setAttribute('aria-hidden','true');
     icon.setAttribute('focusable','false');
-    for(const d of categoryIconPaths[c[2]]){
+    for(const d of categoryIconPaths[category]){
       const path=document.createElementNS('http://www.w3.org/2000/svg','path');
       path.setAttribute('d',d);
       icon.append(path);
     }
     const title=document.createElement('strong');
-    title.textContent=language==='th'?c[0]:c[6];
+    title.textContent=language==='th'?th:en;
     const description=document.createElement('small');
-    description.textContent=language==='th'?c[1]:c[5];
+    description.textContent=language==='th'?thaiDescription:englishDescription;
     const arrow=document.createElement('span');
     arrow.className='arrow';
     arrow.setAttribute('aria-hidden','true');
     arrow.textContent='→';
-    button.append(image,icon,title,description,arrow);
-    button.onclick=()=>{
-      window.location.href=new URL(`talent-discovery.html#${c[2]}`,assetBase);
-    };
-    cards.append(button);
+    card.append(icon,title,description,arrow);
+    cards.append(card);
   }
 }
 render();
@@ -84,8 +89,6 @@ if($('query')) $('query').oninput=()=>{
   }
   if($('empty')) $('empty').hidden=matches>0;
 };
-if($('prev')) $('prev').onclick=()=>{offset=(offset+categories.length-1)%categories.length;render()};
-if($('next')) $('next').onclick=()=>{offset=(offset+1)%categories.length;render()};
 if($('searchToggle')&&$('searchBox')) $('searchToggle').onclick=()=>{
   $('searchBox').hidden=!$('searchBox').hidden;
   $('searchToggle').setAttribute('aria-expanded',String(!$('searchBox').hidden));

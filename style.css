@@ -475,38 +475,23 @@ h1 {
   background: var(--gradient);
 }
 
-.arrows {
-  display: flex;
-  flex: 0 0 auto;
-  gap: 8px;
-}
-
-.arrows button {
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  font-size: 24px;
-  line-height: 1;
-}
-
 .cards {
   display: grid;
-  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   min-width: 0;
 }
 
 .card {
   display: flex;
-  grid-column: span 2;
   flex-direction: column;
   align-items: flex-start;
   position: relative;
   isolation: isolate;
   overflow: hidden;
   min-width: 0;
-  height: 200px;
-  padding: 20px;
+  min-height: 176px;
+  padding: 16px;
   border: 0;
   border-radius: 20px;
   background: var(--card-color);
@@ -521,16 +506,6 @@ h1 {
   inset: 0;
   background: linear-gradient(180deg, rgb(24 28 37 / 18%), rgb(24 28 37 / 88%) 82%);
   content: "";
-}
-
-.card__image {
-  position: absolute;
-  z-index: -2;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
 }
 
 .card:hover {
@@ -553,7 +528,9 @@ h1 {
 .card small {
   position: relative;
   z-index: 1;
-  font-size: 12px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  line-height: 1.55;
   overflow-wrap: anywhere;
 }
 
@@ -1437,9 +1414,6 @@ dialog::backdrop {
     grid-column: span 6;
   }
 
-  .cards {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
 }
 
 @media (max-width: 650px) {
@@ -1584,12 +1558,8 @@ dialog::backdrop {
   }
 
   .cards {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
-  }
-
-  .card {
-    grid-column: span 2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
 
   .signature {
@@ -1635,11 +1605,7 @@ dialog::backdrop {
   }
 
   .cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .card {
-    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
