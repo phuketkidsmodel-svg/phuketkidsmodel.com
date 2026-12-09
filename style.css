@@ -1739,7 +1739,7 @@ html[lang="en"] #home .hero-tagline > [lang="en"] {
     height: min(35vh, 300px);
     height: min(35svh, 300px);
     object-fit: cover;
-    object-position: center 40%;
+    object-position: center 18%;
   }
 
   #home .hero-art figcaption {
