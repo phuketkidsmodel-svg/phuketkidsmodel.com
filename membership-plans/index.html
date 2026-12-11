@@ -46,8 +46,49 @@
   .membership-opportunities { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .membership-opportunities h3 { overflow-wrap: anywhere; }
   .membership-opportunities h3 small { display: block; margin-top: 6px; color: var(--yellow); font-size: .8em; }
-  .membership-preview details { padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,.15); }
-  .membership-preview summary { cursor: pointer; font-weight: 700; }
+  .membership-faq details {
+    margin-block: .75rem;
+    border: 1px solid #505055;
+    border-radius: .8rem;
+    background: #111;
+  }
+  .membership-faq details[open] { border-color: var(--yellow); }
+  .membership-faq summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .8rem;
+    min-height: 3.25rem;
+    padding: .75rem clamp(.85rem, 2vw, 1.4rem);
+    cursor: pointer;
+    font-weight: 700;
+    line-height: 1.55;
+    list-style: none;
+    overflow-wrap: anywhere;
+  }
+  .membership-faq summary::-webkit-details-marker { display: none; }
+  .membership-faq summary::after {
+    content: "";
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background:
+      linear-gradient(currentColor,currentColor) center / .75rem 2px no-repeat,
+      linear-gradient(currentColor,currentColor) center / 2px .75rem no-repeat,
+      #252527;
+    color: var(--yellow);
+  }
+  .membership-faq details[open] summary::after {
+    background:
+      linear-gradient(currentColor,currentColor) center / .75rem 2px no-repeat,
+      #252527;
+  }
+  .membership-faq details p {
+    margin: 0;
+    padding: 0 clamp(.85rem, 2vw, 1.4rem) 1rem;
+    color: #ddd;
+    overflow-wrap: anywhere;
+  }
   .membership-preview :where(a, summary, #compare):focus-visible { outline: 2px solid var(--yellow); outline-offset: 4px; }
   @media (max-width: 1050px) {
     .membership-opportunities { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -103,9 +144,21 @@ body { background:#000; color:#fff; }
 <h2 id="opportunity-title" data-th="ศูนย์รวมโอกาส" data-en="Opportunity Hub">ศูนย์รวมโอกาส</h2>
 <p data-th="ทุกคนเข้าถึงประกาศสาธารณะได้พร้อมกัน เครื่องมือและการสนับสนุนรายระดับจะเปิดตามแผนงาน" data-en="Public listings are available to everyone at the same time. Tier-specific tools and support are planned.">ทุกคนเข้าถึงประกาศสาธารณะได้พร้อมกัน เครื่องมือและการสนับสนุนรายระดับจะเปิดตามแผนงาน</p>
 <div class="feature-grid membership-opportunities"><article class="feature-card"><h3 lang="en">PUBLIC ACCESS <span>· FREE</span><small>DISCOVER</small></h3><p data-th="ค้นหาประกาศสาธารณะ" data-en="Discover public listings.">ค้นหาประกาศสาธารณะ</p></article><article class="feature-card"><h3 lang="en">ESSENTIAL<small>STAY INFORMED</small></h3><p data-th="ติดตามข่าวประกาศ" data-en="Stay informed about updates.">ติดตามข่าวประกาศ</p></article><article class="feature-card"><h3 lang="en">PREMIER<small>STAY CONNECTED</small></h3><p data-th="ติดตามโอกาสตามความสนใจ" data-en="Stay connected to relevant opportunities.">ติดตามโอกาสตามความสนใจ</p></article><article class="feature-card"><h3 lang="en">SIGNATURE<small>STAY PREPARED</small></h3><p data-th="เตรียมโปรไฟล์และแฟ้มผลงาน" data-en="Prepare your profile and portfolio.">เตรียมโปรไฟล์และแฟ้มผลงาน</p></article></div></section>
-<section aria-labelledby="faq-title">
+<section id="faq" class="membership-faq" aria-labelledby="faq-title">
 <h2 id="faq-title" data-th="คำถามที่พบบ่อย" data-en="Frequently asked questions">คำถามที่พบบ่อย</h2>
-<details><summary data-th="สมัครหรือชำระเงินจากหน้านี้ได้ไหม" data-en="Can I join or pay on this page?">สมัครหรือชำระเงินจากหน้านี้ได้ไหม</summary><p data-th="การสมัครและชำระเงินยังไม่เปิด สอบถามได้ผ่านช่องทางทางการของ PKM" data-en="Registration and payment are not yet open. For enquiries, contact PKM through its official channel.">การสมัครและชำระเงินยังไม่เปิด สอบถามได้ผ่านช่องทางทางการของ PKM</p></details><details><summary data-th="การเป็นสมาชิกเปลี่ยนสถานะความสามารถหรือไม่" data-en="Does membership change talent classification?">การเป็นสมาชิกเปลี่ยนสถานะความสามารถหรือไม่</summary><p data-th="ระดับสมาชิกแยกจากการจัดประเภทความสามารถ และราคาสมาชิกไม่มีผลต่อการยืนยันโปรไฟล์" data-en="Membership is separate from talent classification. Membership price does not affect profile verification.">ระดับสมาชิกแยกจากการจัดประเภทความสามารถ และราคาสมาชิกไม่มีผลต่อการยืนยันโปรไฟล์</p></details><details><summary data-th="เป็นสมาชิกแล้วจะได้รับงานหรือไม่" data-en="Does membership guarantee work?">เป็นสมาชิกแล้วจะได้รับงานหรือไม่</summary><p data-th="การได้งานขึ้นอยู่กับความเหมาะสมและกระบวนการคัดเลือกของแต่ละโอกาส" data-en="Work depends on suitability and each opportunity’s selection process.">การได้งานขึ้นอยู่กับความเหมาะสมและกระบวนการคัดเลือกของแต่ละโอกาส</p></details></section>
+  <details name="membership-faq">
+    <summary data-th="สมัครสมาชิกหรือชำระเงินได้เลยไหม" data-en="Can I join or pay now?">สมัครสมาชิกหรือชำระเงินได้เลยไหม</summary>
+    <p data-th="ตอนนี้เปิดให้ดูราคาและเปรียบเทียบแพ็กเกจ การสมัครและชำระเงินยังไม่เปิด หากมีคำถาม ติดต่อ Phuket Kids Model ผ่านช่องทางทางการได้เลย" data-en="You can view prices and compare plans now. Registration and payment are still closed. For questions, contact Phuket Kids Model through its official channel.">ตอนนี้เปิดให้ดูราคาและเปรียบเทียบแพ็กเกจ การสมัครและชำระเงินยังไม่เปิด หากมีคำถาม ติดต่อ Phuket Kids Model ผ่านช่องทางทางการได้เลย</p>
+  </details>
+  <details name="membership-faq">
+    <summary data-th="แพ็กเกจสมาชิกมีผลต่อสถานะหรือการยืนยันโปรไฟล์ไหม" data-en="Does my plan affect my talent status or profile verification?">แพ็กเกจสมาชิกมีผลต่อสถานะหรือการยืนยันโปรไฟล์ไหม</summary>
+    <p data-th="แต่ละแพ็กเกจมีเครื่องมือและบริการต่างกัน สถานะความสามารถและการยืนยันโปรไฟล์ใช้เกณฑ์ของตัวเองเหมือนกันทุกแพ็กเกจ" data-en="Plans offer different tools and services. The same criteria for talent status and profile verification apply across all plans.">แต่ละแพ็กเกจมีเครื่องมือและบริการต่างกัน สถานะความสามารถและการยืนยันโปรไฟล์ใช้เกณฑ์ของตัวเองเหมือนกันทุกแพ็กเกจ</p>
+  </details>
+  <details name="membership-faq">
+    <summary data-th="เป็นสมาชิกแล้วรับประกันว่าจะได้งานไหม" data-en="Does membership guarantee work?">เป็นสมาชิกแล้วรับประกันว่าจะได้งานไหม</summary>
+    <p data-th="สมาชิกไม่ได้รับการรับประกันว่าจะได้งาน ได้แคสติ้ง หรือได้รับเลือกให้แสดง ผู้จัดแต่ละโอกาสพิจารณาตามเกณฑ์และความเหมาะสมของงาน" data-en="Membership does not guarantee jobs, auditions or performances. Each organiser makes selections based on their criteria and the needs of the opportunity.">สมาชิกไม่ได้รับการรับประกันว่าจะได้งาน ได้แคสติ้ง หรือได้รับเลือกให้แสดง ผู้จัดแต่ละโอกาสพิจารณาตามเกณฑ์และความเหมาะสมของงาน</p>
+  </details>
+</section>
 <section aria-labelledby="privacy-title">
 <h2 id="privacy-title" data-th="ความเป็นส่วนตัวและความยินยอม" data-en="Privacy &amp; Consent">ความเป็นส่วนตัวและความยินยอม</h2>
 <p data-th="การเปิดเผยโปรไฟล์และสื่อต้องผ่านการอนุมัติและตรวจสอบความยินยอมที่เกี่ยวข้อง การติดต่อประสานงานดำเนินผ่าน PKM" data-en="Profile and media visibility require approval and relevant consent checks. Enquiries are coordinated through PKM.">การเปิดเผยโปรไฟล์และสื่อต้องผ่านการอนุมัติและตรวจสอบความยินยอมที่เกี่ยวข้อง การติดต่อประสานงานดำเนินผ่าน PKM</p>
