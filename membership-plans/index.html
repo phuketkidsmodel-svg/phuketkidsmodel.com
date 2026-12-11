@@ -1,145 +1,58 @@
 <!doctype html>
 <html lang="th">
 <head>
+  <meta name="robots" content="noindex,nofollow,noarchive">
   <meta charset="utf-8">
   <link rel="icon" href="./assets/branding/phuket-kids-model-logo.png">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="สมาชิก Phuket Kids Model" data-content-th="สมาชิก Phuket Kids Model" data-content-en="Phuket Kids Model membership">
   <title data-th="แพ็กเกจสมาชิก — Phuket Kids Model" data-en="Membership plans — Phuket Kids Model">แพ็กเกจสมาชิก — Phuket Kids Model</title>
-  <link rel="stylesheet" href="./style.css">
+
   <link rel="stylesheet" href="./fonts.css">
-  <link rel="stylesheet" href="./social.css">
-  <link rel="stylesheet" href="./features.css">
+
+
   <link rel="stylesheet" href="./locale-preview.css">
   <script src="./locale-shared.js" defer></script>
   <script src="./membership-locale.js" defer></script>
 
-<style>
-  .membership-preview { width: min(1200px, calc(100% - 64px)); margin: 0 auto; padding: clamp(28px, 5vw, 72px) 0; }
-  .membership-preview > section { margin-top: clamp(40px, 6vw, 76px); scroll-margin-top: 100px; }
-  .membership-preview h1 { font-size: clamp(1.9rem, 4.2vw, 3.3rem); line-height: 1.15; margin: 0 0 12px; letter-spacing: -.035em; }
-  .membership-preview h2 { font-size: clamp(1.45rem, 3.5vw, 2.25rem); line-height: 1.25; margin: 0 0 14px; }
-  .membership-preview p { line-height: 1.65; max-width: 68ch; }
-  .membership-hero { border-bottom: 1px solid rgba(255,255,255,.16); padding-bottom: clamp(24px, 4vw, 40px); }
-  .membership-preview .membership-message { font-size: clamp(1.75rem, 4vw, 3.3rem); line-height: 1.12; margin: 10px 0 24px; font-weight: 700; color: var(--yellow); }
-  .membership-preview #plans .feature-grid { gap: clamp(14px, 2vw, 24px); grid-auto-rows: 1fr; }
-  .membership-preview .membership-plan { border-top: 3px solid var(--yellow); display: flex; flex-direction: column; padding: clamp(20px, 3vw, 32px); }
-  .membership-preview .membership-plan:first-child { border-top-color: #00b9e5; }
-  .membership-preview .membership-plan:last-child { border-top-color: #d82b8d; }
-  .membership-plan h3 { margin: 0; font-size: clamp(1.15rem, 2vw, 1.5rem); line-height: 1.18; }
-  .membership-plan h3 span { display: block; margin-top: 4px; font-size: .75rem; letter-spacing: .09em; color: var(--muted); }
-  .membership-preview .price { font-size: clamp(2rem, 4vw, 3rem); margin: 20px 0 0; line-height: 1.1; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
-  .membership-plan p { margin: 6px 0 0; }
-  .membership-preview .membership-plan .plan-purpose { margin-top: 18px; }
-  .membership-plan ul { margin: 14px 0 20px; padding-inline-start: 1.2em; line-height: 1.55; }
-  .membership-plan li + li { margin-top: 4px; }
-  .membership-preview .membership-plan .plan-details { align-self: flex-start; margin-top: auto; }
-  .membership-compare { border-collapse: collapse; table-layout: fixed; width: 100%; font-size: 1rem; font-variant-numeric: tabular-nums; }
-  .membership-compare th, .membership-compare td { padding: 14px 12px; border-bottom: 1px solid rgba(255,255,255,.16); overflow-wrap: anywhere; }
-  .membership-compare th { text-align: left; }
-  .membership-compare thead th:first-child { width: 41%; }
-  .membership-compare thead th, .membership-compare .comparison-group th { background: rgba(255,255,255,.08); }
-  .membership-compare thead th:not(:first-child), .membership-compare td { text-align: center; }
-  .membership-compare .comparison-group th { color: var(--yellow); }
-  .membership-compare .comparison-feature th { font-weight: 600; }
-  .membership-compare .comparison-feature:nth-child(odd) { background: rgba(255,255,255,.025); }
-  .membership-opportunities { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .membership-opportunities h3 { overflow-wrap: anywhere; }
-  .membership-opportunities h3 small { display: block; margin-top: 6px; color: var(--yellow); font-size: .8em; }
-  .membership-faq details {
-    margin-block: .75rem;
-    border: 1px solid #505055;
-    border-radius: .8rem;
-    background: #111;
-  }
-  .membership-faq details[open] { border-color: var(--yellow); }
-  .membership-faq summary {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: .8rem;
-    min-height: 3.25rem;
-    padding: .75rem clamp(.85rem, 2vw, 1.4rem);
-    cursor: pointer;
-    font-weight: 700;
-    line-height: 1.55;
-    list-style: none;
-    overflow-wrap: anywhere;
-  }
-  .membership-faq summary::-webkit-details-marker { display: none; }
-  .membership-faq summary::after {
-    content: "";
-    width: 1.75rem;
-    height: 1.75rem;
-    border-radius: 50%;
-    background:
-      linear-gradient(currentColor,currentColor) center / .75rem 2px no-repeat,
-      linear-gradient(currentColor,currentColor) center / 2px .75rem no-repeat,
-      #252527;
-    color: var(--yellow);
-  }
-  .membership-faq details[open] summary::after {
-    background:
-      linear-gradient(currentColor,currentColor) center / .75rem 2px no-repeat,
-      #252527;
-  }
-  .membership-faq details p {
-    margin: 0;
-    padding: 0 clamp(.85rem, 2vw, 1.4rem) 1rem;
-    color: #ddd;
-    overflow-wrap: anywhere;
-  }
-  .membership-preview :where(a, summary, #compare):focus-visible { outline: 2px solid var(--yellow); outline-offset: 4px; }
-  @media (max-width: 1050px) {
-    .membership-opportunities { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .membership-compare th, .membership-compare td { padding-inline: 8px; }
-  }
-  @media (max-width: 650px) {
-    .membership-preview { width: calc(100% - 32px); }
-    .membership-opportunities { grid-template-columns: 1fr; }
-    .membership-compare { font-size: .84rem; }
-    .membership-compare th, .membership-compare td { padding: 11px 4px; }
-    .membership-compare thead th:not(:first-child) { font-size: .68rem; letter-spacing: -.015em; }
-  }
-body { background:#000; color:#fff; }
-.eod-header { justify-content:space-between; gap:.8rem; }
-.eod-header .logo { flex-shrink:1; }
-.membership-preview .feature-card { background:#111; }
-.membership-preview h1:lang(th), .membership-preview h2:lang(th) { line-height:1.45; }
-.membership-compare th, .membership-compare td { overflow-wrap:anywhere; }
-@media(max-width:650px) { .eod-header .logo { max-width:55%; } }
-</style>
+<link rel="stylesheet" href="./membership-design.css">
 </head>
 <body>
   <header class="container eod-header">
-  <a class="logo" href="../index.html"><img src="./assets/branding/phuket-kids-model-logo.png" alt="PHUKET KIDS MODEL"></a>
+  <a class="logo" href="https://phuketkidsmodel-svg.github.io/phuketkidsmodel.com/"><img src="./assets/branding/phuket-kids-model-logo.png" alt="PHUKET KIDS MODEL"></a>
   <button id="lang" type="button">TH | EN</button>
 </header>
 
 <main class="feature-page membership-preview">
-<div class="membership-hero">
-<p class="eyebrow" data-th="สมาชิก Phuket Kids Model" data-en="Phuket Kids Model membership">สมาชิก Phuket Kids Model</p>
-<p class="membership-message" lang="en">Your Talent. Your Story. Your Stage.</p>
-<h1 data-th="สมาชิก PHUKET KIDS MODEL" data-en="PHUKET KIDS MODEL Membership">สมาชิก PHUKET KIDS MODEL</h1>
-<p data-th="แพลตฟอร์มสร้างสรรค์เพื่อคนรุ่นใหม่" data-en="Youth Creative Platform">แพลตฟอร์มสร้างสรรค์เพื่อคนรุ่นใหม่</p>
-<p data-th="จัดโปรไฟล์ รวบรวมผลงาน และติดตามโอกาสผ่าน PKM" data-en="Build a profile, organise your work and follow opportunities through PKM.">จัดโปรไฟล์ รวบรวมผลงาน และติดตามโอกาสผ่าน PKM</p>
-<a class="pill gradient-border" href="#plans" data-th="ดูแพ็กเกจและราคา" data-en="Explore plans and prices">ดูแพ็กเกจและราคา</a>
+<div class="membership-opening">
+  <p class="hero-brand" lang="en">PHUKET KIDS MODEL / MEMBERSHIP</p>
+  <h1 data-th="ให้ผลงานได้ไปต่อ" data-en="Make room for your next work">ให้ผลงานได้ไปต่อ</h1>
+  <p data-th="เทียบจากงานที่คุณอยากนำเสนอ และจำนวนครั้งที่อยากอัปเดตโปรไฟล์" data-en="Compare plans by the work you want to showcase and how often you update your profile.">เทียบจากงานที่คุณอยากนำเสนอ และจำนวนครั้งที่อยากอัปเดตโปรไฟล์</p>
 </div>
 <section id="plans" aria-labelledby="plans-title">
 <h2 id="plans-title" data-th="แพ็กเกจสมาชิกและราคารายปี" data-en="Membership plans and annual pricing">แพ็กเกจสมาชิกและราคารายปี</h2>
 <p class="feature-chip" data-th="ราคาเป็นบาทต่อปี การสมัครและชำระเงินยังไม่เปิด" data-en="Prices are annual. Registration and payment are not yet open.">ราคาเป็นบาทต่อปี การสมัครและชำระเงินยังไม่เปิด</p>
-<div class="feature-grid"><article class="feature-card membership-plan"><h3 lang="en">Essential<span>Membership</span></h3><p class="price">999</p><p data-th="บาท / ปี" data-en="THB / year">บาท / ปี</p><p class="plan-purpose" data-th="เริ่มจัดโปรไฟล์และติดตามข่าวประกาศ" data-en="Build a profile and stay informed.">เริ่มจัดโปรไฟล์และติดตามข่าวประกาศ</p><ul><li data-th="รูปภาพในพอร์ต 5 รูป" data-en="5 portfolio images">รูปภาพในพอร์ต 5 รูป</li><li data-th="วิดีโอในพอร์ต 1 รายการ" data-en="1 portfolio video">วิดีโอในพอร์ต 1 รายการ</li><li data-th="อัปเดตโปรไฟล์ 1 ครั้งต่อปี" data-en="1 profile update per year">อัปเดตโปรไฟล์ 1 ครั้งต่อปี</li></ul><a class="pill outline plan-details" href="#compare" aria-label="ดูรายละเอียด ESSENTIAL" data-aria-th="ดูรายละเอียด ESSENTIAL" data-aria-en="View Details for ESSENTIAL" data-th="ดูรายละเอียด" data-en="View Details">ดูรายละเอียด</a></article><article class="feature-card membership-plan"><h3 lang="en">Premier<span>Membership</span></h3><p class="price">1,999</p><p data-th="บาท / ปี" data-en="THB / year">บาท / ปี</p><p class="plan-purpose" data-th="เชื่อมต่อกับโอกาสที่สนใจและต่อยอดแฟ้มผลงาน" data-en="Stay connected and develop your portfolio.">เชื่อมต่อกับโอกาสที่สนใจและต่อยอดแฟ้มผลงาน</p><ul><li data-th="รูปภาพในพอร์ต 15 รูป" data-en="15 portfolio images">รูปภาพในพอร์ต 15 รูป</li><li data-th="วิดีโอในพอร์ต 3 รายการ" data-en="3 portfolio videos">วิดีโอในพอร์ต 3 รายการ</li><li data-th="อัปเดตโปรไฟล์ 4 ครั้งต่อปี" data-en="4 profile updates per year">อัปเดตโปรไฟล์ 4 ครั้งต่อปี</li></ul><a class="pill outline plan-details" href="#compare" aria-label="ดูรายละเอียด PREMIER" data-aria-th="ดูรายละเอียด PREMIER" data-aria-en="View Details for PREMIER" data-th="ดูรายละเอียด" data-en="View Details">ดูรายละเอียด</a></article><article class="feature-card membership-plan"><h3 lang="en">Signature<span>Membership</span></h3><p class="price">3,999</p><p data-th="บาท / ปี" data-en="THB / year">บาท / ปี</p><p class="plan-purpose" data-th="เตรียมแฟ้มผลงานสำหรับโอกาสที่เหมาะสม" data-en="Prepare your portfolio for suitable opportunities.">เตรียมแฟ้มผลงานสำหรับโอกาสที่เหมาะสม</p><ul><li data-th="รูปภาพในพอร์ต 30 รูป" data-en="30 portfolio images">รูปภาพในพอร์ต 30 รูป</li><li data-th="วิดีโอในพอร์ต 10 รายการ" data-en="10 portfolio videos">วิดีโอในพอร์ต 10 รายการ</li><li data-th="อัปเดตโปรไฟล์ 12 ครั้งต่อปี" data-en="12 profile updates per year">อัปเดตโปรไฟล์ 12 ครั้งต่อปี</li></ul><a class="pill outline plan-details" href="#compare" aria-label="ดูรายละเอียด SIGNATURE" data-aria-th="ดูรายละเอียด SIGNATURE" data-aria-en="View Details for SIGNATURE" data-th="ดูรายละเอียด" data-en="View Details">ดูรายละเอียด</a></article></div></section>
-<section aria-labelledby="benefits-title">
+<div class="feature-grid"><article class="membership-plan tier-0"><p class="plan-fit" data-th="สำหรับโปรไฟล์แรก" data-en="For a first profile">สำหรับโปรไฟล์แรก</p><h3 lang="en">Essential<span>Membership</span></h3><p class="price">999</p><p data-th="บาท / ปี" data-en="THB / year">บาท / ปี</p><p class="plan-purpose" data-th="เริ่มจัดโปรไฟล์และคัดผลงานชุดแรก" data-en="Start a profile and curate your first collection.">เริ่มจัดโปรไฟล์และคัดผลงานชุดแรก</p><dl class="plan-metrics"><div><dt data-th="ภาพผลงาน" data-en="Portfolio images">ภาพผลงาน</dt><dd>5</dd></div><div><dt data-th="วิดีโอผลงาน" data-en="Portfolio videos">วิดีโอผลงาน</dt><dd>1</dd></div><div><dt data-th="อัปเดตต่อปี" data-en="Updates per year">อัปเดตต่อปี</dt><dd>1</dd></div></dl><a class="pill outline plan-details" href="#compare" aria-label="ดูรายละเอียด ESSENTIAL" data-aria-th="ดูรายละเอียด ESSENTIAL" data-aria-en="View Details for ESSENTIAL" data-th="ดูรายละเอียด" data-en="View Details">ดูรายละเอียด</a></article><article class="membership-plan tier-1"><p class="plan-fit" data-th="สำหรับพอร์ตที่กำลังโต" data-en="For a growing portfolio">สำหรับพอร์ตที่กำลังโต</p><h3 lang="en">Premier<span>Membership</span></h3><p class="price">1,999</p><p data-th="บาท / ปี" data-en="THB / year">บาท / ปี</p><p class="plan-purpose" data-th="ขยายแฟ้มผลงานและอัปเดตได้บ่อยขึ้น" data-en="Build a larger portfolio and update it more often.">ขยายแฟ้มผลงานและอัปเดตได้บ่อยขึ้น</p><dl class="plan-metrics"><div><dt data-th="ภาพผลงาน" data-en="Portfolio images">ภาพผลงาน</dt><dd>15</dd></div><div><dt data-th="วิดีโอผลงาน" data-en="Portfolio videos">วิดีโอผลงาน</dt><dd>3</dd></div><div><dt data-th="อัปเดตต่อปี" data-en="Updates per year">อัปเดตต่อปี</dt><dd>4</dd></div></dl><a class="pill outline plan-details" href="#compare" aria-label="ดูรายละเอียด PREMIER" data-aria-th="ดูรายละเอียด PREMIER" data-aria-en="View Details for PREMIER" data-th="ดูรายละเอียด" data-en="View Details">ดูรายละเอียด</a></article><article class="membership-plan tier-2"><p class="plan-fit" data-th="สำหรับงานที่ออกต่อเนื่อง" data-en="For a steady stream of work">สำหรับงานที่ออกต่อเนื่อง</p><h3 lang="en">Signature<span>Membership</span></h3><p class="price">3,999</p><p data-th="บาท / ปี" data-en="THB / year">บาท / ปี</p><p class="plan-purpose" data-th="จัดแฟ้มผลงานขนาดใหญ่และอัปเดตโปรไฟล์ตลอดปี" data-en="Curate a larger body of work and keep your profile current throughout the year.">จัดแฟ้มผลงานขนาดใหญ่และอัปเดตโปรไฟล์ตลอดปี</p><dl class="plan-metrics"><div><dt data-th="ภาพผลงาน" data-en="Portfolio images">ภาพผลงาน</dt><dd>30</dd></div><div><dt data-th="วิดีโอผลงาน" data-en="Portfolio videos">วิดีโอผลงาน</dt><dd>10</dd></div><div><dt data-th="อัปเดตต่อปี" data-en="Updates per year">อัปเดตต่อปี</dt><dd>12</dd></div></dl><a class="pill outline plan-details" href="#compare" aria-label="ดูรายละเอียด SIGNATURE" data-aria-th="ดูรายละเอียด SIGNATURE" data-aria-en="View Details for SIGNATURE" data-th="ดูรายละเอียด" data-en="View Details">ดูรายละเอียด</a></article></div></section>
+
+<section id="compare" tabindex="-1" aria-labelledby="compare-title">
+<h2 id="compare-title" data-th="เปรียบเทียบสิทธิประโยชน์" data-en="Compare membership benefits">เปรียบเทียบสิทธิประโยชน์</h2>
+<p id="entitlement-status" class="feature-chip" data-th="สิทธิประโยชน์ตามแพ็กเกจ" data-en="Plan benefits">สิทธิประโยชน์ตามแพ็กเกจ</p><div class="compare-toolbar" hidden>
+  <div class="compare-options" role="group" aria-labelledby="compare-title">
+    <button type="button" data-compare="differences" aria-pressed="false" aria-controls="benefit-table" data-th="เฉพาะที่ต่างกัน" data-en="Differences only">เฉพาะที่ต่างกัน</button>
+    <button type="button" data-compare="all" aria-pressed="true" aria-controls="benefit-table" data-th="ทั้งหมด 18 รายการ" data-en="All 18 benefits">ทั้งหมด 18 รายการ</button>
+  </div>
+</div>
+<div class="comparison-scroll" tabindex="0" role="region" aria-labelledby="compare-title"><table id="benefit-table" class="membership-compare" aria-labelledby="compare-title" aria-describedby="entitlement-status"><thead><tr><th scope="col" data-th="สิทธิประโยชน์" data-en="Benefit">สิทธิประโยชน์</th><th scope="col" lang="en">ESSENTIAL</th><th scope="col" lang="en">PREMIER</th><th scope="col" lang="en">SIGNATURE</th></tr></thead><tbody><tr class="comparison-group"><th scope="rowgroup" colspan="4" data-th="โปรไฟล์ดิจิทัล" data-en="Digital Profile">โปรไฟล์ดิจิทัล</th></tr><tr class="comparison-feature"><th scope="row" data-th="โปรไฟล์ความสามารถดิจิทัล" data-en="Digital Talent Profile">โปรไฟล์ความสามารถดิจิทัล</th><td data-th="มี" data-en="Yes">มี</td><td data-th="มี" data-en="Yes">มี</td><td data-th="มี" data-en="Yes">มี</td></tr><tr class="comparison-feature"><th scope="row" data-th="URL โปรไฟล์รายบุคคล" data-en="Individual Profile URL">URL โปรไฟล์รายบุคคล</th><td data-th="มี" data-en="Yes">มี</td><td data-th="มี" data-en="Yes">มี</td><td data-th="มี" data-en="Yes">มี</td></tr><tr class="comparison-feature"><th scope="row" data-th="รองรับไทยและอังกฤษ" data-en="TH/EN Support">รองรับไทยและอังกฤษ</th><td data-th="มี" data-en="Yes">มี</td><td data-th="มี" data-en="Yes">มี</td><td data-th="มี" data-en="Yes">มี</td></tr><tr class="comparison-feature"><th scope="row" data-th="อัปเดตโปรไฟล์ต่อปี" data-en="Profile Updates Per Year">อัปเดตโปรไฟล์ต่อปี</th><td>1</td><td>4</td><td>12</td></tr><tr class="comparison-feature"><th scope="row" data-th="ปรับแต่งโปรไฟล์" data-en="Customized Profile">ปรับแต่งโปรไฟล์</th><td data-th="ไม่มี" data-en="No">ไม่มี</td><td data-th="ไม่มี" data-en="No">ไม่มี</td><td data-th="มี" data-en="Yes">มี</td></tr></tbody><tbody><tr class="comparison-group"><th scope="rowgroup" colspan="4" data-th="แฟ้มผลงาน" data-en="Portfolio">แฟ้มผลงาน</th></tr><tr class="comparison-feature"><th scope="row" data-th="รูปภาพในพอร์ต" data-en="Portfolio Images">รูปภาพในพอร์ต</th><td>5</td><td>15</td><td>30</td></tr><tr class="comparison-feature"><th scope="row" data-th="วิดีโอในพอร์ต" data-en="Portfolio Videos">วิดีโอในพอร์ต</th><td>1</td><td>3</td><td>10</td></tr></tbody><tbody><tr class="comparison-group"><th scope="rowgroup" colspan="4" data-th="ชุดสื่อความสามารถ" data-en="Talent Kit">ชุดสื่อความสามารถ</th></tr><tr class="comparison-feature"><th scope="row" data-th="คิวอาร์โค้ด" data-en="QR Code">คิวอาร์โค้ด</th><td data-th="มี" data-en="Yes">มี</td><td data-th="มี" data-en="Yes">มี</td><td data-th="มี" data-en="Yes">มี</td></tr><tr class="comparison-feature"><th scope="row" data-th="การ์ดความสามารถ" data-en="Talent Card">การ์ดความสามารถ</th><td>Essential</td><td>Premier</td><td>Signature</td></tr><tr class="comparison-feature"><th scope="row" data-th="ส่งออก JPG" data-en="JPG Export">ส่งออก JPG</th><td data-th="มี" data-en="Yes">มี</td><td data-th="มี" data-en="Yes">มี</td><td data-th="มี" data-en="Yes">มี</td></tr><tr class="comparison-feature"><th scope="row" data-th="ส่งออก PDF" data-en="PDF Export">ส่งออก PDF</th><td data-th="ไม่มี" data-en="No">ไม่มี</td><td data-th="มี" data-en="Yes">มี</td><td data-th="มี" data-en="Yes">มี</td></tr><tr class="comparison-feature"><th scope="row" data-th="เส้นทางความสามารถ" data-en="Talent Journey">เส้นทางความสามารถ</th><td data-th="ไม่มี" data-en="No">ไม่มี</td><td data-th="มี" data-en="Yes">มี</td><td data-th="มี" data-en="Yes">มี</td></tr></tbody><tbody><tr class="comparison-group"><th scope="rowgroup" colspan="4" data-th="การนำเสนอความสามารถ" data-en="Talent Visibility">การนำเสนอความสามารถ</th></tr><tr class="comparison-feature"><th scope="row" data-th="ทำเนียบผู้มีความสามารถ" data-en="Talent Directory">ทำเนียบผู้มีความสามารถ</th><td data-th="มี" data-en="Yes">มี</td><td data-th="มี" data-en="Yes">มี</td><td data-th="มี" data-en="Yes">มี</td></tr><tr class="comparison-feature"><th scope="row" data-th="Talent Spotlight ต่อปี" data-en="Talent Spotlight Per Year">Talent Spotlight ต่อปี</th><td>0</td><td>1</td><td>4</td></tr></tbody><tbody><tr class="comparison-group"><th scope="rowgroup" colspan="4" data-th="การสนับสนุนสมาชิก" data-en="Member Support">การสนับสนุนสมาชิก</th></tr><tr class="comparison-feature"><th scope="row" data-th="ปรึกษาการจัดพอร์ต" data-en="Portfolio Consultation">ปรึกษาการจัดพอร์ต</th><td>0</td><td>0</td><td>2</td></tr><tr class="comparison-feature"><th scope="row" data-th="บริการช่วยเหลือตามลำดับความสำคัญ" data-en="Priority Support">บริการช่วยเหลือตามลำดับความสำคัญ</th><td data-th="ไม่มี" data-en="No">ไม่มี</td><td data-th="ไม่มี" data-en="No">ไม่มี</td><td data-th="มี" data-en="Yes">มี</td></tr><tr class="comparison-feature"><th scope="row" data-th="สรุปรายปี" data-en="Annual Summary">สรุปรายปี</th><td data-th="ไม่มี" data-en="No">ไม่มี</td><td data-th="ไม่มี" data-en="No">ไม่มี</td><td data-th="มี" data-en="Yes">มี</td></tr></tbody><tbody><tr class="comparison-group"><th scope="rowgroup" colspan="4" data-th="ความเป็นส่วนตัวและความยินยอม" data-en="Privacy &amp; Consent">ความเป็นส่วนตัวและความยินยอม</th></tr><tr class="comparison-feature"><th scope="row" data-th="ความเป็นส่วนตัวและความยินยอม" data-en="Privacy &amp; Consent">ความเป็นส่วนตัวและความยินยอม</th><td data-th="มี" data-en="Yes">มี</td><td data-th="มี" data-en="Yes">มี</td><td data-th="มี" data-en="Yes">มี</td></tr></tbody></table></div><details class="language-note"><summary data-th="ภาษาในตารางหมายถึงอะไร" data-en="What does language support cover?">ภาษาในตารางหมายถึงอะไร</summary>
+<p data-th="หน้าเปรียบเทียบแพ็กเกจนี้มีสี่ภาษา ได้แก่ ไทย อังกฤษ จีนตัวย่อ และรัสเซีย" data-en="This plan comparison is available in Thai, English, Simplified Chinese and Russian.">หน้าเปรียบเทียบแพ็กเกจนี้มีสี่ภาษา ได้แก่ ไทย อังกฤษ จีนตัวย่อ และรัสเซีย</p>
+<p data-th="แถว “รองรับภาษาไทยและอังกฤษ” แสดงขอบเขตภาษาในตารางสิทธิสมาชิกเดิม ส่วนการแปลเนื้อหาโปรไฟล์เป็นบริการที่มีขอบเขตแยกและยังไม่ได้ระบุไว้ในสิทธิแพ็กเกจ" data-en="The Thai and English support row reflects the scope recorded in the approved benefits. Profile translation is a separate service and is not specified as a plan benefit.">แถว “รองรับภาษาไทยและอังกฤษ” แสดงขอบเขตภาษาในตารางสิทธิสมาชิกเดิม ส่วนการแปลเนื้อหาโปรไฟล์เป็นบริการที่มีขอบเขตแยกและยังไม่ได้ระบุไว้ในสิทธิแพ็กเกจ</p>
+</details></section>
+<section class="services" aria-labelledby="benefits-title">
 <h2 id="benefits-title" data-th="สิทธิประโยชน์สมาชิก" data-en="Membership benefits">สิทธิประโยชน์สมาชิก</h2>
-<p data-th="AVAILABLE — เปิดอ่านส่วนประกาศโอกาสสาธารณะได้ฟรี" data-en="AVAILABLE — Public Access is free. The existing public Opportunities section is accessible.">AVAILABLE — เปิดอ่านส่วนประกาศโอกาสสาธารณะได้ฟรี</p>
-<p data-th="PLANNED — เครื่องมือ Opportunity Hub ตามระดับ และการส่งออก JPG, PDF และ QR" data-en="PLANNED — Tier-specific Opportunity Hub tools and JPG, PDF and QR export.">PLANNED — เครื่องมือ Opportunity Hub ตามระดับ และการส่งออก JPG, PDF และ QR</p>
+<p class="service-state" data-th="AVAILABLE — เปิดอ่านส่วนประกาศโอกาสสาธารณะได้ฟรี" data-en="AVAILABLE — Public Access is free. The existing public Opportunities section is accessible.">AVAILABLE — เปิดอ่านส่วนประกาศโอกาสสาธารณะได้ฟรี</p>
+<p class="service-state" data-th="PLANNED — เครื่องมือ Opportunity Hub ตามระดับ และการส่งออก JPG, PDF และ QR" data-en="PLANNED — Tier-specific Opportunity Hub tools and JPG, PDF and QR export.">PLANNED — เครื่องมือ Opportunity Hub ตามระดับ และการส่งออก JPG, PDF และ QR</p>
 <p data-th="ตารางนี้แสดงสิทธิที่อนุมัติสำหรับแต่ละแพ็กเกจ วันเปิดบริการของแต่ละฟีเจอร์จะประกาศแยก" data-en="The table shows approved plan benefits. Feature launch dates will be announced separately.">ตารางนี้แสดงสิทธิที่อนุมัติสำหรับแต่ละแพ็กเกจ วันเปิดบริการของแต่ละฟีเจอร์จะประกาศแยก</p>
 <p data-th="สมาชิกไม่ได้รับการรับประกันงาน การแคสติ้ง การคัดเลือก หรือโอกาสแสดง" data-en="No membership guarantees casting, employment, selection or performance opportunities.">สมาชิกไม่ได้รับการรับประกันงาน การแคสติ้ง การคัดเลือก หรือโอกาสแสดง</p>
 </section>
-<section id="compare" tabindex="-1" aria-labelledby="compare-title">
-<h2 id="compare-title" data-th="เปรียบเทียบสิทธิประโยชน์" data-en="Compare membership benefits">เปรียบเทียบสิทธิประโยชน์</h2>
-<p id="entitlement-status" class="feature-chip" data-th="สิทธิประโยชน์ตามแพ็กเกจ" data-en="Plan benefits">สิทธิประโยชน์ตามแพ็กเกจ</p>
-<table class="membership-compare" aria-labelledby="compare-title" aria-describedby="entitlement-status"><thead><tr><th scope="col" data-th="สิทธิประโยชน์" data-en="Benefit">สิทธิประโยชน์</th><th scope="col" lang="en">ESSENTIAL</th><th scope="col" lang="en">PREMIER</th><th scope="col" lang="en">SIGNATURE</th></tr></thead><tbody><tr class="comparison-group"><th scope="rowgroup" colspan="4" data-th="โปรไฟล์ดิจิทัล" data-en="Digital Profile">โปรไฟล์ดิจิทัล</th></tr><tr class="comparison-feature"><th scope="row" data-th="โปรไฟล์ความสามารถดิจิทัล" data-en="Digital Talent Profile">โปรไฟล์ความสามารถดิจิทัล</th><td data-th="มี" data-en="Yes">มี</td><td data-th="มี" data-en="Yes">มี</td><td data-th="มี" data-en="Yes">มี</td></tr><tr class="comparison-feature"><th scope="row" data-th="URL โปรไฟล์รายบุคคล" data-en="Individual Profile URL">URL โปรไฟล์รายบุคคล</th><td data-th="มี" data-en="Yes">มี</td><td data-th="มี" data-en="Yes">มี</td><td data-th="มี" data-en="Yes">มี</td></tr><tr class="comparison-feature"><th scope="row" data-th="รองรับไทยและอังกฤษ" data-en="TH/EN Support">รองรับไทยและอังกฤษ</th><td data-th="มี" data-en="Yes">มี</td><td data-th="มี" data-en="Yes">มี</td><td data-th="มี" data-en="Yes">มี</td></tr><tr class="comparison-feature"><th scope="row" data-th="อัปเดตโปรไฟล์ต่อปี" data-en="Profile Updates Per Year">อัปเดตโปรไฟล์ต่อปี</th><td>1</td><td>4</td><td>12</td></tr><tr class="comparison-feature"><th scope="row" data-th="ปรับแต่งโปรไฟล์" data-en="Customized Profile">ปรับแต่งโปรไฟล์</th><td data-th="ไม่มี" data-en="No">ไม่มี</td><td data-th="ไม่มี" data-en="No">ไม่มี</td><td data-th="มี" data-en="Yes">มี</td></tr></tbody><tbody><tr class="comparison-group"><th scope="rowgroup" colspan="4" data-th="แฟ้มผลงาน" data-en="Portfolio">แฟ้มผลงาน</th></tr><tr class="comparison-feature"><th scope="row" data-th="รูปภาพในพอร์ต" data-en="Portfolio Images">รูปภาพในพอร์ต</th><td>5</td><td>15</td><td>30</td></tr><tr class="comparison-feature"><th scope="row" data-th="วิดีโอในพอร์ต" data-en="Portfolio Videos">วิดีโอในพอร์ต</th><td>1</td><td>3</td><td>10</td></tr></tbody><tbody><tr class="comparison-group"><th scope="rowgroup" colspan="4" data-th="ชุดสื่อความสามารถ" data-en="Talent Kit">ชุดสื่อความสามารถ</th></tr><tr class="comparison-feature"><th scope="row" data-th="คิวอาร์โค้ด" data-en="QR Code">คิวอาร์โค้ด</th><td data-th="มี" data-en="Yes">มี</td><td data-th="มี" data-en="Yes">มี</td><td data-th="มี" data-en="Yes">มี</td></tr><tr class="comparison-feature"><th scope="row" data-th="การ์ดความสามารถ" data-en="Talent Card">การ์ดความสามารถ</th><td>Essential</td><td>Premier</td><td>Signature</td></tr><tr class="comparison-feature"><th scope="row" data-th="ส่งออก JPG" data-en="JPG Export">ส่งออก JPG</th><td data-th="มี" data-en="Yes">มี</td><td data-th="มี" data-en="Yes">มี</td><td data-th="มี" data-en="Yes">มี</td></tr><tr class="comparison-feature"><th scope="row" data-th="ส่งออก PDF" data-en="PDF Export">ส่งออก PDF</th><td data-th="ไม่มี" data-en="No">ไม่มี</td><td data-th="มี" data-en="Yes">มี</td><td data-th="มี" data-en="Yes">มี</td></tr><tr class="comparison-feature"><th scope="row" data-th="เส้นทางความสามารถ" data-en="Talent Journey">เส้นทางความสามารถ</th><td data-th="ไม่มี" data-en="No">ไม่มี</td><td data-th="มี" data-en="Yes">มี</td><td data-th="มี" data-en="Yes">มี</td></tr></tbody><tbody><tr class="comparison-group"><th scope="rowgroup" colspan="4" data-th="การนำเสนอความสามารถ" data-en="Talent Visibility">การนำเสนอความสามารถ</th></tr><tr class="comparison-feature"><th scope="row" data-th="ทำเนียบผู้มีความสามารถ" data-en="Talent Directory">ทำเนียบผู้มีความสามารถ</th><td data-th="มี" data-en="Yes">มี</td><td data-th="มี" data-en="Yes">มี</td><td data-th="มี" data-en="Yes">มี</td></tr><tr class="comparison-feature"><th scope="row" data-th="Talent Spotlight ต่อปี" data-en="Talent Spotlight Per Year">Talent Spotlight ต่อปี</th><td>0</td><td>1</td><td>4</td></tr></tbody><tbody><tr class="comparison-group"><th scope="rowgroup" colspan="4" data-th="การสนับสนุนสมาชิก" data-en="Member Support">การสนับสนุนสมาชิก</th></tr><tr class="comparison-feature"><th scope="row" data-th="ปรึกษาการจัดพอร์ต" data-en="Portfolio Consultation">ปรึกษาการจัดพอร์ต</th><td>0</td><td>0</td><td>2</td></tr><tr class="comparison-feature"><th scope="row" data-th="บริการช่วยเหลือตามลำดับความสำคัญ" data-en="Priority Support">บริการช่วยเหลือตามลำดับความสำคัญ</th><td data-th="ไม่มี" data-en="No">ไม่มี</td><td data-th="ไม่มี" data-en="No">ไม่มี</td><td data-th="มี" data-en="Yes">มี</td></tr><tr class="comparison-feature"><th scope="row" data-th="สรุปรายปี" data-en="Annual Summary">สรุปรายปี</th><td data-th="ไม่มี" data-en="No">ไม่มี</td><td data-th="ไม่มี" data-en="No">ไม่มี</td><td data-th="มี" data-en="Yes">มี</td></tr></tbody><tbody><tr class="comparison-group"><th scope="rowgroup" colspan="4" data-th="ความเป็นส่วนตัวและความยินยอม" data-en="Privacy &amp; Consent">ความเป็นส่วนตัวและความยินยอม</th></tr><tr class="comparison-feature"><th scope="row" data-th="ความเป็นส่วนตัวและความยินยอม" data-en="Privacy &amp; Consent">ความเป็นส่วนตัวและความยินยอม</th><td data-th="มี" data-en="Yes">มี</td><td data-th="มี" data-en="Yes">มี</td><td data-th="มี" data-en="Yes">มี</td></tr></tbody></table></section>
 <section class="feature-panel" aria-labelledby="opportunity-title">
 <h2 id="opportunity-title" data-th="ศูนย์รวมโอกาส" data-en="Opportunity Hub">ศูนย์รวมโอกาส</h2>
 <p data-th="ทุกคนเข้าถึงประกาศสาธารณะได้พร้อมกัน เครื่องมือและการสนับสนุนรายระดับจะเปิดตามแผนงาน" data-en="Public listings are available to everyone at the same time. Tier-specific tools and support are planned.">ทุกคนเข้าถึงประกาศสาธารณะได้พร้อมกัน เครื่องมือและการสนับสนุนรายระดับจะเปิดตามแผนงาน</p>

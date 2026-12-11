@@ -2097,6 +2097,90 @@
   "Membership does not guarantee jobs, auditions or performances. Each organiser makes selections based on their criteria and the needs of the opportunity.": [
     "会员资格不保证获得工作、试镜或演出机会。主办方根据各项目的要求和标准进行选拔。",
     "Членство не гарантирует работу, прослушивания или выступления. Организатор отбирает участников по своим критериям и требованиям проекта."
+  ],
+  "This plan comparison is available in Thai, English, Simplified Chinese and Russian.": [
+    "本方案比较页面支持泰语、英语、简体中文和俄语。",
+    "Сравнение планов доступно на тайском, английском, упрощённом китайском и русском языках."
+  ],
+  "The Thai and English support row reflects the scope recorded in the approved benefits. Profile translation is a separate service and is not specified as a plan benefit.": [
+    "“支持泰语和英语”一行沿用核准权益表中的范围。档案内容翻译属于单独服务，未列为会员权益。",
+    "Строка о тайском и английском отражает утверждённый объём языковой поддержки. Перевод профиля — отдельная услуга, которая не указана в условиях плана."
+  ],
+  "Room for talent to grow": [
+    "让才华有成长空间",
+    "Пространство для роста таланта"
+  ],
+  "Choose a membership based on how much work you want to share and how often you update your profile.": [
+    "按作品展示需求与档案更新频率选择会员方案。",
+    "Выберите план по объёму портфолио и частоте обновления профиля."
+  ],
+  "Explore memberships": [
+    "查看会员方案",
+    "Посмотреть планы"
+  ],
+  "Compare all 18 benefits": [
+    "比较全部 18 项权益",
+    "Сравнить все 18 возможностей"
+  ],
+  "Illustrative stock photograph": [
+    "图库示意照片",
+    "Иллюстративная стоковая фотография"
+  ],
+  "Start a profile and curate your first collection.": [
+    "创建档案并精选第一组作品。",
+    "Оформите профиль и соберите первую подборку."
+  ],
+  "Portfolio images": [
+    "作品图片",
+    "Изображения Portfolio"
+  ],
+  "Portfolio videos": [
+    "作品视频",
+    "Видео Portfolio"
+  ],
+  "Updates per year": [
+    "每年更新次数",
+    "Обновлений в год"
+  ],
+  "Build a larger portfolio and update it more often.": [
+    "扩大作品集，并更频繁地更新档案。",
+    "Расширяйте портфолио и обновляйте профиль чаще."
+  ],
+  "Curate a larger body of work and keep your profile current throughout the year.": [
+    "整理更丰富的作品，并在全年持续更新档案。",
+    "Соберите расширенное портфолио и поддерживайте профиль в актуальном состоянии весь год."
+  ],
+  "Make room for your next work": [
+    "为下一件作品腾出空间",
+    "Дайте место следующей работе"
+  ],
+  "Compare plans by the work you want to showcase and how often you update your profile.": [
+    "按你想展示的作品和更新档案的频率比较方案。",
+    "Сравните планы по объёму работ и частоте обновления профиля."
+  ],
+  "For a first profile": [
+    "适合初次建立档案",
+    "Для первого профиля"
+  ],
+  "For a growing portfolio": [
+    "适合作品集不断扩展时",
+    "Для растущего портфолио"
+  ],
+  "For a steady stream of work": [
+    "适合作品持续发布时",
+    "Для регулярных работ"
+  ],
+  "Differences only": [
+    "只看差异",
+    "Только различия"
+  ],
+  "All 18 benefits": [
+    "全部 18 项",
+    "Все 18 возможностей"
+  ],
+  "What does language support cover?": [
+    "语言支持包括什么？",
+    "Что включает языковая поддержка?"
   ]
 };
   const options = [
