@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="th">
+<html lang="th" class="our-story-document">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -8,7 +8,9 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="social.css">
+  <link rel="stylesheet" href="our-story-philosophy.css">
   <script src="app.js" defer></script>
+  <script src="our-story-philosophy.js" defer></script>
 </head>
 <body>
   <header class="container">
@@ -59,23 +61,44 @@
           <p data-th="เราเชื่อว่าความสำเร็จไม่ได้มีเพียงรูปแบบเดียว และเด็กทุกคนไม่จำเป็นต้องเดินบนเส้นทางเดียวกัน" data-en="We believe success has more than one form, and every child does not need to follow the same path.">เราเชื่อว่าความสำเร็จไม่ได้มีเพียงรูปแบบเดียว และเด็กทุกคนไม่จำเป็นต้องเดินบนเส้นทางเดียวกัน</p>
           <p data-th="สิ่งสำคัญคือการได้ค้นพบตัวเอง ได้ลองลงมือทำ และมีโอกาสเติบโตในแบบที่ตัวเองเลือก" data-en="What matters is discovering yourself, having the courage to begin, and being able to grow in the way you choose.">สิ่งสำคัญคือการได้ค้นพบตัวเอง ได้ลองลงมือทำ และมีโอกาสเติบโตในแบบที่ตัวเองเลือก</p>
         </div>
-        <div class="our-story-pillars" aria-label="PKM purpose pillars">
-          <article>
-            <h3>WE SEE</h3>
-            <p class="our-story-pillars__en">TALENT</p>
-            <p class="our-story-pillars__th" data-th="มองเห็นความสามารถ" data-en="Seeing talent">มองเห็นความสามารถ</p>
-          </article>
-          <article>
-            <h3>WE SHARE</h3>
-            <p class="our-story-pillars__en">STORIES</p>
-            <p class="our-story-pillars__th" data-th="ถ่ายทอดเรื่องราว" data-en="Sharing stories">ถ่ายทอดเรื่องราว</p>
-          </article>
-          <article>
-            <h3>WE CREATE</h3>
-            <p class="our-story-pillars__en">OPPORTUNITIES</p>
-            <p class="our-story-pillars__th" data-th="ร่วมสร้างโอกาส" data-en="Creating opportunities">ร่วมสร้างโอกาส</p>
-          </article>
-        </div>
+        <section id="brand-philosophy" class="brand-philosophy" aria-labelledby="philosophy-title">
+          <div class="philosophy-header">
+            <h3 id="philosophy-title" lang="en">Brand Philosophy</h3>
+            <select class="philosophy-language" aria-label="ภาษาคำอธิบาย · Philosophy language" hidden>
+              <option value="" lang="en">Auto</option>
+              <option value="th" lang="th">TH — ภาษาไทย</option>
+              <option value="en" lang="en">EN — English</option>
+              <option value="zh-Hans" lang="zh-Hans">中文 — 简体中文</option>
+              <option value="ru" lang="ru">RU — Русский</option>
+            </select>
+          </div>
+          <div class="philosophy-grid">
+            <article class="philosophy-card">
+              <div class="philosophy-mark" aria-hidden="true">
+                <span>01</span>
+                <svg viewBox="0 0 24 24"><path d="M12 2l2.3 6.7L21 11l-6.7 2.3L12 20l-2.3-6.7L3 11l6.7-2.3L12 2Z M19 15v6m-3-3h6"/></svg>
+              </div>
+              <h4 lang="en"><span>WE SEE</span>TALENT</h4>
+              <p class="philosophy-description" lang="th" data-copy-th="มองเห็นศักยภาพ" data-copy-en="Recognizing potential." data-copy-zh-hans="看见潜力。" data-copy-ru="Замечаем потенциал.">มองเห็นศักยภาพ</p>
+            </article>
+            <article class="philosophy-card">
+              <div class="philosophy-mark" aria-hidden="true">
+                <span>02</span>
+                <svg viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 3 5v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v13"/></svg>
+              </div>
+              <h4 lang="en"><span>WE SHARE</span>STORIES</h4>
+              <p class="philosophy-description" lang="th" data-copy-th="ถ่ายทอดเรื่องราวที่มีคุณค่า" data-copy-en="Making stories matter." data-copy-zh-hans="让故事更有意义。" data-copy-ru="Помогаем историям обрести смысл.">ถ่ายทอดเรื่องราวที่มีคุณค่า</p>
+            </article>
+            <article class="philosophy-card">
+              <div class="philosophy-mark" aria-hidden="true">
+                <span>03</span>
+                <svg viewBox="0 0 24 24"><path d="M4 21h16M6 21V3h12v18M6 3l9 3v15m-3-8h.01"/></svg>
+              </div>
+              <h4 lang="en"><span>WE CREATE</span>OPPORTUNITIES</h4>
+              <p class="philosophy-description" lang="th" data-copy-th="เปิดประตูสู่โอกาสใหม่ ๆ" data-copy-en="Opening doors to possibilities." data-copy-zh-hans="打开通往更多可能的大门。" data-copy-ru="Открываем двери к новым возможностям.">เปิดประตูสู่โอกาสใหม่ ๆ</p>
+            </article>
+          </div>
+        </section>
       </section>
       <section class="our-story-next" aria-labelledby="next-chapter-title">
         <p class="eyebrow">THE NEXT CHAPTER</p>
