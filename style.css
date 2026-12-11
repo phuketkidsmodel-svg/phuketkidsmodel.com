@@ -1622,9 +1622,7 @@ dialog::backdrop {
 }
 
 html[lang="th"] #home .hero-title > [lang="en"],
-html[lang="en"] #home .hero-title > [lang="th"],
-html[lang="th"] #home .hero-tagline > [lang="th"],
-html[lang="en"] #home .hero-tagline > [lang="en"] {
+html[lang="en"] #home .hero-title > [lang="th"] {
   display: none;
 }
 
@@ -1639,6 +1637,34 @@ html[lang="en"] #home .hero-tagline > [lang="en"] {
   margin-bottom: 6px;
   color: var(--text);
   font-weight: 700;
+}
+
+#home .hero-statement {
+  margin-block: 12px;
+  color: var(--muted);
+}
+
+#home .hero-statement p {
+  margin: 0;
+  line-height: 1.55;
+}
+
+#home .hero-statement p + p {
+  margin-top: 4px;
+}
+
+#home .hero-pillars {
+  margin-block: 0;
+  font-weight: 700;
+  letter-spacing: .05em;
+}
+
+.brand-journey {
+  padding-inline-start: 1.5em;
+}
+
+.brand-journey li + li {
+  margin-top: .75em;
 }
 
 #home .hero-story-link {
@@ -1730,12 +1756,12 @@ html[lang="en"] #home .hero-tagline > [lang="en"] {
 }
 
 @media (max-width: 360px) {
-  body:has(> #home > .hero) > header {
+  body > header {
     gap: 6px;
     padding-inline: 12px;
   }
 
-  body:has(> #home > .hero) > header .logo {
+  body > header .logo {
     flex-basis: 90px;
     width: 90px;
     height: 44px;

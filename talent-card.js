@@ -12,7 +12,8 @@
     beginner: ['เริ่มต้น', 'Beginner'],
     intermediate: ['ระดับกลาง', 'Intermediate'],
     advanced: ['ระดับสูง', 'Advanced'],
-    'mock showcase': ['ผลงานแสดงตัวอย่าง', 'Mock showcase']
+    'mock showcase': ['ผลงานแสดงตัวอย่าง', 'Mock showcase'],
+    'mock performance still': ['ภาพการแสดงตัวอย่าง', 'Mock performance still']
   };
 
   function node(tag, className, text) {
@@ -42,7 +43,10 @@
     logo.src = 'assets/branding/phuket-kids-model-logo.png';
     logo.alt = 'Phuket Kids Model';
     const brand = node('div', 'talent-card__brand');
-    brand.append(node('span', '', 'YOUTH CREATIVE PLATFORM'), node('strong', '', 'MUSIC • PERFORMANCE • DANCE'));
+    brand.append(
+      localized(node('span'), 'แพลตฟอร์มสร้างสรรค์เพื่อคนรุ่นใหม่', 'Youth Creative Platform'),
+      node('strong', '', 'TALENT • CREATIVITY • PERFORMANCE')
+    );
     header.append(logo, brand);
 
     const body = node('div', 'talent-card__body');
@@ -53,53 +57,79 @@
     portrait.setAttribute('aria-label', document.documentElement.lang === 'en' ? portrait.dataset.ariaEn : portrait.dataset.ariaTh);
     localized(portrait, 'ภาพจำลอง', 'Mock image');
     const identity = node('div', 'talent-card__identity');
-    const talents = hierarchy.talents || [];
-    identity.append(
-      node('p', 'talent-card__id', `TALENT ID · ${user.memberUuid}`),
-      node('h2', '', user.displayName),
-      translated(node('p', 'talent-card__category'), profile.primary_talent || ''),
-      localized(node('h3', 'talent-card__label'), 'ความเชี่ยวชาญ', 'Specialty'),
-      translated(node('p', 'talent-card__specialty'), talents[0]?.talent_name || '')
-    );
+    const talents = (hierarchy.talents || []).filter(talent => talent.talent_name?.trim());
+    const displayName = profile.display_name?.trim() || user.displayName?.trim();
+    if (user.memberUuid) identity.append(node('p', 'talent-card__id', `TALENT ID · ${user.memberUuid}`));
+    if (displayName) identity.append(node('h2', '', displayName));
+    if (profile.primary_talent?.trim()) {
+      identity.append(translated(node('p', 'talent-card__category'), profile.primary_talent));
+    }
+    if (talents.length) {
+      identity.append(
+        localized(node('h3', 'talent-card__label'), 'ความเชี่ยวชาญ', 'Specialty'),
+        translated(node('p', 'talent-card__specialty'), talents[0].talent_name)
+      );
+    }
     body.append(portrait, identity);
 
     const details = node('div', 'talent-card__details');
-    const skills = node('section');
-    skills.append(localized(node('h3', 'talent-card__label'), 'ทักษะและประสบการณ์', 'Skills & Experience'));
-    const list = node('ul', 'talent-card__skills');
-    for (const talent of talents) {
-      const item = node('li');
-      item.append(translated(node('span'), talent.talent_name));
-      if (talent.level) item.append(node('span', '', ' · '), translated(node('span'), talent.level));
-      list.append(item);
+    if (talents.length || profile.summary?.trim()) {
+      const skills = node('section');
+      skills.append(localized(node('h3', 'talent-card__label'), 'ทักษะและประสบการณ์', 'Skills & Experience'));
+      if (talents.length) {
+        const list = node('ul', 'talent-card__skills');
+        for (const talent of talents) {
+          const item = node('li');
+          item.append(translated(node('span'), talent.talent_name));
+          if (talent.level?.trim()) item.append(node('span', '', ' · '), translated(node('span'), talent.level));
+          list.append(item);
+        }
+        skills.append(list);
+      }
+      if (profile.summary?.trim()) skills.append(node('p', 'talent-card__summary', profile.summary));
+      details.append(skills);
     }
-    if (!talents.length) list.append(localized(node('li'), 'ยังไม่มีข้อมูล', 'No skills yet'));
-    skills.append(list);
-    if (profile.summary) skills.append(node('p', 'talent-card__summary', profile.summary));
 
-    const highlights = node('section');
-    highlights.append(localized(node('h3', 'talent-card__label'), 'ผลงานเด่น', 'Portfolio Highlights'));
-    const approved = (hierarchy.achievements || []).filter(item => item.status === 'approved');
-    const highlightList = node('ul', 'talent-card__highlights');
-    if (approved.length) {
-      for (const item of approved) highlightList.append(translated(node('li'), item.title));
-    } else {
-      highlightList.append(localized(node('li'), 'ยังไม่มีผลงานที่อนุมัติ', 'No approved highlights yet'));
+    const achievements = (hierarchy.achievements || []).filter(item => item.status === 'approved' && item.title?.trim());
+    const photos = (hierarchy.photos || []).filter(photo => photo.status === 'approved');
+    if (achievements.length || photos.length) {
+      const highlights = node('section');
+      highlights.append(localized(node('h3', 'talent-card__label'), 'ผลงานเด่น', 'Portfolio Highlights'));
+      if (achievements.length) {
+        const list = node('ul', 'talent-card__highlights');
+        for (const item of achievements) list.append(translated(node('li'), item.title));
+        highlights.append(list);
+      }
+      // Use placeholders in the mock prototype. Do not derive media URLs from profile records.
+      for (const photo of photos) {
+        const figure = node('figure', 'talent-card__still');
+        figure.append(localized(node('div'), 'ภาพการแสดงจำลอง', 'Mock performance image'));
+        if (photo.title?.trim()) figure.append(translated(node('figcaption'), photo.title));
+        highlights.append(figure);
+      }
+      details.append(highlights);
     }
-    highlights.append(highlightList);
-    details.append(skills, highlights);
 
     const footer = node('div', 'talent-card__footer');
-    const updated = node('p', 'talent-card__updated');
-    updated.append(localized(node('span'), 'อัปเดตโปรไฟล์ล่าสุด', 'Profile last updated'), node('span', '', ` · ${String(profile.updated_at || '').slice(0, 10) || '—'}`));
+    if (profile.updated_at) {
+      const updated = node('p', 'talent-card__updated');
+      updated.append(
+        localized(node('span'), 'อัปเดตโปรไฟล์ล่าสุด', 'Profile last updated'),
+        node('span', '', ` · ${String(profile.updated_at).slice(0, 10)}`)
+      );
+      footer.append(updated);
+    }
     const actions = node('div', 'talent-card__actions');
     const fullProfile = localized(node('a', 'pill outline'), 'ดูโปรไฟล์ฉบับเต็ม', 'View Full Profile');
     fullProfile.href = '#profile';
     const contact = localized(node('a', 'pill'), 'ติดต่อผ่าน PKM', 'Contact via PKM');
     contact.href = 'talent-discovery.html#request';
     actions.append(fullProfile, contact);
-    footer.append(updated, actions, node('p', 'talent-card__tagline', 'EVERY TALENT DESERVES A STAGE.'));
-    card.append(header, body, details, footer);
+    footer.append(actions, localized(node('p', 'talent-card__tagline'),
+      'ทุกความสามารถควรได้รับโอกาส', 'EVERY TALENT DESERVES A STAGE.'));
+    card.append(header, body);
+    if (details.childElementCount) card.append(details);
+    card.append(footer);
     return card;
   }
 

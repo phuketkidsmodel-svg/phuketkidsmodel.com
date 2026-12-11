@@ -59,6 +59,8 @@
 }
 
 .talent-card__portrait {
+  align-self: flex-start;
+  width: 180px;
   display: grid;
   place-items: center;
   flex: 0 0 180px;
@@ -97,6 +99,34 @@
   gap: 24px;
   padding: 20px 0;
   border-block: 1px solid #ffffff1a;
+}
+
+.talent-card__details > :only-child {
+  grid-column: 1 / -1;
+}
+
+.talent-card__still {
+  margin: 12px 0 0;
+}
+
+.talent-card__still > div {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  border: 1px solid #ffffff20;
+  border-radius: 12px;
+  background: #ffffff0a;
+  color: var(--muted);
+  text-align: center;
+}
+
+.talent-card__still figcaption {
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+.talent-card__footer {
+  margin-top: 16px;
 }
 
 .talent-card__skills,

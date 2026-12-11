@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Prototype Library · PHUKET KIDS MODEL</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="locale-preview.css">
+<link rel="stylesheet" href="library.css">
+<script defer src="locale-shared.js"></script>
+<script defer src="profiles.js"></script>
+<script defer src="library.js"></script>
+</head>
+<body>
+<a class="skip" href="#presentation" data-term="Skip to profile"></a>
+<header class="shell masthead">
+  <a href="../index.html"><img class="logo" src="assets/branding/phuket-kids-model-logo.png" alt="PHUKET KIDS MODEL"></a>
+  <div class="header-actions"><button id="mode-toggle" type="button"></button><button id="lang" type="button">TH | EN</button></div>
+</header>
+<main class="shell">
+  <div class="opening">
+  <h1 id="page-title" data-term="Sponsor demonstration"></h1>
+  <p class="demo-disclosure"><strong data-term="Demonstration only"></strong> <span data-term="Illustrative photography and fictional content."></span></p>
+  </div>
+  <nav id="sponsor-categories" aria-labelledby="sponsor-category-label"><p id="sponsor-category-label" data-term="Presentation categories"></p></nav>
+
+  <p id="translation-fallback" role="status" data-term="Missing translation" hidden></p>
+  <div class="controls" hidden>
+    <label><span data-term="Talent category"></span><select id="category"></select></label>
+    <label><span data-term="Specialization"></span><select id="specialty"></select></label>
+    <label><span data-term="Select profile"></span><select id="profile"></select></label>
+    <label><span data-term="Preview width"></span><select id="mode"></select></label>
+  </div>
+  <div id="profile-grid" hidden></div>
+  <nav id="products" aria-labelledby="products-label"><p id="products-label" data-term="Product views"></p></nav>
+  <p class="sr-only" id="announcement" role="status"></p>
+  <div id="view-frame"><article id="presentation" tabindex="-1"></article></div>
+</main>
+<footer class="shell">
+  <div class="footer-note"><p data-term="Privacy and consent"></p>
+  <p class="muted" data-term="Fictional data. Enquiries go through PKM."></p></div>
+  <div lang="en">
+    <strong>PHUKET KIDS MODEL</strong>
+    <p>Youth Creative Platform</p>
+    <p>TALENT • CREATIVITY • PERFORMANCE</p>
+    <p>DISCOVER • CREATE • SHOWCASE</p>
+    <p>Your Talent. Your Story. Your Stage.</p>
+    <p>EVERY TALENT DESERVES A STAGE</p>
+  </div>
+  <a href="photo-credits.html" data-term="Photo credits"></a>
+</footer>
+<dialog id="media-dialog" aria-labelledby="media-title">
+  <div class="dialog-heading"><h2 id="media-title" data-term="Demo media"></h2><form method="dialog"><button id="close-media" data-th="ปิดภาพตัวอย่าง" data-en="Close preview" autofocus></button></form></div>
+  <div id="media-preview"></div>
+</dialog>
+</body>
+</html>
