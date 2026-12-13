@@ -67,3 +67,42 @@ html[lang="en"] .founder-name-th { display: none; }
 .founder-chapter { scroll-margin-top: 90px; }
 .founder-closing .founder-philosophy { margin-bottom: 2rem; }
 @media (max-width: 767px) { .founder-hero { padding-block: 24px 32px; gap: 24px; } .founder-act { margin-bottom: 24px; } .founder-page .founder-chapter-copy > p { line-height: 1.8; } }
+
+/* V03 — editorial QA: scope component rules; no global layout changes. */
+.founder-page { --founder-reading: 740px; }
+.founder-page .founder-skip, .founder-skip { position: absolute; left: 12px; top: 12px; z-index: 100; padding: 12px 16px; background: var(--surface); color: var(--text); transform: translateY(-180%); }
+.founder-skip:focus { transform: none; }
+.founder-page .founder-hero > div, .founder-page .founder-chapter-copy { min-width: 0; }
+.founder-page .founder-hero figure { width: 100%; }
+.founder-page .founder-contents { display: block; width: 100%; min-width: 0; }
+.founder-page .founder-contents h2 { margin: 0 0 12px; line-height: 1.5; }
+.founder-page .founder-contents ol { gap: 0 24px; }
+.founder-page .founder-contents li { min-width: 0; }
+.founder-page .founder-contents a { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: .85rem; align-items: center; white-space: normal; min-height: 56px; padding: .65rem 0; line-height: 1.55; }
+.founder-page .founder-toc-marker { display: flex; flex-direction: column; gap: .15rem; align-items: flex-start; font-variant-numeric: tabular-nums; }
+.founder-page .founder-toc-number { font-size: 1rem; font-weight: 700; color: var(--yellow); }
+.founder-page .founder-toc-year { font-size: .7rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.founder-page .founder-toc-title { font-size: .98rem; min-width: 0; overflow-wrap: anywhere; }
+.founder-page .founder-act-heading { display: grid; gap: .5rem; height: auto; min-height: 0; max-height: none; align-items: start; position: static; padding: clamp(18px, 3vw, 30px); overflow: visible; }
+.founder-page .founder-act-heading > * { min-width: 0; max-width: 100%; margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
+.founder-page .founder-act-heading h2 { font-size: clamp(1.25rem, 3vw, 2rem); }
+.founder-page .founder-chapter { grid-template-columns: minmax(100px, .2fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 40px); padding-block: clamp(24px, 4vw, 48px); }
+.founder-page .founder-chapter-copy { max-width: var(--founder-reading); }
+.founder-page .founder-chapter-copy h2 { margin-block: 0 .6rem; line-height: 1.48; }
+.founder-page .founder-chapter-copy > p:not(.founder-chapter-label):not(.founder-chapter-en), .founder-page .founder-intro > p:not(.founder-chapter-label), .founder-page .founder-closing > p:not(.founder-chapter-label) { color: var(--muted); font-size: clamp(1rem, 1.25vw, 1.12rem); line-height: 1.85; margin-bottom: 1rem; }
+.founder-page .founder-chapter-label { line-height: 1.5; }
+.founder-page .founder-back { margin-top: .6rem; color: var(--text); }
+.founder-page a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 3px; }
+.founder-page .founder-context-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 1.6rem 0; }
+.founder-page .founder-context-figure img { width: 100%; height: auto; display: block; border-radius: 8px; }
+.founder-page .founder-context-figure figcaption { font-size: .82rem; line-height: 1.6; color: var(--muted); margin-top: .55rem; }
+@media (max-width: 767px) {
+  .founder-page .founder-chapter { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-block: 26px; }
+  .founder-page .founder-chapter-index { margin-bottom: 0; }
+  .founder-page .founder-contents a { grid-template-columns: 4.6rem minmax(0, 1fr); gap: .65rem; }
+  .founder-page .founder-hero { gap: 20px; }
+  .founder-page .founder-hero figure { max-width: 100%; }
+  .founder-page .founder-context-grid { grid-template-columns: minmax(0, 1fr); }
+  .founder-page .founder-act { margin-block: 12px 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .founder-document { scroll-behavior: auto; } }
