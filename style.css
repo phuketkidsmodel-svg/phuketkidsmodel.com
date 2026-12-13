@@ -1677,6 +1677,15 @@ html[lang="en"] #home .hero-title > [lang="th"] {
   text-underline-offset: 0.2em;
 }
 
+#home .hero-brand-message {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: .015em;
+}
+
 #home .hero-art {
   margin: 0;
 }
@@ -1699,7 +1708,27 @@ html[lang="en"] #home .hero-title > [lang="th"] {
   }
 
   #home .hero-title {
-    font-size: clamp(32px, 8.8vw, 51px);
+    margin-bottom: 8px;
+    font-size: clamp(30px, 8.2vw, 48px);
+  }
+
+  #home .hero-statement {
+    margin-block: 8px;
+  }
+
+  #home .hero-statement p {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  #home .hero-statement p + p {
+    margin-top: 2px;
+  }
+
+  #home .hero-copy > .hero-brand-message {
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 1.5;
   }
 
   #home .hero-copy > p:not(.eyebrow) {
@@ -1728,15 +1757,18 @@ html[lang="en"] #home .hero-title > [lang="th"] {
   }
 
   #home .hero-art {
-    width: min(100%, 480px, 56svh);
+    width: min(100%, 240px, 42vh);
+    width: min(100%, 240px, 42svh);
     justify-self: center;
   }
 
   #home .hero-art img {
-    height: min(35vh, 300px);
-    height: min(35svh, 300px);
-    object-fit: cover;
-    object-position: center top;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    aspect-ratio: 1100 / 1430;
+    object-fit: contain;
+    object-position: center;
   }
 
   #home .hero-art figcaption {
@@ -1746,12 +1778,8 @@ html[lang="en"] #home .hero-title > [lang="th"] {
 
 @media (max-width: 650px) and (max-height: 650px) {
   #home .hero-art {
-    width: min(100%, 48svh);
-  }
-
-  #home .hero-art img {
-    height: 30vh;
-    height: 30svh;
+    width: min(100%, 180px, 36vh);
+    width: min(100%, 180px, 36svh);
   }
 }
 
