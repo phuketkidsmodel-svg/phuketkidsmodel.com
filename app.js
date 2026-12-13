@@ -154,7 +154,7 @@ function applyLanguage(nextLanguage,persist=true){
     });
   }
   document.querySelectorAll('a.pill').forEach(link=>{
-    if(link.dataset.joinCta==='true'||link.getAttribute('href')?.includes('#join')){
+    if(link.dataset.joinCta==='true'||(link.closest('.actions')&&link.getAttribute('href')?.includes('#join'))){
       link.textContent=language==='th'?'ร่วมกับเรา':'JOIN PKM';
     }
   });
