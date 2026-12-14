@@ -124,7 +124,10 @@ async function main() {
     assert.equal(await page.locator('#founder-title').textContent(),'สุนทรียภาพแห่งสายใยชีวิต');
     assert.equal(await page.locator('article.founder-chapter').count(),11);
     assert.ok((await page.locator('.founder-role').textContent()).includes('Founder & Owner'));
-    assert.deepEqual(await page.locator('.founder-philosophy p').allTextContents(),['ศาสตร์แห่งการบริหาร และศิลป์แห่งการรังสรรค์ชีวิต','The Science of Management & The Art of Nurturing Life']);
+    const approvedPhilosophy=['ศาสตร์แห่งการบริหาร และศิลป์แห่งการรังสรรค์ชีวิต','The Science of Management & The Art of Nurturing Life'];
+    assert.equal(await page.locator('.founder-philosophy').count(),2);
+    assert.deepEqual(await page.locator('.founder-hero .founder-philosophy p').allTextContents(),approvedPhilosophy);
+    assert.deepEqual(await page.locator('.founder-closing .founder-philosophy p').allTextContents(),approvedPhilosophy);
     assert.ok((await page.request.get(base+'/founder-journey.css')).ok(),'Founder stylesheet must be served by Express');
     await page.waitForFunction(()=>{const image=document.querySelector('.founder-hero img');return image&&image.complete&&image.naturalWidth>0;});
     await language('en');
