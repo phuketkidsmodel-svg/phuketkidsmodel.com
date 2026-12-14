@@ -99,6 +99,24 @@ async function main() {
     assert.equal(await page.locator('#media-latest').textContent(),'ข่าวล่าสุดและปฏิทินกิจกรรม');
     await fit('Media');
     console.log('PASS PKM MEDIA / category / search control / TH-EN');
+    // Legacy RU preference must not override the shared header language.
+    await page.evaluate(()=>localStorage.setItem('pkm-philosophy-language','ru'));
+    await open('/our-story.html');
+    await page.locator('#brand-philosophy').waitFor({state:'visible'});
+    assert.equal(await page.locator('.philosophy-language').count(),0);
+    assert.equal(await page.locator('#lang [data-language]').count(),2);
+    assert.equal(await page.locator('.philosophy-card').count(),3);
+    const descriptions=page.locator('.philosophy-description');
+    assert.deepEqual(await descriptions.allTextContents(),['มองเห็นศักยภาพ','ถ่ายทอดเรื่องราวที่มีคุณค่า','เปิดประตูสู่โอกาสใหม่ ๆ']);
+    await language('en');
+    assert.deepEqual(await descriptions.allTextContents(),['Recognizing potential.','Making stories matter.','Opening doors to possibilities.']);
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.waitForFunction(()=>document.documentElement.lang==='en');
+    assert.deepEqual(await descriptions.allTextContents(),['Recognizing potential.','Making stories matter.','Opening doors to possibilities.']);
+    await language('th');
+    assert.deepEqual(await descriptions.allTextContents(),['มองเห็นศักยภาพ','ถ่ายทอดเรื่องราวที่มีคุณค่า','เปิดประตูสู่โอกาสใหม่ ๆ']);
+    assert.ok((await page.request.get(base+'/our-story-philosophy.css')).ok(),'Philosophy stylesheet must be served by Express');
+    console.log('PASS Our Story / shared TH-EN control / legacy language ignored / reload / CSS');
     await open('/membership.html#benefits');
     await page.locator('#pkm-growth-title').waitFor({state:'visible'});
     await language('en');
