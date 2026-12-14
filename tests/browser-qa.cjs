@@ -117,6 +117,21 @@ async function main() {
     assert.deepEqual(await descriptions.allTextContents(),['มองเห็นศักยภาพ','ถ่ายทอดเรื่องราวที่มีคุณค่า','เปิดประตูสู่โอกาสใหม่ ๆ']);
     assert.ok((await page.request.get(base+'/our-story-philosophy.css')).ok(),'Philosophy stylesheet must be served by Express');
     console.log('PASS Our Story / shared TH-EN control / legacy language ignored / reload / CSS');
+    // Founder editorial must be accessible through the actual Our Story link.
+    await page.locator('a[href="founder-journey.html"]').click();
+    await page.waitForURL('**/founder-journey.html');
+    await page.locator('#founder-title').waitFor({state:'visible'});
+    assert.equal(await page.locator('#founder-title').textContent(),'สุนทรียภาพแห่งสายใยชีวิต');
+    assert.equal(await page.locator('article.founder-chapter').count(),11);
+    assert.ok((await page.locator('.founder-role').textContent()).includes('Founder & Owner'));
+    assert.deepEqual(await page.locator('.founder-philosophy p').allTextContents(),['ศาสตร์แห่งการบริหาร และศิลป์แห่งการรังสรรค์ชีวิต','The Science of Management & The Art of Nurturing Life']);
+    assert.ok((await page.request.get(base+'/founder-journey.css')).ok(),'Founder stylesheet must be served by Express');
+    await page.waitForFunction(()=>{const image=document.querySelector('.founder-hero img');return image&&image.complete&&image.naturalWidth>0;});
+    await language('en');
+    assert.equal(await page.locator('#founder-title').textContent(),'The Art of Human Connection');
+    await language('th');
+    assert.equal(await page.locator('#founder-title').textContent(),'สุนทรียภาพแห่งสายใยชีวิต');
+    console.log('PASS Founder Journey / 11 chapters / approved philosophy / shared TH-EN / portrait and CSS');
     await open('/membership.html#benefits');
     await page.locator('#pkm-growth-title').waitFor({state:'visible'});
     await language('en');

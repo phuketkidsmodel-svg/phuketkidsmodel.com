@@ -2243,7 +2243,7 @@ app.get('/api/media/:id/download', requireAuth, (req, res) => {
 });
 
 const publicStaticFiles = new Set([
-  'index.html', 'our-story.html', 'journey.html', 'membership.html',
+  'index.html', 'our-story.html', 'founder-journey.html', 'journey.html', 'membership.html',
   'member-portal.html', 'admin.html', 'talent-discovery.html',
   'talent-profile.html', 'video-player.html',
   'journey/community.html', 'journey/culture.html', 'journey/fashion.html',
@@ -2251,7 +2251,7 @@ const publicStaticFiles = new Set([
   'journey/learning/learning-experiences.html',
   'journey/learning/personal-growth.html',
   'journey/learning/skills-development.html', 'journey/learning/workshops.html',
-  'style.css', 'fonts.css', 'social.css', 'journey.css', 'features.css', 'admin.css', 'our-story-philosophy.css',
+  'style.css', 'fonts.css', 'social.css', 'journey.css', 'features.css', 'admin.css', 'our-story-philosophy.css', 'founder-journey.css',
   'app.js', 'features.js', 'features-api.js', 'admin-dashboard.js', 'talent-card.js',
   'advertising.js', 'advertising-config.js', 'media-feed.js', 'learning-pilot.js',
   'assets/branding/owner.jpg', 'assets/branding/phuket-kids-model-logo.jpg',
