@@ -1,0 +1,63 @@
+name: PKM Backend QA
+
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pkm-backend-qa-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Express and SQLite integration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CI: 'true'
+      NODE_ENV: test
+      STRIPE_SECRET_KEY: ''
+      STRIPE_WEBHOOK_SECRET: ''
+    steps:
+      - name: Checkout tested revision
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --include=dev --no-audit --no-fund
+      - name: Validate JavaScript syntax
+        run: |
+          npm run check
+          node --check learning-pilot.js
+          node --check features.js
+          node --check media-feed.js
+          node --check tests/talent-card.test.js
+      - name: Run isolated Express and SQLite tests
+        run: npm test
+      - name: Record QA outcome
+        if: always()
+        env:
+          QA_RESULT: ${{ job.status }}
+          TESTED_SHA: ${{ github.sha }}
+        run: |
+          {
+            echo "## PKM Backend QA"
+            echo ""
+            echo "Revision: `$TESTED_SHA`"
+            echo ""
+            echo "Outcome: **$QA_RESULT**"
+            echo ""
+            echo "Scope: syntax checks and isolated Express/SQLite integration tests."
+            echo "No production database, payment keys, deployment or automatic merge."
+          } >> "$GITHUB_STEP_SUMMARY"
