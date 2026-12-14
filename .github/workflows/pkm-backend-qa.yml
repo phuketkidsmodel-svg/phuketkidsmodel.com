@@ -109,3 +109,27 @@ jobs:
             echo "Outcome: **$QA_RESULT**"
             echo "Actual site and API; isolated mock accounts; Chromium only."
           } >> "$GITHUB_STEP_SUMMARY"
+
+  review-package:
+    name: Offline website review package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs: [backend, browser]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/codex/pkm-homepage-brand-mobile-20261213'
+    steps:
+      - name: Checkout tested revision
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Package existing website pages for offline review
+        env:
+          PKM_PREVIEW_DIR: ${{ runner.temp }}/pkm-review
+        run: python3 scripts/build-offline-review.py
+      - name: Upload review-only files
+        uses: actions/upload-artifact@v4
+        with:
+          name: PKM-Website-Review
+          path: ${{ runner.temp }}/pkm-review/
+          retention-days: 2
+          compression-level: 1
+          if-no-files-found: error

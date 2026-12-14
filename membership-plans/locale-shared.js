@@ -2185,9 +2185,7 @@
 };
   const options = [
     { code: 'th', compact: 'TH', name: 'ไทย' },
-    { code: 'en', compact: 'EN', name: 'English' },
-    { code: 'zh-Hans', compact: '中文', name: '简体中文' },
-    { code: 'ru', compact: 'RU', name: 'Русский' }
+    { code: 'en', compact: 'EN', name: 'English' }
   ];
   const official = new Set([
     'Talent Profile', 'Talent Card', 'Digital Comp Card', 'Portfolio', 'Digital Portfolio',
@@ -2286,6 +2284,7 @@
   }
 
   function apply(lang, choose) {
+    lang = supports(lang) ? lang : 'th';
     document.documentElement.lang = lang;
     let switcher = document.getElementById('lang');
     if (switcher && !switcher.classList.contains('pkm-locales')) switcher = buildSelector(switcher, choose);
@@ -2318,7 +2317,7 @@
     try { const saved = localStorage.getItem(storageKey); if (supports(saved)) return saved; } catch {}
     return 'th';
   }
-  function save(lang) { try { localStorage.setItem(storageKey,lang); } catch {} }
+  function save(lang) { try { localStorage.setItem(storageKey,supports(lang)?lang:'th'); } catch {} }
 
   window.PKMSharedLocale = { supports, active, resolve, text, read, save, apply,
     missing: () => [...missing].sort() };
