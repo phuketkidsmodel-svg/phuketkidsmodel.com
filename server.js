@@ -2302,6 +2302,12 @@ app.use((req, res, next) => {
     return next(error);
   }
   if (realPath !== filePath || !isPathWithin(publicRoot, realPath)) return res.status(404).end();
+  if (talentCardPrototype && process.env.NODE_ENV === 'test' && relativePath.endsWith('.html')) {
+    const source = fs.readFileSync(filePath, 'utf8');
+    if (source.includes('data-pkm-release="content-only"')) {
+      return res.type('html').set('Cache-Control', 'no-store').send(source.replace('data-pkm-release="content-only"', 'data-pkm-release="mock-test"'));
+    }
+  }
   return res.sendFile(filePath);
 });
 

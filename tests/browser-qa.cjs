@@ -199,6 +199,31 @@ async function main() {
     assert.ok(await page.locator('[data-learning-stage="DISCOVER"]').isEnabled());
     assert.deepEqual(errors,[],'Unexpected browser JavaScript errors');
     console.log('PASS second account isolation / browser JavaScript');
+    // Serve the unmodified tracked HTML to emulate a static public deployment.
+    // Even on the test origin, static HTML cannot enable the mock-only API or fields.
+    const publicContext=await browser.newContext({viewport,locale:'th-TH'});
+    let publicApiRequests=0;
+    publicContext.on('request',request=>{if(new URL(request.url()).pathname.startsWith('/api/'))publicApiRequests++;});
+    const publicPaths=['membership.html','talent-discovery.html','member-portal.html','admin.html','talent-profile.html'];
+    await publicContext.route('**/*',async route=>{
+      const url=new URL(route.request().url());
+      if(url.origin!==base)return route.abort();
+      const relative=url.pathname.slice(1);
+      if(publicPaths.includes(relative))return route.fulfill({contentType:'text/html; charset=utf-8',body:fs.readFileSync(path.resolve(__dirname,'..',relative),'utf8')});
+      return route.continue();
+    });
+    const publicPage=await publicContext.newPage();
+    for(const relative of publicPaths){
+      const url=base+'/'+relative+(relative==='membership.html'?'#login':'');
+      await publicPage.goto(url,{waitUntil:'domcontentloaded'});
+      assert.equal(await publicPage.locator('html').getAttribute('data-pkm-release'),'content-only');
+      assert.equal(await publicPage.evaluate(()=>typeof window.PKM_API),'undefined');
+      assert.equal(await publicPage.locator('.pkm-release-fields:not([disabled]), .pkm-release-fields:not([hidden])').count(),0);
+      assert.equal(await publicPage.evaluate(()=>Object.keys(sessionStorage).filter(k=>k.startsWith('pkm-preview-draft:')).length),0);
+    }
+    assert.equal(publicApiRequests,0,'Public content must not contact member APIs');
+    await publicContext.close();
+    console.log('PASS public static release / personal forms closed / no member API calls');
     await context.close();
     console.log('PKM_BROWSER_QA_PASS '+device+' '+viewport.width+'x'+viewport.height);
   } finally {

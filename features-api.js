@@ -1,3 +1,5 @@
+/* Public content-only pages must not connect to personal-data APIs. */
+if (document.documentElement.dataset.pkmRelease === 'mock-test') {
 window.PKM_API = {
   async csrfToken() {
     const response = await fetch('/api/auth/csrf', { credentials: 'same-origin', cache: 'no-store' });
@@ -183,3 +185,5 @@ window.PKM_API = {
     return this.request('/api/admin/audit');
   }
 };
+
+}

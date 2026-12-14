@@ -145,45 +145,18 @@ const PKM = (() => {
     });
   };
 
-  const bindPreviewDrafts = () => {
-    document.querySelectorAll('form[data-pkm-save], form[data-pkm-register], form[data-pkm-login]').forEach(form => {
-      const draftKey = `pkm-preview-draft:${location.pathname}:${form.dataset.pkmSave !== undefined ? 'save' : form.dataset.pkmRegister !== undefined ? 'register' : 'login'}`;
-      try {
-        const draft = JSON.parse(sessionStorage.getItem(draftKey) || '{}');
-        for (const [name, value] of Object.entries(draft)) {
-          const field = form.elements.namedItem(name);
-          if (!field) continue;
-          if (field.type === 'checkbox') field.checked = Boolean(value);
-          else if (field.type !== 'password') field.value = value;
-        }
-      } catch {}
-
-      form.addEventListener('input', () => {
-        const draft = {};
-        new FormData(form).forEach((value, name) => {
-          const field = form.elements.namedItem(name);
-          if (field?.type === 'checkbox') draft[name] = field.checked;
-          else if (field?.type !== 'password') draft[name] = value;
-        });
-        try { sessionStorage.setItem(draftKey, JSON.stringify(draft)); } catch {}
-      });
-      form.addEventListener('change', () => {
-        const draft = {};
-        [...form.elements].forEach(field => {
-          if (!field.name || field.type === 'password') return;
-          draft[field.name] = field.type === 'checkbox' ? field.checked : field.value;
-        });
-        try { sessionStorage.setItem(draftKey, JSON.stringify(draft)); } catch {}
-      });
-    });
-  };
-
   document.addEventListener('DOMContentLoaded', () => {
     navigate();
-    bindForms();
-    bindPreviewDrafts();
     bindSearch();
-    bindToggles();
+    if(document.documentElement.dataset.pkmRelease === 'mock-test' && window.PKM_API){
+      document.querySelectorAll('.pkm-release-fields').forEach(fieldset=>{fieldset.hidden=false;fieldset.disabled=false;});
+      document.querySelectorAll('[data-pkm-release-notice]').forEach(notice=>{notice.hidden=true;});
+      document.querySelectorAll('.feature-toggle').forEach(toggle=>{toggle.disabled=false;});
+      bindForms();
+      bindToggles();
+    }else{
+      document.addEventListener('submit',event=>{if(event.target instanceof HTMLFormElement && event.target.method!=='dialog'){event.preventDefault();event.stopImmediatePropagation();}},true);
+    }
   });
   window.addEventListener('hashchange', navigate);
   return { read, write };

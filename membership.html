@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="th">
+<html lang="th" data-pkm-release="content-only">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -54,8 +54,8 @@
           <div class="feature-actions"><a class="pill" href="#plans" data-th="เปรียบเทียบแพ็กเกจ" data-en="Compare plans">เปรียบเทียบแพ็กเกจ</a><a class="pill outline" href="#register" data-th="แสดงความสนใจสมัคร" data-en="Register interest">แสดงความสนใจสมัคร</a></div>
         </section>
         <section class="feature-route" data-feature-route="register" id="register" hidden>
-          <div class="feature-heading"><div><p class="eyebrow" data-th="สมัครสมาชิก" data-en="REGISTER">สมัครสมาชิก</p><h1 data-th="สมัครสมาชิก" data-en="Member registration.">สมัครสมาชิก</h1></div><p data-th="กรณีผู้สมัครอายุต่ำกว่าเกณฑ์ ผู้ปกครองหรือผู้ดูแลตามกฎหมายต้องตรวจสอบและให้ความยินยอม ตัวอย่างเว็บไซต์นี้บันทึกข้อมูลไว้ในเบราว์เซอร์นี้เท่านั้น" data-en="For minors, a parent or legal guardian must review and submit consent. This static demo saves entries only in this browser.">กรณีผู้สมัครอายุต่ำกว่าเกณฑ์ ผู้ปกครองหรือผู้ดูแลตามกฎหมายต้องตรวจสอบและให้ความยินยอม ตัวอย่างเว็บไซต์นี้บันทึกข้อมูลไว้ในเบราว์เซอร์นี้เท่านั้น</p></div>
-          <form class="feature-form" data-pkm-register>
+          <div class="feature-heading"><div><p class="eyebrow" data-th="สมัครสมาชิก" data-en="REGISTER">สมัครสมาชิก</p><h1 data-th="สมัครสมาชิก" data-en="Member registration.">สมัครสมาชิก</h1></div><p data-th="การสมัครสมาชิกยังไม่เปิดให้บริการ เว็บไซต์ส่วนนี้ไม่รับหรือบันทึกข้อมูลส่วนบุคคล" data-en="Registration is not open. This public page does not accept or store personal information.">การสมัครสมาชิกยังไม่เปิดให้บริการ เว็บไซต์ส่วนนี้ไม่รับหรือบันทึกข้อมูลส่วนบุคคล</p></div>
+          <form class="feature-form" data-pkm-register><p class="feature-span-2 pkm-release-notice" data-pkm-release-notice data-th="ขณะนี้เปิดให้ชมข้อมูลเท่านั้น ยังไม่เปิดรับสมัคร เข้าสู่ระบบ ส่งข้อมูลส่วนบุคคล หรือชำระเงิน" data-en="Content preview only. Registration, sign-in, personal data submission and payment are not open.">ขณะนี้เปิดให้ชมข้อมูลเท่านั้น ยังไม่เปิดรับสมัคร เข้าสู่ระบบ ส่งข้อมูลส่วนบุคคล หรือชำระเงิน</p><fieldset class="pkm-release-fields" hidden disabled>
             <label><span data-th="ชื่อสมาชิก" data-en="Member name">ชื่อสมาชิก</span><input name="memberName" autocomplete="name" required></label>
             <label><span data-th="วันเกิด (วัน/เดือน/ปี)" data-en="Date of birth (Day/Month/Year)">วันเกิด (วัน/เดือน/ปี)</span><input name="birthDate" type="date" required></label>
             <label><span data-th="ชื่อผู้ปกครองหรือผู้ดูแล" data-en="Parent or guardian name">ชื่อผู้ปกครองหรือผู้ดูแล</span><input name="guardianName" autocomplete="name" required></label>
@@ -66,7 +66,7 @@
             <label class="feature-span-2"><span data-th="ข้อความ" data-en="Message">ข้อความ</span><textarea name="message" data-placeholder-th="เล่าความสนใจของสมาชิกให้เราฟัง" data-placeholder-en="Tell us about the member's interests." placeholder="เล่าความสนใจของสมาชิกให้เราฟัง"></textarea></label>
             <label class="feature-span-2"><span><input name="consent" type="checkbox" required> <span data-th="ข้าพเจ้ายืนยันว่าผู้ปกครองหรือผู้ดูแลตามกฎหมายได้ตรวจสอบข้อมูลนี้แล้ว" data-en="I confirm that a parent or legal guardian has reviewed this information.">ข้าพเจ้ายืนยันว่าผู้ปกครองหรือผู้ดูแลตามกฎหมายได้ตรวจสอบข้อมูลนี้แล้ว</span></span></label>
             <div class="feature-actions"><button class="pill" type="submit" data-th="บันทึกการสมัคร" data-en="Save registration">บันทึกการสมัคร</button><span class="feature-status" data-form-status role="status"></span></div>
-          </form>
+          </fieldset></form>
         </section>
         <section class="feature-route" data-feature-route="plans" id="plans" hidden>
           <div class="feature-heading">
@@ -77,11 +77,11 @@
         </section>
         <section class="feature-route" data-feature-route="login" id="login" hidden>
           <div class="feature-heading"><div><p class="eyebrow" data-th="เข้าสู่ระบบสมาชิก" data-en="MEMBER LOGIN">เข้าสู่ระบบสมาชิก</p><h1 data-th="เข้าสู่ระบบอย่างปลอดภัย" data-en="Secure access.">เข้าสู่ระบบอย่างปลอดภัย</h1></div><p data-th="หน้าแสดงตัวอย่าง: อย่าป้อนรหัสผ่านหรือข้อมูลสำคัญหากยังไม่ได้เชื่อมต่อระบบ Backend ที่ยืนยันตัวตนอย่างปลอดภัย" data-en="Static preview: do not enter passwords or sensitive information. A secure authenticated backend is required for real accounts.">หน้าแสดงตัวอย่าง: อย่าป้อนรหัสผ่านหรือข้อมูลสำคัญหากยังไม่ได้เชื่อมต่อระบบ Backend ที่ยืนยันตัวตนอย่างปลอดภัย</p></div>
-          <form class="feature-form" data-pkm-login>
+          <form class="feature-form" data-pkm-login><p class="feature-span-2 pkm-release-notice" data-pkm-release-notice data-th="ขณะนี้เปิดให้ชมข้อมูลเท่านั้น ยังไม่เปิดรับสมัคร เข้าสู่ระบบ ส่งข้อมูลส่วนบุคคล หรือชำระเงิน" data-en="Content preview only. Registration, sign-in, personal data submission and payment are not open.">ขณะนี้เปิดให้ชมข้อมูลเท่านั้น ยังไม่เปิดรับสมัคร เข้าสู่ระบบ ส่งข้อมูลส่วนบุคคล หรือชำระเงิน</p><fieldset class="pkm-release-fields" hidden disabled>
             <label class="feature-span-2"><span data-th="อีเมล" data-en="Email">อีเมล</span><input name="email" type="email" autocomplete="username" required></label>
             <label class="feature-span-2"><span data-th="รหัสผ่าน" data-en="Password">รหัสผ่าน</span><input name="password" type="password" autocomplete="current-password" required></label>
             <div class="feature-actions"><button class="pill" type="submit" data-th="ไปยังพอร์ทัลสมาชิก" data-en="Continue to member portal">ไปยังพอร์ทัลสมาชิก</button><span class="feature-status" data-form-status role="status"></span></div>
-          </form>
+          </fieldset></form>
         </section>
       </div>
     </div>
