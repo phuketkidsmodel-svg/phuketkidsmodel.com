@@ -804,3 +804,6 @@
     grid-column: 2;
   }
 }
+
+/* Learning journey: scoped to the new presentation blocks. */
+.pkm-growth{margin-block:28px;min-width:0}.pkm-growth h2{margin-bottom:12px}.pkm-growth__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-block:16px}.pkm-growth__grid .feature-card{min-width:0;overflow-wrap:anywhere}.pkm-growth__grid h3{font-size:18px;line-height:1.45;margin:8px 0}.pkm-growth__grid p{line-height:1.6}.pkm-growth .feature-panel{margin-top:16px}@media(max-width:900px){.pkm-growth__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:650px){.pkm-growth__grid{grid-template-columns:minmax(0,1fr)}}
