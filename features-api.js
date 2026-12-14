@@ -101,6 +101,8 @@ window.PKM_API = {
       body: JSON.stringify(achievement)
     });
   },
+  learningPilot() { return this.request('/api/profile/learning-pilot', {cache:'no-store'}); },
+  saveLearningStage(year, stage) { return this.request('/api/profile/learning-pilot', {method:'POST', body:JSON.stringify({year,stage})}); },
   createTraining(training) {
     return this.request('/api/profile/training', {
       method: 'POST',

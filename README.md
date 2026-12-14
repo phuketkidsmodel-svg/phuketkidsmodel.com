@@ -148,3 +148,6 @@ window.PKM_ADVERTISING_CONFIG = {
 ```
 
 The client-side approval flag and configuration are suitable only for manually curated static content. Use a secure, authenticated backend or CMS before introducing remote ad management.
+
+## Private learning-record pilot
+The member portal uses the existing isolated mock-account mode (PKM_TALENT_CARD_PROTOTYPE=1 with NODE_ENV=test, a separately created mock database and separate upload directory). The new authenticated learning-pilot endpoint accepts only a year (2027–2031) and one fixed learning stage; it creates or reuses the member's own draft portfolio version and stores an idempotent pending training record. It is disabled outside mock mode, has no public read route and accepts no free text, media or personal details. No price or membership entitlement has changed. Run the existing mock test with `node --test tests/talent-card.test.js`. Production remains blocked until its independent security and durable-session requirements are met. Do not enter real member data in the pilot.

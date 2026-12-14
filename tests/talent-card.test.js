@@ -83,6 +83,27 @@ test('prototype uses isolated mock profiles and existing member authorization', 
   const guardianCookie = await login(base, 'guardian@example.invalid', password);
   assert.equal((await fetch(`${base}/api/profile`, { headers: { cookie: guardianCookie } })).status, 403);
 
+  assert.equal((await fetch(`${base}/api/profile/learning-pilot`)).status,401);
+  assert.equal((await fetch(`${base}/api/profile/learning-pilot`,{headers:{cookie:guardianCookie}})).status,403);
+  const first=await login(base,profiles[0].email,password);
+  const second=await login(base,profiles[1].email,password);
+  const csrf1=await (await fetch(`${base}/api/auth/csrf`,{headers:{cookie:first}})).json();
+  const post=(body,token=csrf1.token)=>fetch(`${base}/api/profile/learning-pilot`,{method:'POST',headers:{cookie:first,'content-type':'application/json','x-csrf-token':token},body:JSON.stringify(body)});
+  assert.equal((await post({year:2027,stage:'DISCOVER'},'invalid')).status,403);
+  assert.equal((await post({year:2026,stage:'DISCOVER'})).status,400);
+  assert.equal((await post({year:2027,stage:'DISCOVER',name:'not accepted'})).status,400);
+  assert.equal((await post({year:2027,stage:'DISCOVER'})).status,201);
+  assert.equal((await post({year:2027,stage:'DISCOVER'})).status,200);
+  const firstRecords=await (await fetch(`${base}/api/profile/learning-pilot`,{headers:{cookie:first}})).json();
+  const secondRecords=await (await fetch(`${base}/api/profile/learning-pilot`,{headers:{cookie:second}})).json();
+  assert.equal(firstRecords.records.length,1);
+  assert.equal(firstRecords.records[0].stage,'DISCOVER');
+  assert.equal(firstRecords.records[0].status,'pending');
+  assert.equal(secondRecords.records.length,0);
+  const verificationDb=new Database(dbPath,{readonly:true});
+  assert.equal(verificationDb.prepare("SELECT COUNT(*) AS n FROM training_records WHERE provider='PKM learning pilot'").get().n,1);
+  verificationDb.close();
+
   for (const mock of profiles) {
     await t.test(mock.category, async () => {
       const cookie = await login(base, mock.email, password);

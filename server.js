@@ -1011,6 +1011,55 @@ app.post('/api/profile/training', requireAuth, requireRole('member'), (req, res)
   res.status(201).json({ id: result.lastInsertRowid, status: 'pending' });
 });
 
+// Learning record pilot: the existing isolated mock database gate also applies here.
+const learningStages = new Set(['DISCOVER', 'CREATE', 'SHOWCASE']);
+const learningProvider = 'PKM learning pilot';
+function requireLearningPilot(req, res, next) {
+  if (!talentCardPrototype || process.env.NODE_ENV !== 'test' ||
+      !/^PKM-MOCK-(MUSIC|PERFORMANCE|DANCE)$/.test(req.authUser.member_uuid) ||
+      !/^(music|performance|dance)@example\.invalid$/.test(req.authUser.email)) {
+    return res.status(403).json({ error: 'Learning pilot is restricted to isolated mock accounts' });
+  }
+  res.set('Cache-Control', 'no-store');
+  next();
+}
+app.get('/api/profile/learning-pilot', requireAuth, requireRole('member'), requireLearningPilot, (req, res) => {
+  const profile = db.prepare('SELECT id FROM member_profiles WHERE user_id=?').get(req.authUser.id);
+  if (!profile) return res.status(404).json({ error: 'Profile not found' });
+  const versions = db.prepare("SELECT id,year FROM portfolio_versions WHERE member_profile_id=? AND status='draft' ORDER BY year").all(profile.id);
+  const records = db.prepare(`
+    SELECT t.id,t.title AS stage,v.year,t.status
+    FROM training_records t JOIN portfolio_versions v ON v.id=t.portfolio_version_id
+    WHERE t.member_profile_id=? AND v.member_profile_id=? AND t.provider=?
+    ORDER BY v.year,t.id
+  `).all(profile.id, profile.id, learningProvider);
+  res.json({ versions, records: records.filter(record => learningStages.has(record.stage)) });
+});
+app.post('/api/profile/learning-pilot', requireAuth, requireRole('member'), requireLearningPilot, (req, res) => {
+  const body = req.body;
+  if (!body || Object.keys(body).length !== 2 || !learningStages.has(body.stage) ||
+      !Number.isInteger(body.year) || body.year < 2027 || body.year > 2031) {
+    return res.status(400).json({ error: 'Select a valid stage and portfolio year only' });
+  }
+  const profile = db.prepare('SELECT id FROM member_profiles WHERE user_id=?').get(req.authUser.id);
+  if (!profile) return res.status(404).json({ error: 'Profile not found' });
+  const saved = db.transaction(() => {
+    db.prepare("INSERT OR IGNORE INTO portfolio_versions (member_profile_id,year,version_label,status) VALUES (?,?,?,'draft')")
+      .run(profile.id, body.year, 'Portfolio ' + body.year);
+    const version = db.prepare("SELECT id FROM portfolio_versions WHERE member_profile_id=? AND year=? AND status='draft'").get(profile.id, body.year);
+    if (!version) return null;
+    const existing = db.prepare('SELECT id FROM training_records WHERE member_profile_id=? AND portfolio_version_id=? AND provider=? AND title=?')
+      .get(profile.id, version.id, learningProvider, body.stage);
+    if (existing) return {id:existing.id, created:false};
+    const result = db.prepare("INSERT INTO training_records (portfolio_version_id,member_profile_id,title,provider,status) VALUES (?,?,?,?,'pending')")
+      .run(version.id, profile.id, body.stage, learningProvider);
+    audit(req, 'training.pilot.create', 'training_record', result.lastInsertRowid);
+    return {id:Number(result.lastInsertRowid), created:true};
+  })();
+  if (!saved) return res.status(409).json({ error: 'Only draft portfolios can be changed' });
+  res.status(saved.created?201:200).json({id:saved.id,status:'pending',created:saved.created});
+});
+
 const storage = {
   _handleFile(req, file, callback) {
     const memberUuid = req.session.user?.memberUuid;
@@ -2204,7 +2253,7 @@ const publicStaticFiles = new Set([
   'journey/learning/skills-development.html', 'journey/learning/workshops.html',
   'style.css', 'fonts.css', 'social.css', 'journey.css', 'features.css', 'admin.css',
   'app.js', 'features.js', 'features-api.js', 'admin-dashboard.js', 'talent-card.js',
-  'advertising.js', 'advertising-config.js', 'media-feed.js',
+  'advertising.js', 'advertising-config.js', 'media-feed.js', 'learning-pilot.js',
   'assets/branding/owner.jpg', 'assets/branding/phuket-kids-model-logo.jpg',
   'assets/branding/phuket-kids-model-logo.png',
   'assets/fonts/LINESeedSansTH_W_Bd.woff2', 'assets/fonts/LINESeedSansTH_W_Rg.woff2',
