@@ -134,7 +134,22 @@ async function main() {
     assert.equal(await page.locator('#founder-title').textContent(),'The Art of Human Connection');
     await language('th');
     assert.equal(await page.locator('#founder-title').textContent(),'สุนทรียภาพแห่งสายใยชีวิต');
-    console.log('PASS Founder Journey / 11 chapters / approved philosophy / shared TH-EN / portrait and CSS');
+    const chapterPhotos=page.locator('#chapter-4 .founder-context-figure img');
+    assert.equal(await chapterPhotos.count(),2);
+    const expectedPhotos=['assets/images/our-story/founder-culture-shrine.webp','assets/images/our-story/founder-culture-dress.webp'];
+    for(let i=0;i<expectedPhotos.length;i++){
+      const photo=chapterPhotos.nth(i);
+      assert.equal(await photo.getAttribute('src'),expectedPhotos[i]);
+      await photo.scrollIntoViewIfNeeded();
+      await page.waitForFunction(src=>{const img=document.querySelector('#chapter-4 img[src="'+src+'"]');return img&&img.complete&&img.naturalWidth===1024;},expectedPhotos[i]);
+      assert.ok((await page.request.get(base+'/'+expectedPhotos[i])).ok(),'Chapter 04 original photo must be served');
+    }
+    const captions=page.locator('#chapter-4 .founder-context-figure figcaption');
+    assert.deepEqual(await captions.allTextContents(),['ภาพบันทึกจากคลังที่ส่งมาประกอบเรื่องราวการเรียนรู้วัฒนธรรม','การแต่งกายที่เชื่อมโยงกับเรื่องราววัฒนธรรมท้องถิ่น']);
+    await language('en');
+    assert.deepEqual(await captions.allTextContents(),['Photograph supplied for the cultural learning story.','Attire illustrating the story of local culture.']);
+    await language('th');
+    console.log('PASS Founder Journey / 11 chapters / approved philosophy / shared TH-EN / original Chapter 04 photos and captions');
     await open('/membership.html#benefits');
     await page.locator('#pkm-growth-title').waitFor({state:'visible'});
     await language('en');

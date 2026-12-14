@@ -2269,6 +2269,8 @@ const publicStaticFiles = new Set([
   'assets/images/journey/media/media-cover.jpg',
   'assets/images/journey/music/music-cover.jpg',
   'assets/images/our-story/pkm-founder-01.jpg',
+  'assets/images/our-story/founder-culture-shrine.webp',
+  'assets/images/our-story/founder-culture-dress.webp',
   'assets/social/facebook-f.svg', 'assets/social/instagram.svg',
   'assets/social/x-twitter.svg', 'assets/social/youtube.svg'
 ]);
