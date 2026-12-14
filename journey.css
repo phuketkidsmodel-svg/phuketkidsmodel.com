@@ -648,3 +648,15 @@
     font-size: clamp(36px, 10vw, 52px);
   }
 }
+
+/* PKM MEDIA — scoped feed controls */
+.media-feed .media-controls {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;margin-bottom:28px;}
+.media-feed .media-controls label {display:block;margin-bottom:6px;font-weight:700;}
+.media-feed input,.media-feed select {width:100%;min-width:0;min-height:48px;padding:10px 14px;border:1px solid #69717e;border-radius:12px;background:var(--surface);color:var(--text);font:inherit;}
+.media-feed select:focus-visible {outline:3px solid var(--blue);outline-offset:3px;}
+.media-feed .media-results {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0 0 32px;}
+.media-feed .media-empty {grid-column:1/-1;margin:0;padding:20px;border:1px dashed #69717e;border-radius:14px;color:var(--muted);}
+.media-feed .media-feed-card {min-width:0;padding:22px;border:1px solid #ffffff24;border-radius:16px;background:var(--surface);overflow-wrap:anywhere;}
+.media-feed .media-meta {font-size:14px;color:var(--muted);}
+.media-feed .media-source {color:var(--blue);text-decoration:underline;}
+@media(max-width:650px){.media-feed .media-controls,.media-feed .media-results{grid-template-columns:minmax(0,1fr);}}

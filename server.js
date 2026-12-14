@@ -2204,7 +2204,7 @@ const publicStaticFiles = new Set([
   'journey/learning/skills-development.html', 'journey/learning/workshops.html',
   'style.css', 'fonts.css', 'social.css', 'journey.css', 'features.css', 'admin.css',
   'app.js', 'features.js', 'features-api.js', 'admin-dashboard.js', 'talent-card.js',
-  'advertising.js', 'advertising-config.js',
+  'advertising.js', 'advertising-config.js', 'media-feed.js',
   'assets/branding/owner.jpg', 'assets/branding/phuket-kids-model-logo.jpg',
   'assets/branding/phuket-kids-model-logo.png',
   'assets/fonts/LINESeedSansTH_W_Bd.woff2', 'assets/fonts/LINESeedSansTH_W_Rg.woff2',
