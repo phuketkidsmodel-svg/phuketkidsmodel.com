@@ -1,0 +1,152 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const net = require('node:net');
+const crypto = require('node:crypto');
+const { spawn } = require('node:child_process');
+const { chromium } = require('playwright');
+const Database = require('better-sqlite3');
+const { createMockDatabase, profiles } = require('../scripts/talent-card-mock-db');
+
+const device = process.env.PKM_QA_DEVICE || 'desktop';
+assert.ok(['desktop', 'mobile'].includes(device));
+const viewport = device === 'mobile' ? { width: 390, height: 844 } : { width: 1440, height: 900 };
+async function portAvailable() {
+  const listener = net.createServer();
+  await new Promise((resolve,reject) => {listener.once('error',reject);listener.listen(0,'127.0.0.1',resolve);});
+  const port = listener.address().port;
+  await new Promise(resolve => listener.close(resolve));
+  return port;
+}
+async function main() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(),'pkm-browser-qa-'));
+  const databasePath = path.join(dir,'mock.sqlite');
+  const uploadDir = path.join(dir,'uploads');
+  const password = crypto.randomBytes(24).toString('hex');
+  let child, browser;
+  try {
+    fs.mkdirSync(uploadDir,{mode:0o700});
+    createMockDatabase(databasePath,password);
+    const port = await portAvailable();
+    const base = 'http://127.0.0.1:'+port;
+    child = spawn(process.execPath,['server.js'],{
+      cwd:path.resolve(__dirname,'..'),
+      env:{...process.env,NODE_ENV:'test',PKM_TALENT_CARD_PROTOTYPE:'1',DATABASE_PATH:databasePath,UPLOAD_DIR:uploadDir,PORT:String(port),SITE_URL:base,TRUST_PROXY:'0',SESSION_SECRET:crypto.randomBytes(32).toString('hex'),MFA_ENCRYPTION_KEY:crypto.randomBytes(32).toString('hex'),STRIPE_SECRET_KEY:'',STRIPE_WEBHOOK_SECRET:''},
+      stdio:'ignore'
+    });
+    let ready = false;
+    for(let i=0;i<150;i++){
+      if(child.exitCode!==null)break;
+      try{if((await fetch(base+'/api/auth/csrf')).ok){ready=true;break;}}catch{}
+      await new Promise(resolve=>setTimeout(resolve,100));
+    }
+    assert.ok(ready,'Isolated Express server must start');
+    browser=await chromium.launch({headless:true});
+    const context=await browser.newContext({viewport,isMobile:device==='mobile',hasTouch:device==='mobile',deviceScaleFactor:1,locale:'th-TH'});
+    // No external destinations, production APIs or external media requests.
+    await context.route('**/*',route=>{
+      const url=new URL(route.request().url());
+      return url.origin===base || ['data:','blob:'].includes(url.protocol)?route.continue():route.abort();
+    });
+    const page=await context.newPage();
+    page.setDefaultTimeout(12000);
+    const errors=[];
+    page.on('pageerror',error=>errors.push(error.message));
+    const open=async(relative)=>{
+      const response=await page.goto(base+relative,{waitUntil:'domcontentloaded'});
+      assert.ok(response&&response.ok(),'Page must load: '+relative);
+    };
+    const language=async(code)=>{
+      await page.locator('#lang [data-language="'+code+'"]').click();
+      await page.waitForFunction(code=>document.documentElement.lang===code,code);
+    };
+    const fit=async(label)=>{
+      await page.evaluate(()=>document.fonts.ready);
+      const size=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+      assert.ok(size.scroll<=size.width+2,label+' horizontal overflow: '+JSON.stringify(size));
+    };
+    await open('/index.html');
+    await page.locator('h1').first().waitFor({state:'visible'});
+    await page.waitForFunction(()=>{const img=document.querySelector('header .logo img');return img&&img.complete&&img.naturalWidth>0;});
+    await language('en');
+    assert.equal(await page.locator('#pkm-media-title').textContent(),'Phuket Creative & Entertainment Media');
+    if(device==='mobile'){
+      await page.locator('header .menu').click();
+      assert.equal(await page.locator('header .menu').getAttribute('aria-expanded'),'true');
+      await page.locator('header .menu').click();
+      assert.equal(await page.locator('header .menu').getAttribute('aria-expanded'),'false');
+    }
+    await fit('Home');
+    console.log('PASS home / language / responsive width'+(device==='mobile'?' / mobile menu':''));
+    await page.locator('#pkm-media a[href="journey/media.html"]').click();
+    await page.waitForURL('**/journey/media.html');
+    await page.locator('#media-latest').waitFor({state:'visible'});
+    assert.equal(await page.locator('html').getAttribute('lang'),'en');
+    await page.locator('[data-media-category="music"]').click();
+    assert.equal(await page.locator('#media-filter').inputValue(),'music');
+    assert.equal(await page.locator('[data-media-category="music"]').getAttribute('aria-pressed'),'true');
+    await page.locator('#media-search').fill('QA synthetic query');
+    await language('th');
+    assert.equal(await page.locator('#media-latest').textContent(),'ข่าวล่าสุดและปฏิทินกิจกรรม');
+    await fit('Media');
+    console.log('PASS PKM MEDIA / category / search control / TH-EN');
+    await open('/membership.html#benefits');
+    await page.locator('#pkm-growth-title').waitFor({state:'visible'});
+    await language('en');
+    assert.equal(await page.locator('#pkm-growth-title').textContent(),"A member's learning journey");
+    await fit('Membership');
+    console.log('PASS membership / learning journey');
+    await open('/member-portal.html#portfolio');
+    await page.waitForURL('**/membership.html#login');
+    console.log('PASS unauthenticated portal redirect');
+    const login=async(email)=>{
+      await open('/membership.html#login');
+      const form=page.locator('#login form[data-pkm-login]');
+      await form.locator('[name=email]').fill(email);
+      await form.locator('[name=password]').fill(password);
+      await form.locator('button[type=submit]').click();
+      await page.waitForURL('**/member-portal.html');
+      await page.locator('[data-feature-link="portfolio"]').click();
+      await page.locator('#learning-pilot-controls').waitFor({state:'visible'});
+    };
+    await login(profiles[0].email);
+    await page.locator('#learning-pilot-year').selectOption('2027');
+    for(const stage of ['DISCOVER','CREATE','SHOWCASE']){
+      const control=page.locator('[data-learning-stage="'+stage+'"]');
+      const responsePromise=page.waitForResponse(r=>r.url().endsWith('/api/profile/learning-pilot')&&r.request().method()==='POST');
+      await control.click();
+      assert.equal((await responsePromise).status(),201);
+      await page.locator('#learning-pilot-records li').filter({hasText:stage}).waitFor({state:'visible'});
+      await page.waitForFunction(stage=>document.querySelector('[data-learning-stage="'+stage+'"]').disabled,stage);
+    }
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.locator('#learning-pilot-controls').waitFor({state:'visible'});
+    assert.equal(await page.locator('#learning-pilot-records li').count(),3);
+    await page.locator('#learning-pilot-year').selectOption('2028');
+    assert.equal(await page.locator('#learning-pilot-records li').filter({hasText:'DISCOVER'}).count(),0);
+    await page.locator('#learning-pilot-year').selectOption('2027');
+    await language('th');
+    await page.locator('#learning-pilot-records li').filter({hasText:'รอตรวจสอบ'}).first().waitFor({state:'visible'});
+    await language('en');
+    await page.locator('#learning-pilot-records li').filter({hasText:'Pending review'}).first().waitFor({state:'visible'});
+    await fit('Member portal');
+    const db=new Database(databasePath,{readonly:true});
+    try{assert.equal(db.prepare("SELECT COUNT(*) AS n FROM training_records WHERE provider='PKM learning pilot'").get().n,3);}finally{db.close();}
+    console.log('PASS browser login / real API / all stages / reload / annual separation / SQLite / language');
+    await context.clearCookies();
+    await login(profiles[1].email);
+    assert.equal(await page.locator('#learning-pilot-records li').filter({hasText:'DISCOVER'}).count(),0);
+    assert.ok(await page.locator('[data-learning-stage="DISCOVER"]').isEnabled());
+    assert.deepEqual(errors,[],'Unexpected browser JavaScript errors');
+    console.log('PASS second account isolation / browser JavaScript');
+    await context.close();
+    console.log('PKM_BROWSER_QA_PASS '+device+' '+viewport.width+'x'+viewport.height);
+  } finally {
+    if(browser)await browser.close();
+    if(child&&child.exitCode===null){child.kill();await new Promise(resolve=>child.once('exit',resolve));}
+    fs.rmSync(dir,{recursive:true,force:true});
+  }
+}
+main().catch(error=>{console.error(error.message);process.exitCode=1;});

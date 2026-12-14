@@ -61,3 +61,51 @@ jobs:
             echo "Scope: syntax checks and isolated Express/SQLite integration tests."
             echo "No production database, payment keys, deployment or automatic merge."
           } >> "$GITHUB_STEP_SUMMARY"
+
+  browser:
+    name: Browser QA - ${{ matrix.device }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [desktop, mobile]
+    env:
+      CI: 'true'
+      NODE_ENV: test
+      STRIPE_SECRET_KEY: ''
+      STRIPE_WEBHOOK_SECRET: ''
+    steps:
+      - name: Checkout tested revision
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install locked backend dependencies
+        run: npm ci --include=dev --no-audit --no-fund
+      - name: Install isolated browser tooling
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pkm-browser-tools" --no-audit --no-fund --no-package-lock playwright@1.66.0
+          "$RUNNER_TEMP/pkm-browser-tools/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Test actual pages and SQLite-backed learning pilot
+        env:
+          PKM_QA_DEVICE: ${{ matrix.device }}
+        run: |
+          NODE_PATH="$RUNNER_TEMP/pkm-browser-tools/node_modules" node tests/browser-qa.cjs
+      - name: Record browser QA outcome
+        if: always()
+        env:
+          QA_RESULT: ${{ job.status }}
+          TESTED_SHA: ${{ github.sha }}
+          QA_DEVICE: ${{ matrix.device }}
+        run: |
+          {
+            echo "## PKM Browser QA — $QA_DEVICE"
+            echo "Revision: $TESTED_SHA"
+            echo "Outcome: **$QA_RESULT**"
+            echo "Actual site and API; isolated mock accounts; Chromium only."
+          } >> "$GITHUB_STEP_SUMMARY"
