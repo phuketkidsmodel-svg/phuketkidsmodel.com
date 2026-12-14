@@ -660,3 +660,22 @@
 .media-feed .media-meta {font-size:14px;color:var(--muted);}
 .media-feed .media-source {color:var(--blue);text-decoration:underline;}
 @media(max-width:650px){.media-feed .media-controls,.media-feed .media-results{grid-template-columns:minmax(0,1fr);}}
+
+/* PKM MEDIA editorial layout V2: scope all changes to the media page. */
+.media-editorial .media-masthead{padding:clamp(24px,4vw,48px) 0 20px}
+.media-editorial .media-masthead h1{font-size:clamp(42px,7vw,86px);letter-spacing:-.05em;margin:4px 0 8px;line-height:1.05}
+.media-editorial .media-masthead p:not(.eyebrow){max-width:70ch;color:var(--muted);margin:0}
+.media-editorial .media-masthead__rule{height:3px;background:var(--gradient);margin:24px 0 16px}
+.media-editorial .media-category-nav{display:flex;flex-wrap:wrap;gap:8px}
+.media-editorial .media-category-nav button{min-height:44px;padding:8px 14px;font:inherit;line-height:1.25}
+.media-editorial .media-category-nav button[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:700}
+.media-editorial .journey-brief{padding-block:clamp(26px,4vw,48px)}
+.media-editorial .journey-brief__heading{margin-bottom:18px}
+.media-editorial .journey-brief__heading h2{font-size:clamp(24px,3vw,38px);line-height:1.35;letter-spacing:normal;overflow-wrap:normal;word-break:normal}
+.media-editorial .media-feed{scroll-margin-top:16px}
+.media-editorial .media-feed .media-controls{gap:12px;margin-bottom:20px}
+.media-editorial .media-feed .media-results{margin-bottom:22px}
+.media-editorial .media-series .journey-brief__grid>div{padding:14px 16px;border-radius:12px}
+.media-editorial .media-vision .journey-detail__note{padding:18px 20px}
+.media-editorial .media-vision__brand{margin:18px 0 0;font-weight:700}
+@media(max-width:650px){.media-editorial .media-category-nav{flex-wrap:nowrap;overflow-x:auto;padding:4px 3px 8px;scrollbar-width:thin}.media-editorial .media-category-nav button{flex:0 0 auto;white-space:nowrap}.media-editorial .journey-brief__grid>div{padding:14px}.media-editorial .journey-detail{margin-top:12px;padding-block:24px}.media-editorial .story-card__art{aspect-ratio:2/1}}
