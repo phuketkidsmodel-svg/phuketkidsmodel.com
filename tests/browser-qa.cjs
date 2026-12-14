@@ -55,8 +55,15 @@ async function main() {
     const errors=[];
     page.on('pageerror',error=>errors.push(error.message));
     const open=async(relative)=>{
-      const response=await page.goto(base+relative,{waitUntil:'domcontentloaded'});
-      assert.ok(response&&response.ok(),'Page must load: '+relative);
+      const target=new URL(relative,base).href;
+      // Playwright returns null for same-document/hash-only navigations.
+      // Require a successful HTTP response after a reload in that case.
+      let response=await page.goto(target,{waitUntil:'domcontentloaded'});
+      if(response===null){
+        assert.equal(page.url(),target,'Same-document navigation must reach the requested URL');
+        response=await page.reload({waitUntil:'domcontentloaded'});
+      }
+      assert.ok(response&&response.ok(),'Page must load: '+relative+' (HTTP '+(response?.status()??'no response')+')');
     };
     const language=async(code)=>{
       await page.locator('#lang [data-language="'+code+'"]').click();
