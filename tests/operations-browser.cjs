@@ -30,7 +30,7 @@ async function main(){
    for(let index=0;index<5;index++){const bytes=fixturePng(index),name='abstract-test-'+(index+1)+'.png';fs.writeFileSync(path.join(uploads,name),bytes);photoIds.push(Number(db.prepare("INSERT INTO media(user_id,kind,original_name,stored_name,mime_type,size_bytes,status,stored_relative_path,folder,portfolio_year) VALUES (?,'photo',?,?,'image/png',?,'approved',?,'photos',2027)").run(member,'Synthetic artwork '+(index+1),name,bytes.length,name).lastInsertRowid));}
   }finally{db.close();}
   const port=await portNumber(),base='http://127.0.0.1:'+port;
-  child=spawn(process.execPath,['server.js'],{cwd:path.resolve(__dirname,'..'),env:{...process.env,NODE_ENV:'test',PKM_TALENT_CARD_PROTOTYPE:'1',PKM_OPERATIONS_INTERNAL:'1',PKM_OPERATIONS_EXPORT:'1',PKM_SESSION_STORE:'sqlite',DATABASE_PATH:dbPath,UPLOAD_DIR:uploads,PORT:String(port),SITE_URL:base,SESSION_SECRET:crypto.randomBytes(32).toString('hex'),MFA_ENCRYPTION_KEY:crypto.randomBytes(32).toString('hex'),TRUST_PROXY:'0',STRIPE_SECRET_KEY:'',STRIPE_WEBHOOK_SECRET:''},stdio:'ignore'});
+  child=spawn(process.execPath,['server.js'],{cwd:path.resolve(__dirname,'..'),env:{...process.env,NODE_ENV:'test',PKM_TALENT_CARD_PROTOTYPE:'1',PKM_OPERATIONS_INTERNAL:'1',PKM_REPRESENTATION_INTERNAL:'1',PKM_OPERATIONS_EXPORT:'1',PKM_SESSION_STORE:'sqlite',DATABASE_PATH:dbPath,UPLOAD_DIR:uploads,PORT:String(port),SITE_URL:base,SESSION_SECRET:crypto.randomBytes(32).toString('hex'),MFA_ENCRYPTION_KEY:crypto.randomBytes(32).toString('hex'),TRUST_PROXY:'0',STRIPE_SECRET_KEY:'',STRIPE_WEBHOOK_SECRET:''},stdio:'ignore'});
   let ready=false;for(let i=0;i<150;i++){if(child.exitCode!==null)break;try{if((await fetch(base+'/api/auth/csrf')).ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,100));}assert.ok(ready);
   for(const [engine,launcher] of Object.entries({chromium,webkit})){
    const browser=await launcher.launch({headless:true});
@@ -156,6 +156,21 @@ async function main(){
       assert.equal((await owner.request.get(route+'/image?review=1')).status(),403);
       receipts=(await (await context.request.get(base+'/api/operations/integration')).json()).receipts;assert.equal(receipts.find(r=>r.id===receiptId).state,'rights-unavailable');
       console.log('PKM_V051_LIFECYCLE_PASS same asset upload guardian member owner MFA review preview export receipt withdrawal');
+      // Promotion is a separate service scope from legacy per-asset product rights.
+      const memberId=data.assets.find(a=>a.id===deposit.id)?(await (await context.request.get(base+'/api/auth/me')).json()).user.id:0;
+      const rep=base+'/api/operations/representation',termsVersion='PKM-REPRESENTATION-TEST-V1';
+      for(const ctx of [context,family]){const {token}=await (await ctx.request.get(base+'/api/auth/csrf')).json();const r=await ctx.request.post(rep+'/members/'+memberId+'/agreement',{headers:{'x-csrf-token':token},data:{scope:'media',granted:true,termsVersion}});assert.equal(r.status(),200);}
+      const editorial=await owner.newPage(),editorErrors=[];editorial.on('pageerror',e=>editorErrors.push(e.message));assert.equal((await editorial.goto(base+'/representation-test.html')).status(),200);await editorial.locator('#editor').waitFor();
+      await editorial.locator('#draftMember').selectOption(String(memberId));
+      await editorial.locator('#draftTitle').fill('Synthetic media story');
+      await editorial.locator('#draftBody').fill('Internal editorial draft');
+      await editorial.locator('#draftPhotos input[value="'+deposit.id+'"]').check();
+      await editorial.locator('#saveDraft').click();await editorial.getByText('บันทึกร่างแล้ว',{exact:true}).waitFor();
+      const card=editorial.locator('#draftList article').filter({hasText:'Synthetic media story'});await card.getByRole('button',{name:'ดูตัวอย่าง',exact:true}).click();await editorial.locator('#draftPreview').getByText('Internal editorial draft',{exact:true}).waitFor();
+      await card.getByRole('button',{name:'ตรวจรับร่าง',exact:true}).click();await editorial.getByText('ตรวจรับร่างภายในแล้ว',{exact:true}).waitFor();
+      const sz=await editorial.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));assert.ok(sz.scroll<=sz.width+2,JSON.stringify(sz));assert.deepEqual(editorErrors,[]);
+      await editorial.close();console.log('PKM_V064_MEDIA_PASS same deposited asset, service scope, editorial draft, preview and review');
+
      }finally{await family.close();await owner.close();}
      console.log('PKM_V05_INTEGRATION_PASS basic deposit receipts revocation upgrade interest portal entry');
     }

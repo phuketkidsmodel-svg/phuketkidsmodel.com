@@ -259,6 +259,31 @@ test('Operations preflight: actual PKM routes, isolated synthetic records', {tim
     assert.equal((await (await owner(route+'/media-queue')).json()).candidates.length,1);
     const finalDb=new Database(dbPath);try{assert.equal(finalDb.prepare('SELECT profile_visible FROM member_profiles WHERE user_id=?').get(memberA.id).profile_visible,0);}finally{finalDb.close();}
   });
+  await t.test('PKM Media draft lifecycle uses reviewed photos and service scope, not per-file grants',async()=>{
+    const route='/api/operations/representation',endpoint=route+'/members/'+memberA.id+'/agreement';
+    const draft={memberId:memberA.id,format:'spotlight',channel:'facebook',title:'Mock talent spotlight',body:'Synthetic editorial story',assetIds:[photoId]};
+    const agency=await client(base,'rep-agency@example.invalid',password);
+    assert.equal((await agency(route+'/drafts')).status,403);
+    assert.equal((await a(route+'/drafts','POST',draft)).status,403);
+    assert.equal((await owner(route+'/drafts','POST',draft,'invalid')).status,403);
+    assert.equal((await owner(route+'/drafts','POST',{...draft,assetIds:[mediaId]})).status,409);
+    const created=await owner(route+'/drafts','POST',draft);assert.equal(created.status,201);const d=await created.json();assert.equal(d.status,'draft');assert.equal(d.revision,1);
+    assert.equal((await owner(route+'/drafts/'+d.id+'/preview')).status,200);
+    assert.equal((await owner(route+'/drafts/'+d.id+'/review','POST',{revision:1,status:'published'})).status,400);
+    const ready=await owner(route+'/drafts/'+d.id+'/review','POST',{revision:1,status:'ready'});assert.equal(ready.status,200);assert.equal((await ready.json()).effectiveStatus,'ready');
+    assert.equal((await owner(route+'/drafts/'+d.id,'PATCH',{...draft,revision:1})).status,409);
+    const revised=await owner(route+'/drafts/'+d.id,'PATCH',{...draft,title:'Mock edited story',revision:2});assert.equal(revised.status,200);assert.equal((await revised.json()).status,'draft');
+    assert.equal((await g(route+'/assets/'+photoId+'/exclusion','POST',{scope:'media',excluded:true})).status,200);
+    assert.equal((await owner(route+'/drafts/'+d.id+'/preview')).status,404);
+    assert.equal((await owner(route+'/drafts/'+d.id+'/review','POST',{revision:3,status:'ready'})).status,409);
+    const blocked=(await (await owner(route+'/drafts')).json()).drafts.find(x=>x.id===d.id);assert.equal(blocked.effectiveStatus,'rights-unavailable');assert.equal(blocked.photos.length,0);
+    assert.equal((await g(route+'/assets/'+photoId+'/exclusion','POST',{scope:'media',excluded:false})).status,200);
+    assert.equal((await owner(route+'/drafts/'+d.id+'/review','POST',{revision:3,status:'ready'})).status,200);
+    assert.equal((await g(endpoint,'POST',{scope:'media',granted:false,termsVersion:'PKM-REPRESENTATION-TEST-V1'})).status,200);
+    assert.equal((await owner(route+'/drafts/'+d.id+'/preview')).status,404);
+    assert.equal((await owner(route+'/drafts/'+d.id+'/review','POST',{revision:4,status:'archived'})).status,200);
+    assert.equal((await owner(route+'/drafts/'+d.id+'/preview')).status,404);
+  });
   await t.test('registration and payment remain disabled',async()=>{
     assert.equal((await a('/api/auth/register','POST',{})).status,503);
     assert.equal((await a('/api/payments/checkout','POST',{})).status,503);

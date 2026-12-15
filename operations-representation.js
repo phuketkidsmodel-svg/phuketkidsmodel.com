@@ -16,6 +16,13 @@ function installRepresentation({app,db,requireAuth,requireRole,validGuardianRela
  id INTEGER PRIMARY KEY, employer_id INTEGER NOT NULL REFERENCES employer_accounts(id) ON DELETE CASCADE,
  member_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, message TEXT NOT NULL,
  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+ CREATE TABLE IF NOT EXISTS operations_media_drafts(
+ id INTEGER PRIMARY KEY,member_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ created_by INTEGER NOT NULL REFERENCES users(id),reviewed_by INTEGER REFERENCES users(id),
+ format TEXT NOT NULL CHECK(format IN ('spotlight','news','showcase')),channel TEXT NOT NULL CHECK(channel IN ('website','facebook','instagram')),
+ title TEXT NOT NULL,body TEXT NOT NULL,asset_ids TEXT NOT NULL,
+ status TEXT NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','ready','archived')),revision INTEGER NOT NULL DEFAULT 1,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
  `);
  const base='/api/operations/representation';
  const synthetic=id=>Boolean(db.prepare("SELECT 1 FROM users WHERE id=? AND active=1 AND approval_status='approved' AND member_uuid LIKE 'PKM-MOCK-%' AND email LIKE '%@example.invalid'").get(id));
@@ -88,6 +95,43 @@ function installRepresentation({app,db,requireAuth,requireRole,validGuardianRela
   const id=idFor(b.memberId);if(!eligible(id,'agency')||!assets(id,'agency').length)return res.status(404).json({error:'Candidate unavailable'});
   const r=db.transaction(()=>{const r=db.prepare('INSERT INTO operations_representation_requests(employer_id,member_id,message) VALUES (?,?,?)').run(e.id,id,b.message.trim());audit(req,'operations.representation.request','user',id,{requestId:Number(r.lastInsertRowid),employerId:e.id});return r;})();
   safe(res);res.status(201).json({id:Number(r.lastInsertRowid),state:'received-for-coordination'});
+ });
+ // Media editorial workspace. Eligibility is derived at each read, edit and review.
+ const formats=['spotlight','news','showcase'],channels=['website','facebook','instagram'];
+ const getDraft=id=>db.prepare('SELECT * FROM operations_media_drafts WHERE id=?').get(id);
+ const idsFor=d=>JSON.parse(d.asset_ids);
+ function draftReady(d){if(!d||!eligible(d.member_id,'media'))return false;const list=new Set(assets(d.member_id,'media').map(a=>a.id));return idsFor(d).every(id=>list.has(id));}
+ function draftView(d){const ready=draftReady(d),available=ready&&d.status!=='archived';return {id:d.id,memberId:d.member_id,format:d.format,channel:d.channel,title:d.title,body:d.body,assetIds:idsFor(d),revision:d.revision,status:d.status,effectiveStatus:d.status==='archived'?'archived':ready?d.status:'rights-unavailable',photos:available?idsFor(d).map(id=>({id,url:base+'/photo/'+id+'?scope=media'})):[]};}
+ function mediaInput(b){return validBody(b,['memberId','format','channel','title','body','assetIds'])&&Number.isSafeInteger(b.memberId)&&formats.includes(b.format)&&channels.includes(b.channel)&&typeof b.title==='string'&&b.title.trim().length>0&&b.title.trim().length<=180&&typeof b.body==='string'&&b.body.trim().length>0&&b.body.trim().length<=6000&&Array.isArray(b.assetIds)&&b.assetIds.length>=1&&b.assetIds.length<=5&&b.assetIds.every(id=>Number.isSafeInteger(id)&&id>0)&&new Set(b.assetIds).size===b.assetIds.length;}
+ function selectionAllowed(b){return eligible(b.memberId,'media')&&b.assetIds.every(id=>assets(b.memberId,'media').some(a=>a.id===id));}
+ const ownerOnly=(req,res,next)=>staff(req)?next():res.status(403).json({error:'Owner only'});
+ app.get(base+'/drafts',...guard,ownerOnly,(req,res)=>{
+  safe(res);res.json({mode:'synthetic-test-only',drafts:db.prepare('SELECT * FROM operations_media_drafts ORDER BY id DESC LIMIT 100').all().filter(d=>member(d.member_id)).map(draftView)});
+ });
+ app.post(base+'/drafts',...guard,ownerOnly,(req,res)=>{
+  const b=req.body;if(!mediaInput(b))return res.status(400).json({error:'Invalid draft'});
+  if(!selectionAllowed(b))return res.status(409).json({error:'Selected media unavailable'});
+  const id=db.transaction(()=>{const r=db.prepare('INSERT INTO operations_media_drafts(member_id,created_by,format,channel,title,body,asset_ids) VALUES (?,?,?,?,?,?,?)').run(b.memberId,req.authUser.id,b.format,b.channel,b.title.trim(),b.body.trim(),JSON.stringify(b.assetIds));const id=Number(r.lastInsertRowid);audit(req,'operations.media.draft','media_draft',id,{memberId:b.memberId,channel:b.channel});return id;})();
+  safe(res);res.status(201).json(draftView(getDraft(id)));
+ });
+ app.patch(base+'/drafts/:id',...guard,ownerOnly,(req,res)=>{
+  const d=getDraft(idFor(req.params.id));if(!d||!member(d.member_id))return res.status(404).end();
+  const {revision,...b}=req.body||{};
+  if(!mediaInput(b)||b.memberId!==d.member_id||!Number.isSafeInteger(revision))return res.status(400).json({error:'Invalid draft update'});
+  if(d.revision!==revision||d.status==='archived'||!selectionAllowed(b))return res.status(409).json({error:'Draft or selected media unavailable'});
+  db.transaction(()=>{db.prepare("UPDATE operations_media_drafts SET format=?,channel=?,title=?,body=?,asset_ids=?,status='draft',reviewed_by=NULL,revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=?").run(b.format,b.channel,b.title.trim(),b.body.trim(),JSON.stringify(b.assetIds),d.id);audit(req,'operations.media.edit','media_draft',d.id,{revision:revision+1});})();
+  safe(res);res.json(draftView(getDraft(d.id)));
+ });
+ app.post(base+'/drafts/:id/review',...guard,ownerOnly,(req,res)=>{
+  const d=getDraft(idFor(req.params.id)),b=req.body;if(!d||!member(d.member_id))return res.status(404).end();
+  if(!validBody(b,['revision','status'])||!Number.isSafeInteger(b.revision)||!['ready','archived'].includes(b.status))return res.status(400).json({error:'Invalid review'});
+  if(d.revision!==b.revision||d.status==='archived'||(b.status==='ready'&&!draftReady(d)))return res.status(409).json({error:'Draft or selected media unavailable'});
+  db.transaction(()=>{db.prepare('UPDATE operations_media_drafts SET status=?,reviewed_by=?,revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=?').run(b.status,req.authUser.id,d.id);audit(req,'operations.media.review','media_draft',d.id,{status:b.status});})();
+  safe(res);res.json(draftView(getDraft(d.id)));
+ });
+ app.get(base+'/drafts/:id/preview',...guard,ownerOnly,(req,res)=>{
+  const d=getDraft(idFor(req.params.id));if(!d||d.status==='archived'||!draftReady(d))return res.status(404).end();
+  safe(res);res.json(draftView(d));
  });
  app.get(base+'/requests',...guard,(req,res)=>{
   if(!staff(req))return res.status(403).json({error:'Owner only'});
