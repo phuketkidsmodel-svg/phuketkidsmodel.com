@@ -139,7 +139,10 @@ test('Operations preflight: actual PKM routes, isolated synthetic records', {tim
     const overview=await owner(api+'workspace');assert.equal(overview.status,200);assert.ok((await overview.json()).metrics.members>=2);
     assert.equal((await owner(rights,'POST',decision)).status,404);
     assert.equal((await owner('/api/admin/media/'+mediaId,'PATCH',{status:'approved'})).status,200);
-    assert.equal((await owner('/api/admin/media/'+photoId,'PATCH',{status:'approved'})).status,200);
+    assert.equal((await a(api+'assets/'+photoId+'/review','PATCH',{status:'approved'})).status,403);
+    assert.equal((await owner(api+'assets/'+photoId+'/review','PATCH',{status:'published'})).status,400);
+    assert.equal((await owner(api+'assets/'+photoId+'/review','PATCH',{status:'approved'},'invalid')).status,403);
+    assert.equal((await owner(api+'assets/'+photoId+'/review','PATCH',{status:'approved'})).status,200);
     for(const key of ['profile','card','comp-card','portfolio','kit']){
       const r=await a(url(key));assert.equal(r.status,200);assert.match(r.headers.get('cache-control'),/no-store/);assert.match(await r.text(),/ข้อมูลสมมติ/);
     }

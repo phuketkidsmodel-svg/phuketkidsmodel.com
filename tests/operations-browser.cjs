@@ -138,7 +138,7 @@ async function main(){
       assert.equal(receipts.find(r=>r.id===receiptId).state,'recorded');
       assert.equal(receipts.find(r=>r.id===receiptId).sha256,crypto.createHash('sha256').update(await file.body()).digest('hex'));
       if(process.env.PKM_EXPORT_QA_DIR)fs.writeFileSync(path.join(process.env.PKM_EXPORT_QA_DIR,'v051-same-asset-profile.pdf'),await file.body());
-      await familyItem.getByRole('button',{name:'ถอนสิทธิ์',exact:true}).click();await familyPage.getByText('บันทึกสถานะทดสอบแล้ว',{exact:true}).waitFor();
+      const withdrawal=familyPage.waitForResponse(r=>r.url()===route+'/rights'&&r.request().method()==='POST');await familyItem.getByRole('button',{name:'ถอนสิทธิ์',exact:true}).click();assert.equal((await withdrawal).status(),200);await familyPage.getByText('บันทึกสถานะทดสอบแล้ว',{exact:true}).waitFor();
       assert.equal((await context.request.get(productUrl)).status(),403);
       assert.equal((await owner.request.get(route+'/image?review=1')).status(),403);
       receipts=(await (await context.request.get(base+'/api/operations/integration')).json()).receipts;assert.equal(receipts.find(r=>r.id===receiptId).state,'rights-unavailable');
