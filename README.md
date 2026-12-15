@@ -177,3 +177,6 @@ Existing member/owner portals gain a test-only authenticated entry to the connec
 
 ## V0.5.1 review lifecycle
 Owner-only, MFA-protected synthetic review endpoint synchronizes media and existing portfolio rows in one transaction. Role-specific queue filter, pre-review image preview only after both internal rights are granted, and same-asset browser lifecycle tests. Product files remain test-only; no public registration or billing; no change to actual membership entitlements or copyright policy.
+
+## V0.6.2 isolated onboarding
+With the existing isolated prototype flags and `PKM_ONBOARDING_INTERNAL=1`, `/onboarding-test.html` exercises synthetic-only guardian/member account registration, simulated verification delivery, expiring single-use guardian invitation and Owner MFA review. Real email delivery and proof of guardian identity are NOT implemented. The generic public registration endpoint remains closed. No public visibility, commercial entitlement or payment is granted. Test tokens are intentionally returned only in this isolated flow; never use this mechanism for production. Owner review and guardian verification here are simulations, not proof of real-world authority.

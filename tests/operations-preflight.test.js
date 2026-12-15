@@ -63,7 +63,7 @@ test('Operations preflight: actual PKM routes, isolated synthetic records', {tim
   }finally{db.close();}
   const port=await portNumber(),base=`http://127.0.0.1:${port}`;
   // Existing prototype guard rejects real/default database and upload paths.
-  child=spawn(process.execPath,['server.js'],{cwd:path.resolve(__dirname,'..'),env:{...process.env,NODE_ENV:'test',PKM_TALENT_CARD_PROTOTYPE:'1',PKM_OPERATIONS_INTERNAL:'1',PKM_SESSION_STORE:'sqlite',DATABASE_PATH:dbPath,UPLOAD_DIR:uploads,PORT:String(port),SITE_URL:base,TRUST_PROXY:'0',SESSION_SECRET:crypto.randomBytes(32).toString('hex'),MFA_ENCRYPTION_KEY:crypto.randomBytes(32).toString('hex'),STRIPE_SECRET_KEY:'',STRIPE_WEBHOOK_SECRET:''},stdio:'ignore'});
+  child=spawn(process.execPath,['server.js'],{cwd:path.resolve(__dirname,'..'),env:{...process.env,NODE_ENV:'test',PKM_TALENT_CARD_PROTOTYPE:'1',PKM_OPERATIONS_INTERNAL:'1',PKM_ONBOARDING_INTERNAL:'1',PKM_SESSION_STORE:'sqlite',DATABASE_PATH:dbPath,UPLOAD_DIR:uploads,PORT:String(port),SITE_URL:base,TRUST_PROXY:'0',SESSION_SECRET:crypto.randomBytes(32).toString('hex'),MFA_ENCRYPTION_KEY:crypto.randomBytes(32).toString('hex'),STRIPE_SECRET_KEY:'',STRIPE_WEBHOOK_SECRET:''},stdio:'ignore'});
   let ready=false;for(let i=0;i<100;i++){if(child.exitCode!==null)break;try{if((await fetch(base+'/api/auth/csrf')).ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,50));}assert.ok(ready,'isolated server starts');
   const a=await client(base,profiles[0].email,password),b=await client(base,profiles[1].email,password),g=await client(base,'guardian-ops@example.invalid',password),owner=await client(base,'owner-ops@example.invalid',password);
   await t.test('anonymous, wrong role and owner without MFA cannot read restricted endpoints',async()=>{
@@ -185,6 +185,39 @@ test('Operations preflight: actual PKM routes, isolated synthetic records', {tim
     assert.equal(after.readiness.checks.length,6);
     assert.deepEqual(await (await b(url)).json(),before);
     const check=new Database(dbPath);try{assert.equal(check.prepare('SELECT profile_visible FROM member_profiles WHERE user_id=?').get(memberA.id).profile_visible,0);}finally{check.close();}
+  });
+  await t.test('synthetic onboarding: guardian first, single-use invite, verification and owner approval',async()=>{
+    const route='/api/operations/onboarding';
+    const fresh=async()=>{const r=await fetch(base+'/api/auth/csrf'),cookie=r.headers.get('set-cookie').split(';')[0],{token}=await r.json();return (url,body,csrf=token)=>fetch(base+url,{method:'POST',headers:{cookie,'content-type':'application/json','x-csrf-token':csrf},body:JSON.stringify(body)});};
+    const anon=await fresh();
+    const gBody={role:'guardian',email:'new-guardian@example.invalid',displayName:'Mock New Guardian',password,testAgreement:true};
+    assert.equal((await fetch(base+'/onboarding-test.html')).status,200);
+    assert.equal((await anon(route+'/register',{...gBody,email:'real@example.com'})).status,400);
+    assert.equal((await anon(route+'/register',gBody,'invalid')).status,403);
+    const gr=await anon(route+'/register',gBody);assert.equal(gr.status,201);const newG=await gr.json();
+    assert.equal((await owner('/api/admin/members/'+newG.id+'/approval','PATCH',{status:'approved'})).status,409);
+    assert.equal((await owner(route+'/queue/'+newG.id,'PATCH',{status:'approved'})).status,409);
+    assert.equal((await anon('/api/auth/login',{email:gBody.email,password})).status,401);
+    assert.equal((await anon(route+'/verify',{token:newG.testVerificationToken})).status,200);
+    assert.equal((await anon(route+'/verify',{token:newG.testVerificationToken})).status,400);
+    assert.equal((await anon('/api/auth/login',{email:gBody.email,password})).status,401);
+    assert.equal((await owner(route+'/queue/'+newG.id,'PATCH',{status:'approved'})).status,200);
+    const newGuardian=await client(base,gBody.email,password);
+    assert.equal((await a(route+'/invite','POST',{})).status,403);
+    const inviteResponse=await newGuardian(route+'/invite','POST',{});assert.equal(inviteResponse.status,201);const {testInvite}=await inviteResponse.json();
+    const member={role:'member',email:'new-member@example.invalid',displayName:'Mock New Member',password,testAgreement:true,invite:testInvite};
+    const mr=await anon(route+'/register',member);assert.equal(mr.status,201);const newM=await mr.json();
+    assert.equal((await anon(route+'/register',{...member,email:'replay-member@example.invalid'})).status,409);
+    assert.equal((await owner(route+'/queue/'+newM.id,'PATCH',{status:'approved'})).status,409);
+    assert.equal((await anon(route+'/verify',{token:newM.testVerificationToken})).status,200);
+    assert.equal((await owner(route+'/queue/'+newM.id,'PATCH',{status:'approved'})).status,200);
+    const newMember=await client(base,member.email,password);
+    const j=await (await newMember('/api/operations/journey')).json();assert.equal(j.readiness.percent,17);assert.equal(j.skills.length,0);
+    assert.equal((await newMember(route+'/queue')).status,403);
+    const d=await (await newMember('/api/operations/integration')).json();assert.equal(d.summary.accountType,'basic');assert.equal(d.paymentEnabled,false);
+    const p=await (await newMember('/api/profile')).json();assert.equal(p.profile.profile_visible,0);assert.equal(p.profile.portfolio_visible,0);
+    const family=await (await newGuardian('/api/guardian/members')).json();assert.ok(JSON.stringify(family).includes('Mock New Member'));
+    const check=new Database(dbPath);try{assert.equal(check.prepare('SELECT COUNT(*) n FROM memberships').get().n,0);assert.equal(check.prepare('SELECT COUNT(*) n FROM payments').get().n,0);assert.notEqual(check.prepare('SELECT email_token_hash FROM operations_onboarding WHERE user_id=?').get(newM.id).email_token_hash,newM.testVerificationToken);}finally{check.close();}
   });
   await t.test('registration and payment remain disabled',async()=>{
     assert.equal((await a('/api/auth/register','POST',{})).status,503);

@@ -12,12 +12,14 @@ const Stripe = require('stripe');
 const { openDatabase } = require('./db');
 const { SQLiteSessionStore } = require('./session-store');
 const { installOperations } = require('./operations-api');
+const { installOnboarding } = require('./operations-onboarding');
 
 const app = express();
 const port = Number(process.env.PORT || 8000);
 const databasePath = process.env.DATABASE_PATH || './data/pkm.sqlite';
 const uploadDir = path.resolve(process.env.UPLOAD_DIR || './uploads');
 const talentCardPrototype = process.env.PKM_TALENT_CARD_PROTOTYPE === '1';
+const onboardingEnabled = process.env.NODE_ENV === 'test' && talentCardPrototype && process.env.PKM_OPERATIONS_INTERNAL === '1' && process.env.PKM_ONBOARDING_INTERNAL === '1';
 if (talentCardPrototype) {
   const defaultDatabase = path.resolve(__dirname, 'data/pkm.sqlite');
   const defaultUploads = path.resolve(__dirname, 'uploads');
@@ -1437,6 +1439,7 @@ app.patch('/api/admin/members/:id/approval', requireAuth, (req, res) => {
   if (staffRoles.has(req.authUser.access_role) && !isMfaVerified(req)) {
     return res.status(403).json({ error: 'Administrator MFA is required', code: 'MFA_REQUIRED' });
   }
+  if(onboardingEnabled && db.prepare('SELECT 1 FROM operations_onboarding WHERE user_id=?').get(memberId)) return res.status(409).json({error:'Use the isolated onboarding review endpoint'});
   const result = db.prepare(`
     UPDATE users SET approval_status=?,active=?,updated_at=CURRENT_TIMESTAMP
     WHERE id=? AND access_role IN ('member','guardian')
@@ -2250,6 +2253,7 @@ app.get('/api/media/:id/download', requireAuth, (req, res) => {
 // Operations remains an isolated synthetic-data pilot until legal and release gates pass.
 if (process.env.NODE_ENV === 'test' && talentCardPrototype && process.env.PKM_OPERATIONS_INTERNAL === '1') {
   installOperations({app, db, requireAuth, requireRole, validGuardianRelationship, audit, uploadDir, publicRoot});
+  if(onboardingEnabled) installOnboarding({app,db,requireAuth,requireRole,authRateLimit,audit,publicRoot});
   app.get('/operations-entry.js',(req,res)=>res.set('Cache-Control','no-store').type('js').sendFile(path.join(publicRoot,'operations-entry.js')));
 }
 
