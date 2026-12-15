@@ -1,6 +1,7 @@
 'use strict';
 // Isolated service-scope pilot. No public release, external delivery, booking or advertising license.
-const fs=require('node:fs'),path=require('node:path');
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const {renderMediaPackage}=require('./operations-media-production');
 const terms='PKM-REPRESENTATION-TEST-V1';
 function installRepresentation({app,db,requireAuth,requireRole,validGuardianRelationship,audit,uploadDir,publicRoot}){
  db.exec(`CREATE TABLE IF NOT EXISTS operations_representation_decisions(
@@ -24,6 +25,14 @@ function installRepresentation({app,db,requireAuth,requireRole,validGuardianRela
  status TEXT NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','ready','archived')),revision INTEGER NOT NULL DEFAULT 1,
  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
  `);
+ db.exec(`CREATE TABLE IF NOT EXISTS operations_media_schedule(
+ draft_id INTEGER PRIMARY KEY REFERENCES operations_media_drafts(id) ON DELETE CASCADE,
+ revision INTEGER NOT NULL,planned_at TEXT NOT NULL,planned_by INTEGER NOT NULL REFERENCES users(id),
+ updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+ CREATE TABLE IF NOT EXISTS operations_media_packages(
+ id INTEGER PRIMARY KEY,draft_id INTEGER NOT NULL REFERENCES operations_media_drafts(id) ON DELETE CASCADE,
+ revision INTEGER NOT NULL,actor_id INTEGER NOT NULL REFERENCES users(id),sha256 TEXT NOT NULL,
+ byte_size INTEGER NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);`);
  const base='/api/operations/representation';
  const synthetic=id=>Boolean(db.prepare("SELECT 1 FROM users WHERE id=? AND active=1 AND approval_status='approved' AND member_uuid LIKE 'PKM-MOCK-%' AND email LIKE '%@example.invalid'").get(id));
  const role=req=>req.authUser.access_role;
@@ -132,6 +141,57 @@ function installRepresentation({app,db,requireAuth,requireRole,validGuardianRela
  app.get(base+'/drafts/:id/preview',...guard,ownerOnly,(req,res)=>{
   const d=getDraft(idFor(req.params.id));if(!d||d.status==='archived'||!draftReady(d))return res.status(404).end();
   safe(res);res.json(draftView(d));
+ });
+ // Planning is local only: no job runner, no publishing credentials and no external posting.
+ const currentReady=(d,revision)=>Boolean(d&&d.status==='ready'&&d.revision===revision&&draftReady(d));
+ app.get(base+'/calendar',...guard,ownerOnly,(req,res)=>{
+  const rows=db.prepare('SELECT * FROM operations_media_schedule ORDER BY planned_at LIMIT 100').all().map(s=>({s,d:getDraft(s.draft_id)})).filter(x=>x.d&&member(x.d.member_id)).map(({s,d})=>({draftId:d.id,title:d.title,channel:d.channel,revision:s.revision,plannedAt:s.planned_at,state:currentReady(d,s.revision)?'planned':'needs-review'}));
+  safe(res);res.json({mode:'synthetic-test-only',entries:rows,publishingEnabled:false});
+ });
+ app.post(base+'/drafts/:id/schedule',...guard,ownerOnly,(req,res)=>{
+  const d=getDraft(idFor(req.params.id)),b=req.body;
+  if(!d||!member(d.member_id))return res.status(404).end();
+  if(!validBody(b,['revision','plannedAt'])||!Number.isSafeInteger(b.revision)||typeof b.plannedAt!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(b.plannedAt))return res.status(400).json({error:'Invalid plan'});
+  const ts=Date.parse(b.plannedAt);
+  if(!Number.isFinite(ts)||new Date(ts).toISOString()!==b.plannedAt||ts<=Date.now()||ts>Date.now()+366*86400000)return res.status(400).json({error:'Plan must be within one year'});
+  if(!currentReady(d,b.revision))return res.status(409).json({error:'Current reviewed draft required'});
+  db.transaction(()=>{db.prepare('INSERT INTO operations_media_schedule(draft_id,revision,planned_at,planned_by) VALUES (?,?,?,?) ON CONFLICT(draft_id) DO UPDATE SET revision=excluded.revision,planned_at=excluded.planned_at,planned_by=excluded.planned_by,updated_at=CURRENT_TIMESTAMP').run(d.id,d.revision,b.plannedAt,req.authUser.id);audit(req,'operations.media.plan','media_draft',d.id,{revision:d.revision,plannedAt:b.plannedAt});})();
+  safe(res);res.json({draftId:d.id,revision:d.revision,plannedAt:b.plannedAt,state:'planned'});
+ });
+ app.delete(base+'/drafts/:id/schedule',...guard,ownerOnly,(req,res)=>{
+  const d=getDraft(idFor(req.params.id));if(!d||!member(d.member_id))return res.status(404).end();
+  db.transaction(()=>{db.prepare('DELETE FROM operations_media_schedule WHERE draft_id=?').run(d.id);audit(req,'operations.media.unplan','media_draft',d.id);})();
+  safe(res);res.json({removed:true});
+ });
+ let producing=false;
+ app.post(base+'/drafts/:id/package',...guard,ownerOnly,async(req,res)=>{
+  if(process.env.PKM_OPERATIONS_EXPORT!=='1')return res.status(503).json({error:'Test export disabled'});
+  const d=getDraft(idFor(req.params.id)),b=req.body;if(!d||!member(d.member_id))return res.status(404).end();
+  if(!validBody(b,['revision'])||!Number.isSafeInteger(b.revision))return res.status(400).json({error:'Invalid revision'});
+  if(!currentReady(d,b.revision))return res.status(409).json({error:'Current reviewed draft required'});
+  if(producing)return res.status(429).json({error:'Renderer busy'});
+  producing=true;
+  try{
+   const root=fs.realpathSync(uploadDir),selected=assets(d.member_id,'media'),photos=[];let total=0;
+   for(const id of idsFor(d)){
+    const m=selected.find(x=>x.id===id);if(!m)throw Error('Unavailable');
+    const real=fs.realpathSync(path.resolve(root,m.stored_relative_path||'')),stat=fs.statSync(real);
+    if(!real.startsWith(root+path.sep)||!stat.isFile()||stat.size<1||stat.size>5*1024*1024)throw Error('Invalid file');
+    total+=stat.size;if(total>24*1024*1024)throw Error('Input too large');
+    const bytes=fs.readFileSync(real);photos.push({id,mime:m.mime_type,bytes,sha256:crypto.createHash('sha256').update(bytes).digest('hex')});
+   }
+   const buffer=await renderMediaPackage({draft:d,photos,publicRoot});
+   const session=await new Promise((resolve,reject)=>req.sessionStore.get(req.sessionID,(err,value)=>err?reject(err):resolve(value)));
+   const fresh=getDraft(d.id);
+   const live=db.prepare('SELECT access_role FROM users WHERE id=?').get(req.authUser.id);
+   if(!session||session.user?.id!==req.authUser.id||session.authenticatedAt!==req.session.authenticatedAt||!Number.isFinite(session.authenticatedAt)||Date.now()-session.authenticatedAt>=Number(process.env.SESSION_MAX_AGE_MS||43200000)||!Number.isFinite(session.mfaVerifiedAt)||Date.now()-session.mfaVerifiedAt>=12*3600000||!synthetic(req.authUser.id)||!['owner','super_admin'].includes(live?.access_role)||!currentReady(fresh,d.revision))return res.status(409).json({error:'Draft or session changed'});
+   // Verify the actual selected bytes again after rendering.
+   const now=assets(d.member_id,'media');
+   for(const p of photos){const m=now.find(x=>x.id===p.id);if(!m)throw Error('Unavailable');const real=fs.realpathSync(path.resolve(root,m.stored_relative_path||''));if(!real.startsWith(root+path.sep)||!fs.statSync(real).isFile()||fs.statSync(real).size>5*1024*1024||crypto.createHash('sha256').update(fs.readFileSync(real)).digest('hex')!==p.sha256)return res.status(409).json({error:'Media changed'});}
+   const sha=crypto.createHash('sha256').update(buffer).digest('hex');
+   const id=db.transaction(()=>{const r=db.prepare('INSERT INTO operations_media_packages(draft_id,revision,actor_id,sha256,byte_size) VALUES (?,?,?,?,?)').run(d.id,d.revision,req.authUser.id,sha,buffer.length);const id=Number(r.lastInsertRowid);audit(req,'operations.media.package','media_draft',d.id,{revision:d.revision,receipt:id,sha256:sha});return id;})();
+   safe(res);res.set({'X-PKM-Media-Receipt':String(id),'Content-Disposition':'attachment; filename="pkm-media-qa-'+d.id+'-r'+d.revision+'.zip"'}).type('application/zip').send(buffer);
+  }catch(error){console.error('Media package failed:',error.code||error.name);res.status(503).json({error:'Unable to prepare test package'});}finally{producing=false;}
  });
  app.get(base+'/requests',...guard,(req,res)=>{
   if(!staff(req))return res.status(403).json({error:'Owner only'});

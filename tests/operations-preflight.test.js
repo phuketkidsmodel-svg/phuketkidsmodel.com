@@ -270,9 +270,17 @@ test('Operations preflight: actual PKM routes, isolated synthetic records', {tim
     const created=await owner(route+'/drafts','POST',draft);assert.equal(created.status,201);const d=await created.json();assert.equal(d.status,'draft');assert.equal(d.revision,1);
     assert.equal((await owner(route+'/drafts/'+d.id+'/preview')).status,200);
     assert.equal((await owner(route+'/drafts/'+d.id+'/review','POST',{revision:1,status:'published'})).status,400);
+    const plannedAt=new Date(Date.now()+86400000).toISOString(),plan=route+'/drafts/'+d.id+'/schedule';
+    assert.equal((await owner(plan,'POST',{revision:1,plannedAt})).status,409);
     const ready=await owner(route+'/drafts/'+d.id+'/review','POST',{revision:1,status:'ready'});assert.equal(ready.status,200);assert.equal((await ready.json()).effectiveStatus,'ready');
+    assert.equal((await agency(plan,'POST',{revision:2,plannedAt})).status,403);
+    assert.equal((await owner(plan,'POST',{revision:2,plannedAt},'invalid')).status,403);
+    assert.equal((await owner(plan,'POST',{revision:2,plannedAt})).status,200);
+    assert.equal((await (await owner(route+'/calendar')).json()).entries.find(e=>e.draftId===d.id).state,'planned');
+    assert.equal((await owner(route+'/drafts/'+d.id+'/package','POST',{revision:2})).status,503);
     assert.equal((await owner(route+'/drafts/'+d.id,'PATCH',{...draft,revision:1})).status,409);
     const revised=await owner(route+'/drafts/'+d.id,'PATCH',{...draft,title:'Mock edited story',revision:2});assert.equal(revised.status,200);assert.equal((await revised.json()).status,'draft');
+    assert.equal((await (await owner(route+'/calendar')).json()).entries.find(e=>e.draftId===d.id).state,'needs-review');
     assert.equal((await g(route+'/assets/'+photoId+'/exclusion','POST',{scope:'media',excluded:true})).status,200);
     assert.equal((await owner(route+'/drafts/'+d.id+'/preview')).status,404);
     assert.equal((await owner(route+'/drafts/'+d.id+'/review','POST',{revision:3,status:'ready'})).status,409);
@@ -282,6 +290,8 @@ test('Operations preflight: actual PKM routes, isolated synthetic records', {tim
     assert.equal((await g(endpoint,'POST',{scope:'media',granted:false,termsVersion:'PKM-REPRESENTATION-TEST-V1'})).status,200);
     assert.equal((await owner(route+'/drafts/'+d.id+'/preview')).status,404);
     assert.equal((await owner(route+'/drafts/'+d.id+'/review','POST',{revision:4,status:'archived'})).status,200);
+    assert.equal((await owner(plan,'DELETE')).status,200);
+    assert.equal((await (await owner(route+'/calendar')).json()).entries.length,0);
     assert.equal((await owner(route+'/drafts/'+d.id+'/preview')).status,404);
   });
   await t.test('registration and payment remain disabled',async()=>{

@@ -49,6 +49,7 @@ jobs:
           node --check operations-integration.js
           node --check operations-onboarding.js
           node --check operations-representation.js
+          node --check operations-media-production.js
           node --check operations-entry.js
           node --check tests/operations-browser.cjs
       - name: Run isolated Express and SQLite tests
@@ -113,6 +114,7 @@ jobs:
         if: matrix.device == 'desktop'
         run: |
           python3 -m zipfile -t "$RUNNER_TEMP/pkm-synthetic-exports/synthetic-digital-talent-kit.zip"
+          python3 -m zipfile -t "$RUNNER_TEMP/pkm-synthetic-exports/v065-media-package.zip"
       - name: Upload synthetic export review files
         if: matrix.device == 'desktop'
         uses: actions/upload-artifact@v4

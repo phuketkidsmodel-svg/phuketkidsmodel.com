@@ -168,6 +168,21 @@ async function main(){
       await editorial.locator('#saveDraft').click();await editorial.getByText('บันทึกร่างแล้ว',{exact:true}).waitFor();
       const card=editorial.locator('#draftList article').filter({hasText:'Synthetic media story'});await card.getByRole('button',{name:'ดูตัวอย่าง',exact:true}).click();await editorial.locator('#draftPreview').getByText('Internal editorial draft',{exact:true}).waitFor();
       await card.getByRole('button',{name:'ตรวจรับร่าง',exact:true}).click();await editorial.getByText('ตรวจรับร่างภายในแล้ว',{exact:true}).waitFor();
+      const draftId=Number(await card.getAttribute('data-draft-id'));
+      const {token:mediaToken}=await (await owner.request.get(base+'/api/auth/csrf')).json();
+      const plannedAt=new Date(Date.now()+86400000).toISOString();
+      const plan=await owner.request.post(rep+'/drafts/'+draftId+'/schedule',{headers:{'x-csrf-token':mediaToken},data:{revision:2,plannedAt}});assert.equal(plan.status(),200);
+      await editorial.reload();await editorial.locator('#calendar').getByText('วางแผนแล้ว',{exact:false}).waitFor();
+      const downloadEvent=editorial.waitForEvent('download',{timeout:120000});await card.getByRole('button',{name:'สร้างชุดสื่อ ZIP'}).click();const mediaDownload=await downloadEvent;
+      const packageBytes=fs.readFileSync(await mediaDownload.path());assert.equal(packageBytes.readUInt32LE(0),0x04034b50);
+      let off=0,mediaFiles={};while(packageBytes.readUInt32LE(off)===0x04034b50){const size=packageBytes.readUInt32LE(off+18),n=packageBytes.readUInt16LE(off+26),extra=packageBytes.readUInt16LE(off+28),name=packageBytes.subarray(off+30,off+30+n).toString();const start=off+30+n+extra;mediaFiles[name]=packageBytes.subarray(start,start+size);off=start+size;}
+      assert.deepEqual(Object.keys(mediaFiles),['graphic-1.png','caption.txt','manifest.json']);assert.equal(mediaFiles['graphic-1.png'].readUInt32BE(16),1280);assert.equal(mediaFiles['graphic-1.png'].readUInt32BE(20),720);
+      assert.match(mediaFiles['caption.txt'].toString(),/Internal editorial draft/);const mediaManifest=JSON.parse(mediaFiles['manifest.json']);for(const f of mediaManifest.files)assert.equal(crypto.createHash('sha256').update(mediaFiles[f.name]).digest('hex'),f.sha256);
+      if(process.env.PKM_EXPORT_QA_DIR){fs.writeFileSync(path.join(process.env.PKM_EXPORT_QA_DIR,'v065-media-package.zip'),packageBytes);fs.writeFileSync(path.join(process.env.PKM_EXPORT_QA_DIR,'v065-media-graphic.png'),mediaFiles['graphic-1.png']);}
+      const {token:ft}=await (await family.request.get(base+'/api/auth/csrf')).json();assert.equal((await family.request.post(rep+'/members/'+memberId+'/agreement',{headers:{'x-csrf-token':ft},data:{scope:'media',granted:false,termsVersion}})).status(),200);
+      assert.equal((await owner.request.post(rep+'/drafts/'+draftId+'/package',{headers:{'x-csrf-token':mediaToken},data:{revision:2}})).status(),409);
+      assert.equal((await (await owner.request.get(rep+'/calendar')).json()).entries.find(e=>e.draftId===draftId).state,'needs-review');
+      console.log('PKM_V065_PRODUCTION_PASS package PNG caption SHA256 calendar invalidation');
       const sz=await editorial.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));assert.ok(sz.scroll<=sz.width+2,JSON.stringify(sz));assert.deepEqual(editorErrors,[]);
       await editorial.close();console.log('PKM_V064_MEDIA_PASS same deposited asset, service scope, editorial draft, preview and review');
 
