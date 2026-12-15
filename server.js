@@ -10,6 +10,8 @@ const bcrypt = require('bcryptjs');
 const multer = require('multer');
 const Stripe = require('stripe');
 const { openDatabase } = require('./db');
+const { SQLiteSessionStore } = require('./session-store');
+const { installOperations } = require('./operations-api');
 
 const app = express();
 const port = Number(process.env.PORT || 8000);
@@ -55,8 +57,9 @@ const sessionMaxAge = Number(process.env.SESSION_MAX_AGE_MS || 12 * 60 * 60 * 10
 if (!Number.isInteger(sessionMaxAge) || sessionMaxAge < 1000 || sessionMaxAge > 12 * 60 * 60 * 1000) {
   throw new Error('SESSION_MAX_AGE_MS must be between 1000 and 43200000');
 }
-if (process.env.NODE_ENV === 'production') {
-  throw new Error('Production requires a durable session store; MemoryStore is not supported');
+const durableSessions = process.env.PKM_SESSION_STORE === 'sqlite';
+if (process.env.NODE_ENV === 'production' && (!durableSessions || !process.env.DATABASE_PATH || !path.isAbsolute(databasePath) || !process.env.UPLOAD_DIR || !path.isAbsolute(uploadDir))) {
+  throw new Error('Production requires SQLite sessions and explicit absolute database and upload paths');
 }
 if (process.env.TRUST_PROXY === '1') app.set('trust proxy', 1);
 const mfaEncryptionKey = crypto.createHash('sha256')
@@ -127,6 +130,7 @@ app.use(session({
   secret: sessionSecret,
   resave: false,
   saveUninitialized: false,
+  ...(durableSessions ? {store: new SQLiteSessionStore(db, sessionMaxAge, sessionSecret)} : {}),
   cookie: {
     httpOnly: true,
     sameSite: 'lax',
@@ -2241,6 +2245,11 @@ app.get('/api/media/:id/download', requireAuth, (req, res) => {
   res.setHeader('Content-Disposition', 'inline');
   res.sendFile(resolved);
 });
+
+// Operations remains an isolated synthetic-data pilot until legal and release gates pass.
+if (process.env.NODE_ENV === 'test' && talentCardPrototype && process.env.PKM_OPERATIONS_INTERNAL === '1') {
+  installOperations({app, db, requireAuth, requireRole, validGuardianRelationship, audit, uploadDir, publicRoot});
+}
 
 const publicStaticFiles = new Set([
   'index.html', 'our-story.html', 'founder-journey.html', 'journey.html', 'membership.html',

@@ -57,7 +57,7 @@ test('Operations preflight: actual PKM routes, isolated synthetic records', {tim
   }finally{db.close();}
   const port=await portNumber(),base=`http://127.0.0.1:${port}`;
   // Existing prototype guard rejects real/default database and upload paths.
-  child=spawn(process.execPath,['server.js'],{cwd:path.resolve(__dirname,'..'),env:{...process.env,NODE_ENV:'test',PKM_TALENT_CARD_PROTOTYPE:'1',DATABASE_PATH:dbPath,UPLOAD_DIR:uploads,PORT:String(port),SITE_URL:base,TRUST_PROXY:'0',SESSION_SECRET:crypto.randomBytes(32).toString('hex'),MFA_ENCRYPTION_KEY:crypto.randomBytes(32).toString('hex'),STRIPE_SECRET_KEY:'',STRIPE_WEBHOOK_SECRET:''},stdio:'ignore'});
+  child=spawn(process.execPath,['server.js'],{cwd:path.resolve(__dirname,'..'),env:{...process.env,NODE_ENV:'test',PKM_TALENT_CARD_PROTOTYPE:'1',PKM_OPERATIONS_INTERNAL:'1',PKM_SESSION_STORE:'sqlite',DATABASE_PATH:dbPath,UPLOAD_DIR:uploads,PORT:String(port),SITE_URL:base,TRUST_PROXY:'0',SESSION_SECRET:crypto.randomBytes(32).toString('hex'),MFA_ENCRYPTION_KEY:crypto.randomBytes(32).toString('hex'),STRIPE_SECRET_KEY:'',STRIPE_WEBHOOK_SECRET:''},stdio:'ignore'});
   let ready=false;for(let i=0;i<100;i++){if(child.exitCode!==null)break;try{if((await fetch(base+'/api/auth/csrf')).ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,50));}assert.ok(ready,'isolated server starts');
   const a=await client(base,profiles[0].email,password),b=await client(base,profiles[1].email,password),g=await client(base,'guardian-ops@example.invalid',password),owner=await client(base,'owner-ops@example.invalid',password);
   await t.test('anonymous, wrong role and owner without MFA cannot read restricted endpoints',async()=>{
@@ -88,6 +88,39 @@ test('Operations preflight: actual PKM routes, isolated synthetic records', {tim
     assert.equal((await b('/api/consents/'+id+'/withdraw','POST',{})).status,404);
     assert.equal((await a('/api/consents/'+id+'/withdraw','POST',{})).status,200);
     const data=await (await a('/api/profile')).json();assert.equal(data.profile.profile_visible,0);assert.equal(data.profile.portfolio_visible,0);assert.equal(data.profile.consent_status,'withdrawn');
+  });
+  await t.test('operations API, asset rights, five live products and revocation',async()=>{
+    const api='/api/operations/', rights=api+'assets/'+mediaId+'/rights';
+    assert.equal((await fetch(base+api+'workspace')).status,401);
+    assert.equal((await owner(api+'workspace')).status,403);
+    assert.equal((await a('/operations-workspace.html')).status,200);
+    assert.equal((await a(api+'workspace')).status,200);
+    assert.ok(!(await (await b(api+'workspace')).json()).assets.some(x=>x.id===mediaId));
+    const url=key=>api+'products/'+key+'?assetId='+mediaId;
+    assert.equal((await a(url('profile'))).status,403);
+    assert.equal((await b(url('profile'))).status,404);
+    const expiry=new Date(Date.now()+86400000).toISOString();
+    const decision={granted:true,expiresAt:expiry,termsVersion:'PKM-INTERNAL-PILOT-V1'};
+    assert.equal((await b(rights,'POST',decision)).status,404);
+    assert.equal((await a(rights,'POST',decision,'invalid')).status,403);
+    assert.equal((await a(rights,'POST',{...decision,expiresAt:'2000-01-01'})).status,400);
+    assert.equal((await a(rights,'POST',decision)).status,200);
+    assert.equal((await a(url('profile'))).status,403);
+    assert.equal((await g(rights,'POST',decision)).status,200);
+    assert.equal((await a(url('profile'))).status,403);
+    const fixtureDb=new Database(dbPath);
+    try{fixtureDb.prepare("UPDATE media SET status='approved' WHERE id=?").run(mediaId);}finally{fixtureDb.close();}
+    for(const key of ['profile','card','comp-card','portfolio','kit']){
+      const r=await a(url(key));assert.equal(r.status,200);assert.match(r.headers.get('cache-control'),/no-store/);assert.match(await r.text(),/INTERNAL TEST ONLY/);
+    }
+    assert.equal((await a(url('unknown'))).status,404);
+    assert.equal((await a(rights,'POST',{granted:false,termsVersion:decision.termsVersion})).status,200);
+    assert.equal((await a(url('kit'))).status,403);
+    assert.equal((await g(url('kit'))).status,403);
+    assert.equal((await a(rights,'POST',decision)).status,200);
+    const expDb=new Database(dbPath);
+    try{expDb.prepare("UPDATE operations_asset_rights SET expires_at='2000-01-01' WHERE media_id=? AND actor_id=?").run(mediaId,memberA.id);}finally{expDb.close();}
+    assert.equal((await a(url('card'))).status,403);
   });
   await t.test('registration and payment remain disabled',async()=>{
     assert.equal((await a('/api/auth/register','POST',{})).status,503);
