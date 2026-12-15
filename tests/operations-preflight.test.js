@@ -27,9 +27,13 @@ async function client(base,email,password) {
   const {token} = await initial.json();
   const login = await fetch(base+'/api/auth/login',{method:'POST',headers:{cookie,'content-type':'application/json','x-csrf-token':token},body:JSON.stringify({email,password})});
   assert.equal(login.status,200);
-  const session = login.headers.get('set-cookie').split(';')[0];
-  const csrf = await (await fetch(base+'/api/auth/csrf',{headers:{cookie:session}})).json();
-  return (route,method='GET',body,csrfToken=csrf.token)=>fetch(base+route,{method,headers:{cookie:session,...(method!=='GET'?{'content-type':'application/json','x-csrf-token':csrfToken}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});
+  let session = login.headers.get('set-cookie').split(';')[0];
+  let csrf = await (await fetch(base+'/api/auth/csrf',{headers:{cookie:session}})).json();
+  return async (route,method='GET',body,csrfToken=csrf.token)=>{
+    const response=await fetch(base+route,{method,headers:{cookie:session,...(method!=='GET'?{'content-type':'application/json','x-csrf-token':csrfToken}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});
+    const rotated=response.headers.get('set-cookie')?.split(';')[0];if(rotated&&rotated!==session){session=rotated;csrf=await (await fetch(base+'/api/auth/csrf',{headers:{cookie:session}})).json();}
+    return response;
+  };
 }
 
 test('Operations preflight: actual PKM routes, isolated synthetic records', {timeout:30000}, async t=>{
@@ -41,7 +45,7 @@ test('Operations preflight: actual PKM routes, isolated synthetic records', {tim
   const password=crypto.randomBytes(24).toString('hex');
   createMockDatabase(dbPath,password);
   const db=new Database(dbPath);
-  let memberA,memberB,mediaId;
+  let memberA,memberB,mediaId,photoId;
   try {
     const hash=bcrypt.hashSync(password,10);
     const insert=db.prepare("INSERT INTO users (member_uuid,email,password_hash,role,access_role,display_name,active,approval_status) VALUES (?,?,?,?,?,?,1,'approved')");
@@ -54,6 +58,8 @@ test('Operations preflight: actual PKM routes, isolated synthetic records', {tim
     const rel='synthetic-fixture.txt';const fixture='Synthetic PKM file; no personal data.';
     fs.writeFileSync(path.join(uploads,rel),fixture);
     mediaId=Number(db.prepare("INSERT INTO media (user_id,kind,original_name,stored_name,mime_type,size_bytes,status,stored_relative_path,folder,portfolio_year) VALUES (?,'document',?,?,'text/plain',?,'pending',?,'documents',2027)").run(memberA.id,rel,rel,Buffer.byteLength(fixture),rel).lastInsertRowid);
+    const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aD1sAAAAASUVORK5CYII=','base64');fs.writeFileSync(path.join(uploads,'synthetic.png'),png);
+    photoId=Number(db.prepare("INSERT INTO media (user_id,kind,original_name,stored_name,mime_type,size_bytes,status,stored_relative_path,folder,portfolio_year) VALUES (?,'photo','Synthetic additional photo','synthetic.png','image/png',?,'pending','synthetic.png','photos',2027)").run(memberA.id,png.length).lastInsertRowid);
   }finally{db.close();}
   const port=await portNumber(),base=`http://127.0.0.1:${port}`;
   // Existing prototype guard rejects real/default database and upload paths.
@@ -108,11 +114,30 @@ test('Operations preflight: actual PKM routes, isolated synthetic records', {tim
     assert.equal((await a(url('profile'))).status,403);
     assert.equal((await g(rights,'POST',decision)).status,200);
     assert.equal((await a(url('profile'))).status,403);
-    const fixtureDb=new Database(dbPath);
-    try{fixtureDb.prepare("UPDATE media SET status='approved' WHERE id=?").run(mediaId);}finally{fixtureDb.close();}
+    // Approve via the actual MFA-protected Owner API, not via a direct SQL update.
+    const setup=await owner('/api/auth/mfa/setup','POST',{password});assert.equal(setup.status,200);
+    const {secret}=await setup.json();const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+    let bits='';for(const char of secret)bits+=alphabet.indexOf(char).toString(2).padStart(5,'0');
+    const key=Buffer.from((bits.match(/.{8}/g)||[]).map(x=>parseInt(x,2)));
+    const counter=Buffer.alloc(8);counter.writeBigUInt64BE(BigInt(Math.floor(Date.now()/30000)));
+    const digest=crypto.createHmac('sha1',key).update(counter).digest(),offset=digest[digest.length-1]&15;
+    const code=String((digest.readUInt32BE(offset)&0x7fffffff)%1000000).padStart(6,'0');
+    assert.equal((await owner('/api/auth/mfa/confirm-setup','POST',{code})).status,200);
+    const overview=await owner(api+'workspace');assert.equal(overview.status,200);assert.ok((await overview.json()).metrics.members>=2);
+    assert.equal((await owner(rights,'POST',decision)).status,404);
+    assert.equal((await owner('/api/admin/media/'+mediaId,'PATCH',{status:'approved'})).status,200);
+    assert.equal((await owner('/api/admin/media/'+photoId,'PATCH',{status:'approved'})).status,200);
     for(const key of ['profile','card','comp-card','portfolio','kit']){
       const r=await a(url(key));assert.equal(r.status,200);assert.match(r.headers.get('cache-control'),/no-store/);assert.match(await r.text(),/INTERNAL TEST ONLY/);
     }
+    const photoRights=api+'assets/'+photoId+'/rights',imageUrl=api+'assets/'+photoId+'/image';
+    assert.ok(!(await (await a(url('kit'))).text()).includes('Synthetic additional photo'));
+    assert.equal((await a(photoRights,'POST',decision)).status,200);assert.equal((await g(photoRights,'POST',decision)).status,200);
+    assert.match(await (await a(url('kit'))).text(),/Synthetic additional photo/);
+    assert.equal((await a(imageUrl)).status,200);assert.equal((await b(imageUrl)).status,404);
+    assert.equal((await g(photoRights,'POST',{granted:false,termsVersion:decision.termsVersion})).status,200);
+    assert.ok(!(await (await a(url('kit'))).text()).includes('Synthetic additional photo'));
+    assert.equal((await a(imageUrl)).status,403);
     assert.equal((await a(url('unknown'))).status,404);
     assert.equal((await a(rights,'POST',{granted:false,termsVersion:decision.termsVersion})).status,200);
     assert.equal((await a(url('kit'))).status,403);

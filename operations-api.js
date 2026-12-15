@@ -26,7 +26,7 @@ function installOperations({app,db,requireAuth,requireRole,validGuardianRelation
  const canRead=(req,m)=>Boolean(m&&(staff(req)||(role(req)==='member'&&m.user_id===req.authUser.id)||(role(req)==='guardian'&&validGuardianRelationship(req.authUser.id,m.user_id))));
  const canDecide=(req,m)=>Boolean(m&&((role(req)==='member'&&m.user_id===req.authUser.id)||(role(req)==='guardian'&&primaryGuardian.get(m.user_id)?.id===req.authUser.id)));
  function assetState(m){const guardian=primaryGuardian.get(m.user_id);const memberGranted=active(m.id,m.user_id);const guardianGranted=Boolean(guardian&&active(m.id,guardian.id));return {memberGranted,guardianGranted,ready:m.status==='approved'&&memberGranted&&guardianGranted};}
- const descriptor=(req,m)=>({id:m.id,name:m.original_name,kind:m.kind,review:m.status,member:staff(req)||role(req)==='guardian'?m.display_name:undefined,...assetState(m),canDecide:canDecide(req,m)});
+ const descriptor=(req,m)=>({id:m.id,name:m.original_name,kind:m.kind,review:m.status,member:staff(req)||role(req)==='guardian'?m.display_name:undefined,...assetState(m),canDecide:canDecide(req,m),canReview:staff(req)});
  const getAsset=req=>{const id=Number(req.params.id||req.query.assetId);return Number.isSafeInteger(id)&&id>0?mediaById.get(id):null;};
  const locked=res=>res.status(403).json({error:'Internal product requires approved media and current member/guardian rights'});
  const privateHeaders=res=>res.set({'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow, noarchive','Referrer-Policy':'no-referrer'});
@@ -65,14 +65,19 @@ function installOperations({app,db,requireAuth,requireRole,validGuardianRelation
   const m=getAsset(req);if(!canRead(req,m))return res.status(404).end();if(!assetState(m).ready)return locked(res);
   const p=db.prepare('SELECT id,primary_talent,summary FROM member_profiles WHERE user_id=?').get(m.user_id);if(!p)return res.status(404).end();
   const skills=db.prepare('SELECT talent_name FROM member_talents WHERE member_profile_id=? AND verified=1 ORDER BY id LIMIT 12').all(p.id).map(x=>x.talent_name);
-  const image=['image/jpeg','image/png','image/webp'].includes(m.mime_type)?'<img alt="Selected work" src="/api/operations/assets/'+m.id+'/image">':'<div class="work">SELECTED WORK<br>'+esc(m.kind)+'</div>';
-  const identity='<h1>'+esc(m.display_name)+'</h1><p>'+esc(p.primary_talent||'Talent')+'</p>';
-  const list='<ul>'+skills.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>';
-  const work='<figure>'+image+'<figcaption>'+esc(m.original_name)+'</figcaption></figure>';
+  // Every selected and supplemental asset must be approved and have active internal rights.
+  const extras=db.prepare('SELECT * FROM media WHERE user_id=? AND portfolio_year IS ? AND id<>? ORDER BY id DESC LIMIT 100').all(m.user_id,m.portfolio_year,m.id).filter(x=>assetState(x).ready).slice(0,11);
+  const assets=[m,...extras];
+  const isImage=x=>['image/jpeg','image/png','image/webp'].includes(x.mime_type);
+  const figure=x=>'<figure>'+(isImage(x)?'<img alt="Selected work" src="/api/operations/assets/'+x.id+'/image">':'<div class="work">SELECTED WORK<br>'+esc(x.kind)+'</div>')+'<figcaption>'+esc(x.original_name)+'</figcaption></figure>';
+  const identity='<h1>'+esc(m.display_name)+'</h1><p>'+esc(p.primary_talent||'Talent')+' · '+esc(m.portfolio_year||'Portfolio')+'</p>';
+  const list=skills.length?'<ul>'+skills.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>':'<p>Verified skills pending</p>';
+  const work=figure(m);
   const profile='<section>'+identity+list+work+'</section>';
-  const card='<section class="card"><div>'+identity+list+'</div>'+work+'</section>';
-  const comp='<section>'+identity+'<div class="comp">'+work+'<div class="work">Additional approved images required</div></div></section>';
-  const portfolio='<section>'+identity+'<h2>Selected works</h2>'+work+'</section>';
+  const card='<section class="card"><div>'+identity+list+'</div>'+figure(assets.find(isImage)||m)+'</section>';
+  const photos=assets.filter(isImage).slice(0,5);
+  const comp='<section>'+identity+'<div class="comp">'+(photos.length?photos.map(figure).join(''):'<div class="work">Approved images required</div>')+'</div></section>';
+  const portfolio='<section>'+identity+'<h2>Selected works</h2><div class="comp">'+assets.map(figure).join('')+'</div></section>';
   const contents={profile,card,'comp-card':comp,portfolio,kit:profile+card+comp+portfolio};
   audit(req,'operations.product.render','media',m.id,{format,scope:'internal-pilot'});
   privateHeaders(res);res.set('Content-Security-Policy',"default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");

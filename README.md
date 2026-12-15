@@ -107,7 +107,7 @@ The upload API creates these folders under `UPLOAD_DIR` (default: `./uploads`). 
 
 Existing data is retained during schema initialization. Legacy media and employer-request tables remain available for compatibility; previously linked portfolio assets and project requests are backfilled into the normalized tables.
 
-The included payment integration is disabled until `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` are configured. The development session store is in-memory, so sessions are lost on restart. Production startup is blocked until a durable session store is implemented. SQLite should be replaced or carefully managed for high-concurrency and hosted production environments.
+The included payment integration is disabled until `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` are configured. The default development session store is in-memory. Set `PKM_SESSION_STORE=sqlite` to use the encrypted durable SQLite store with expiry and logout deletion. Production requires this setting, HTTPS `SITE_URL`, explicit absolute `DATABASE_PATH` and `UPLOAD_DIR`, and the existing secret requirements. Use one server on a private persistent volume outside the public checkout, restricted filesystem permissions, stable secrets, HTTPS and tested backup/restore. This is not a deployment approval; a multi-instance architecture requires a shared session store and separate concurrency review.
 
 ## Advertising and partnerships
 
@@ -150,7 +150,7 @@ window.PKM_ADVERTISING_CONFIG = {
 The client-side approval flag and configuration are suitable only for manually curated static content. Use a secure, authenticated backend or CMS before introducing remote ad management.
 
 ## Private learning-record pilot
-The member portal uses the existing isolated mock-account mode (PKM_TALENT_CARD_PROTOTYPE=1 with NODE_ENV=test, a separately created mock database and separate upload directory). The new authenticated learning-pilot endpoint accepts only a year (2027–2031) and one fixed learning stage; it creates or reuses the member's own draft portfolio version and stores an idempotent pending training record. It is disabled outside mock mode, has no public read route and accepts no free text, media or personal details. No price or membership entitlement has changed. Run the existing mock test with `node --test tests/talent-card.test.js`. Production remains blocked until its independent security and durable-session requirements are met. Do not enter real member data in the pilot.
+The member portal uses the existing isolated mock-account mode (PKM_TALENT_CARD_PROTOTYPE=1 with NODE_ENV=test, a separately created mock database and separate upload directory). The new authenticated learning-pilot endpoint accepts only a year (2027–2031) and one fixed learning stage; it creates or reuses the member's own draft portfolio version and stores an idempotent pending training record. It is disabled outside mock mode, has no public read route and accepts no free text, media or personal details. No price or membership entitlement has changed. Run the existing mock test with `node --test tests/talent-card.test.js`. Real production release remains blocked by independent security, legal, operational and device acceptance gates. Do not enter real member data in the pilot.
 
 ## Automated quality assurance (DT-06)
 
@@ -161,3 +161,10 @@ The same workflow also runs Chromium via pinned Playwright 1.66.0 on separate de
 
 ## Public content release — 14 December 2026
 The static site is content-only. Personal-data forms are hidden and disabled in the HTML itself, the browser API client does not initialize, and draft form data is not persisted. The existing isolated Express mock test explicitly marks its served HTML as mock-test; only that mode enables the demo controls. Real registration, sign-in, payments and member data processing remain closed. Production Express is not being deployed. The CI covers the approved content and mock data, and includes a public static gate check. Do not enable real services without a separate security and readiness review.
+
+## Connected Operations internal pilot (V0.3)
+The dedicated branch adds an authenticated workspace at `/operations-workspace.html`, separate from the public content release. It reads the existing SQLite records, uses member/guardian/Owner+MFA roles, and never trusts a role toggle. Start only with `NODE_ENV=test`, `PKM_TALENT_CARD_PROTOTYPE=1`, `PKM_OPERATIONS_INTERNAL=1`, `PKM_SESSION_STORE=sqlite` and newly created synthetic database/upload paths. The operations routes are not installed outside this isolated test mode.
+
+Per-asset internal pilot decisions require both the member and the current verified guardian, an expiry, explicit pilot terms, and independent quality approval by the Owner. Every product/image request checks current rights. The five formats are server-rendered HTML previews; supplementary assets from the same portfolio year are filtered individually. The preview is not a public publishing or final PDF/PNG/ZIP export system. Existing media access grants and general consent remain distinct from pilot product rights. Do not upload real member data; copyright/licensing terms, production registration, retention, secure recovery, storage backups, real Safari acceptance, export controls, and independent security review remain release gates.
+
+CI verifies synthetic API flows, MFA, expiry, withdrawal, account separation, encrypted session persistence across an isolated server restart, and connected workspace in Chromium/WebKit at desktop and mobile viewport sizes. Playwright WebKit on Linux is not Safari on a physical iPhone. No deployment or merge occurs automatically.
