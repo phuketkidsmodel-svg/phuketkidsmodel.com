@@ -42,7 +42,7 @@ async function main(){
     async function login(ctx,email){const initial=await ctx.request.get(base+'/api/auth/csrf');const {token}=await initial.json();const r=await ctx.request.post(base+'/api/auth/login',{headers:{'x-csrf-token':token},data:{email,password}});assert.equal(r.status(),200);}
     await login(context,profiles[0].email);
     assert.equal((await page.goto(base+'/operations-workspace.html')).status(),200);
-    await page.getByText('Synthetic portfolio',{exact:true}).waitFor();
+    await page.locator('#assets').getByText('Synthetic portfolio',{exact:true}).waitFor();
     assert.equal(await page.locator('#title').textContent(),'My Talent Journey');assert.equal(await page.locator('#metrics .metric').count(),0);
     assert.equal(await page.locator('#products a').count(),0);
     await page.locator('#assets .row').filter({hasText:'Synthetic portfolio'}).getByRole('button',{name:'ยืนยันสิทธิ์ทดสอบ 30 วัน'}).click();await page.getByText('บันทึกสถานะทดสอบแล้ว').waitFor();
@@ -101,7 +101,7 @@ async function main(){
      const history=await (await context.request.get(base+'/api/operations/integration')).json();assert.ok(history.receipts.every(r=>r.state==='rights-unavailable'));
      await page.locator('#depositYear').selectOption('2028');await page.locator('#depositFiles').setInputFiles({name:'synthetic-deposit.png',mimeType:'image/png',buffer:fixturePng(0)});
      await page.getByRole('button',{name:'ฝากผลงานทดสอบ'}).click();await page.getByText('ฝากผลงานแล้ว 1 ไฟล์ · รอตรวจ',{exact:true}).waitFor();
-     await page.getByText('synthetic-deposit.png',{exact:true}).waitFor();
+     await page.locator('#assets').getByText('synthetic-deposit.png',{exact:true}).waitFor();
      const data=await (await context.request.get(base+'/api/operations/workspace')).json();const deposit=data.assets.find(a=>a.name==='synthetic-deposit.png');assert.ok(deposit);assert.equal(deposit.review,'pending');assert.equal(deposit.ready,false);assert.equal(deposit.year,2028);
      const other=await browser.newContext();try{await login(other,profiles[1].email);const otherData=await (await other.request.get(base+'/api/operations/integration')).json();assert.equal(otherData.receipts.length,0);const otherWorkspace=await (await other.request.get(base+'/api/operations/workspace')).json();assert.ok(!otherWorkspace.assets.some(a=>a.id===deposit.id));}finally{await other.close();}
      const portal=await context.newPage();await portal.goto(base+'/member-portal.html');await portal.locator('#pkm-operations-entry').waitFor();assert.equal(await portal.locator('#pkm-operations-entry').getAttribute('href'),'/operations-workspace.html');await portal.close();
