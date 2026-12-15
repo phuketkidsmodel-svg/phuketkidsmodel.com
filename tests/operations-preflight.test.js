@@ -226,6 +226,7 @@ test('Operations preflight: actual PKM routes, isolated synthetic records', {tim
     const valid=['fixture.png','image/png',image],bad=['spoof.png','image/png',Buffer.from('not a valid image content')];
     const fileCount=()=>fs.readdirSync(uploads,{recursive:true}).filter(n=>fs.statSync(path.join(uploads,n)).isFile()).length;
     const before=fileCount();
+    const altered=form('photos',[valid]);altered.append('year','2031');assert.equal((await a('/api/media','POST',altered)).status,400);assert.equal(fileCount(),before);
     assert.equal((await a('/api/media','POST',form('photos',[valid,bad]))).status,400);assert.equal(fileCount(),before);
     assert.equal((await a('/api/media','POST',form('photos',[['wrong.jpg','image/png',image]]))).status,400);assert.equal(fileCount(),before);
     assert.equal((await a('/api/media','POST',form('photos',[valid]),'invalid')).status,403);

@@ -1114,7 +1114,9 @@ const storage = {
     };
 
     file.stream.on('data', chunk => {
+      if(failed)return;
       size += chunk.length;
+      if(intakeEnabled){req.pkmMediaUpload.bytes=(req.pkmMediaUpload.bytes||0)+chunk.length;if(req.pkmMediaUpload.bytes>128*1024*1024){fail(new multer.MulterError('LIMIT_FILE_SIZE',file.fieldname));return;}}
       if (size > policy.maxFileBytes) {
         fail(new multer.MulterError('LIMIT_FILE_SIZE', file.fieldname));
       }
@@ -1204,7 +1206,7 @@ app.post('/api/media', requireAuth, requireRole('member'), (req,res,next)=>{
   if (!Number.isInteger(year) || year < 2027 || year > 2031 || !mediaLimits[folder]) {
     await cleanup();return res.status(400).json({ error: 'Valid portfolio year and media folder required' });
   }
-  if(intakeEnabled&&(!files.length||files.reduce((n,f)=>n+f.size,0)>128*1024*1024)){await cleanup();return res.status(400).json({error:'Empty batch or test batch exceeds 128 MiB'});}
+  if(intakeEnabled&&(!files.length||req.pkmMediaUpload?.year!==year||req.pkmMediaUpload?.folder!==folder||files.reduce((n,f)=>n+f.size,0)>128*1024*1024)){await cleanup();return res.status(400).json({error:'Invalid or empty upload batch, or batch exceeds 128 MiB'});}
   const checks=[];
   if(intakeEnabled){
     try{for(const file of files)checks.push(await inspectMedia(file,folder));}
