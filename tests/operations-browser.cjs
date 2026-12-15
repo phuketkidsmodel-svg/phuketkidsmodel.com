@@ -50,7 +50,20 @@ async function main(){
     await page.reload();await page.getByText('พร้อมใช้ภายใน',{exact:true}).waitFor();
     await page.locator('#asset').selectOption(String(assetId));assert.equal(await page.locator('#products a').count(),5);
     const product=await page.context().newPage();await product.goto(base+'/api/operations/products/kit?assetId='+assetId);await product.getByText('Talent Profile',{exact:true}).waitFor();await product.close();
+    await page.locator('#myJourney').waitFor();
+    assert.ok(/^[0-9]+%$/.test(await page.locator('#readinessPercent').textContent()));
     if(engine==='chromium'&&device==='desktop'){
+     await page.locator('#primaryTalent').fill('Synthetic guitar journey');
+     await page.locator('#journeyStory').fill('Synthetic story for QA');
+     await page.getByRole('button',{name:'บันทึกโปรไฟล์',exact:true}).click();
+     await page.getByText('บันทึกเส้นทางแล้ว',{exact:true}).waitFor();
+     await page.locator('#skillName').fill('Synthetic journey skill');
+     await page.getByRole('button',{name:'เพิ่มทักษะ',exact:true}).click();
+     await page.locator('#journeySkills').getByText('Synthetic journey skill · ระบุด้วยตนเอง',{exact:true}).waitFor();
+     await page.reload();await page.locator('#myJourney').waitFor();
+     assert.equal(await page.locator('#primaryTalent').inputValue(),'Synthetic guitar journey');
+     assert.ok((await page.locator('#growthTimeline').textContent()).includes('Synthetic journey skill'));
+     console.log('PKM_V061_JOURNEY_PASS profile readiness skills timeline persistence');
      await page.locator('#interestPlan').selectOption('Premier');await page.locator('#saveInterest').click();await page.getByText('บันทึกความสนใจแล้ว',{exact:true}).waitFor();
      await page.locator('#cancelInterest').click();await page.getByText('ยกเลิกความสนใจแล้ว',{exact:true}).waitFor();
      const {token}=await (await context.request.get(base+'/api/auth/csrf')).json();

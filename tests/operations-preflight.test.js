@@ -166,6 +166,26 @@ test('Operations preflight: actual PKM routes, isolated synthetic records', {tim
     try{expDb.prepare("UPDATE operations_asset_rights SET expires_at='2000-01-01' WHERE media_id=? AND actor_id=?").run(mediaId,memberA.id);}finally{expDb.close();}
     assert.equal((await a(url('card'))).status,403);
   });
+  await t.test('member journey uses existing records and never grades talent',async()=>{
+    const url='/api/operations/journey';
+    assert.equal((await fetch(base+url)).status,401);
+    assert.equal((await g(url)).status,403);
+    assert.equal((await owner(url)).status,403);
+    const before=await (await b(url)).json();
+    assert.equal((await a(url,'PATCH',{primaryTalent:'Synthetic guitar',summary:'Synthetic journey',userId:memberB.id})).status,400);
+    assert.equal((await a(url,'PATCH',{primaryTalent:'Synthetic guitar',summary:'Synthetic journey'},'invalid')).status,403);
+    assert.equal((await a(url,'PATCH',{primaryTalent:'Synthetic guitar',summary:'Synthetic journey'})).status,200);
+    assert.equal((await a(url+'/skills','POST',{name:'Synthetic test skill'})).status,201);
+    assert.equal((await a(url+'/skills','POST',{name:'Synthetic test skill'})).status,409);
+    const after=await (await a(url)).json();
+    assert.equal(after.profile.primaryTalent,'Synthetic guitar');
+    assert.ok(after.skills.some(s=>s.talent_name==='Synthetic test skill'&&s.verified===0));
+    assert.ok(after.events.some(e=>e.kind==='skill'&&e.title==='Synthetic test skill'));
+    assert.equal(after.readiness.percent,Math.round(after.readiness.checks.filter(c=>c.complete).length*100/6));
+    assert.equal(after.readiness.checks.length,6);
+    assert.deepEqual(await (await b(url)).json(),before);
+    const check=new Database(dbPath);try{assert.equal(check.prepare('SELECT profile_visible FROM member_profiles WHERE user_id=?').get(memberA.id).profile_visible,0);}finally{check.close();}
+  });
   await t.test('registration and payment remain disabled',async()=>{
     assert.equal((await a('/api/auth/register','POST',{})).status,503);
     assert.equal((await a('/api/payments/checkout','POST',{})).status,503);

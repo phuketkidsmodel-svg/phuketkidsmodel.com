@@ -36,6 +36,49 @@ function createOperationsIntegration({app,db,guard,staff,role,canRead,mediaById,
     return {id:r.id,format:r.format,language:r.language,fileType:r.file_type,templateVersion:r.template_version,year:r.portfolio_year,sha256:r.sha256,bytes:r.byte_size,createdAt:r.created_at,state:available?'recorded':'rights-unavailable'};
    });
  };
+ // Member-only workspace; derived from existing records, not a second profile database.
+ const memberOnly=(req,res,next)=>own(req)?next():res.status(403).json({error:'Member only'});
+ const getProfile=id=>db.prepare('SELECT id,primary_talent,summary,created_at FROM member_profiles WHERE user_id=?').get(id);
+ const textField=(value,max)=>typeof value==='string'&&value.trim().length<=max?value.trim():null;
+ app.get('/api/operations/journey',...guard,memberOnly,(req,res)=>{
+   const id=req.authUser.id,p=getProfile(id);if(!p)return res.status(404).json({error:'Profile not found'});
+   const skills=db.prepare('SELECT id,talent_name,category,verified FROM member_talents WHERE member_profile_id=? ORDER BY id').all(p.id);
+   const counts=db.prepare("SELECT kind,COUNT(*) n FROM media WHERE user_id=? AND status IN ('pending','approved') GROUP BY kind").all(id);
+   const has=kind=>counts.some(x=>x.kind===kind&&x.n>0);
+   const checks=[
+     {key:'identity',complete:Boolean(req.authUser.display_name?.trim())},
+     {key:'interest',complete:Boolean(p.primary_talent?.trim())},
+     {key:'story',complete:Boolean(p.summary?.trim())},
+     {key:'skills',complete:skills.length>0},
+     {key:'photo',complete:has('photo')},
+     {key:'work',complete:has('video')||has('audio')||has('document')}
+   ];
+   const events=db.prepare(`SELECT 'media' kind,original_name title,created_at at,status FROM media WHERE user_id=?
+     UNION ALL SELECT 'skill',talent_name,created_at,CASE WHEN verified=1 THEN 'verified' ELSE 'pending' END FROM member_talents WHERE member_profile_id=?
+     UNION ALL SELECT 'achievement',title,created_at,status FROM achievements WHERE member_profile_id=?
+     UNION ALL SELECT 'training',title,created_at,status FROM training_records WHERE member_profile_id=?
+     ORDER BY at DESC LIMIT 30`).all(id,p.id,p.id,p.id);
+   privateHeaders(res);res.json({mode:'synthetic-test-only',profile:{primaryTalent:p.primary_talent||'',summary:p.summary||''},skills,readiness:{checks,percent:Math.round(checks.filter(x=>x.complete).length*100/checks.length)},events});
+ });
+ app.patch('/api/operations/journey',...guard,memberOnly,(req,res)=>{
+   const p=getProfile(req.authUser.id);if(!p)return res.status(404).json({error:'Profile not found'});
+   const body=req.body||{},primary=textField(body.primaryTalent,100),summary=textField(body.summary,1000);
+   if(Object.keys(body).length!==2||primary===null||summary===null)return res.status(400).json({error:'Invalid profile fields'});
+   db.transaction(()=>{db.prepare('UPDATE member_profiles SET primary_talent=?,summary=?,updated_at=CURRENT_TIMESTAMP WHERE id=?').run(primary,summary,p.id);audit(req,'operations.journey.update','member_profile',p.id);})();
+   privateHeaders(res);res.json({saved:true});
+ });
+ app.post('/api/operations/journey/skills',...guard,memberOnly,(req,res)=>{
+   const p=getProfile(req.authUser.id);if(!p)return res.status(404).json({error:'Profile not found'});
+   const body=req.body||{},name=textField(body.name,100);
+   if(Object.keys(body).length!==1||!name)return res.status(400).json({error:'Invalid skill'});
+   const result=db.transaction(()=>{
+     if(db.prepare('SELECT 1 FROM member_talents WHERE member_profile_id=? AND talent_name=? COLLATE NOCASE').get(p.id,name))return null;
+     const row=db.prepare('INSERT INTO member_talents(member_profile_id,talent_name,verified) VALUES (?,?,0)').run(p.id,name);
+     audit(req,'operations.journey.skill','member_talent',Number(row.lastInsertRowid));return row;
+   })();
+   if(!result)return res.status(409).json({error:'Skill already exists'});
+   privateHeaders(res);res.status(201).json({saved:true});
+ });
  app.get('/api/operations/integration',...guard,(req,res)=>{
    privateHeaders(res);
    const summary=own(req)?membership(req.authUser.id):null;
