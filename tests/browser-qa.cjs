@@ -173,6 +173,8 @@ async function main() {
     await language('en');
     assert.equal(await page.locator('#pkm-growth-title').textContent(),"A member's learning journey");
     await fit('Membership');
+    assert.equal(await page.locator('#benefits .membership-intro-actions a[href="#plans"]').count(),1);
+    assert.equal(await page.locator('#benefits .membership-intro-actions p').textContent(),'Explore membership information and compare plans. Registration and payment are not open yet.');
     console.log('PASS membership / learning journey');
     await open('/member-portal.html#portfolio');
     await page.waitForURL('**/membership.html#login');

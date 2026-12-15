@@ -1808,3 +1808,13 @@ html[lang="en"] #home .hero-title > [lang="th"] {
 @media (min-width:361px) and (max-width:650px) {
   #home #cards > :last-child:nth-child(odd) { grid-column:1 / -1; }
 }
+
+/* Preserve the original Our Story photograph without an oversized opening on mobile. */
+@media(max-width:650px){
+ .our-story-page .our-story { padding-block:24px; }
+ .our-story-page #our-story-title { font-size:clamp(30px,8vw,44px); line-height:1.12; margin-block:10px 14px; }
+ .our-story-page .our-story-lead { font-size:clamp(16px,4.4vw,20px); line-height:1.6; margin:0 auto 20px; }
+ .our-story-page .our-story-grid { gap:20px; }
+ .our-story-page .our-story-image { width:min(100%,260px); margin-inline:auto; }
+ .our-story-page .our-story-image img { width:100%; height:auto; aspect-ratio:2/3; object-fit:contain; }
+}

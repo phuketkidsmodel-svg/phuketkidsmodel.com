@@ -812,3 +812,17 @@
 .pkm-release-fields[hidden], .pkm-release-notice[hidden] { display:none!important; }
 .pkm-release-fields:not([hidden]) { display:contents; }
 .pkm-release-notice { line-height:1.65; margin-block:12px; padding:14px; border:1px solid currentColor; border-radius:8px; }
+
+/* Membership mobile review: keep benefit wording and access gates unchanged. */
+#benefits .membership-intro-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 16px; margin:0 0 20px; padding:12px 16px; border:1px solid #ffffff24; border-radius:14px; }
+#benefits .membership-intro-actions p { margin:0; flex:1 1 240px; color:var(--muted); font-size:.9rem; line-height:1.6; }
+#benefits .membership-intro-actions .pill { min-height:44px; }
+@media(max-width:650px){
+ #benefits .feature-grid, #benefits .pkm-growth__grid { gap:10px; }
+ #benefits .feature-card, #benefits .pkm-growth .feature-panel { padding:14px 16px; border-radius:14px; }
+ #benefits .feature-card h2, #benefits .pkm-growth .feature-panel h2 { font-size:clamp(18px,5vw,24px); line-height:1.4; margin:0 0 6px; }
+ #benefits .feature-card p, #benefits .pkm-growth .feature-panel p { font-size:.94rem; line-height:1.6; margin:0; }
+ #benefits .pkm-growth .feature-panel p+p { margin-top:10px; }
+ #benefits .pkm-growth { margin-block:22px; }
+ #benefits .pkm-growth__grid .eyebrow { font-size:.8rem; }
+}
