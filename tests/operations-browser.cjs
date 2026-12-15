@@ -30,7 +30,7 @@ async function main(){
    for(let index=0;index<5;index++){const bytes=fixturePng(index),name='abstract-test-'+(index+1)+'.png';fs.writeFileSync(path.join(uploads,name),bytes);photoIds.push(Number(db.prepare("INSERT INTO media(user_id,kind,original_name,stored_name,mime_type,size_bytes,status,stored_relative_path,folder,portfolio_year) VALUES (?,'photo',?,?,'image/png',?,'approved',?,'photos',2027)").run(member,'Synthetic artwork '+(index+1),name,bytes.length,name).lastInsertRowid));}
   }finally{db.close();}
   const port=await portNumber(),base='http://127.0.0.1:'+port;
-  child=spawn(process.execPath,['server.js'],{cwd:path.resolve(__dirname,'..'),env:{...process.env,NODE_ENV:'test',PKM_TALENT_CARD_PROTOTYPE:'1',PKM_OPERATIONS_INTERNAL:'1',PKM_REPRESENTATION_INTERNAL:'1',PKM_OPERATIONS_EXPORT:'1',PKM_SESSION_STORE:'sqlite',DATABASE_PATH:dbPath,UPLOAD_DIR:uploads,PORT:String(port),SITE_URL:base,SESSION_SECRET:crypto.randomBytes(32).toString('hex'),MFA_ENCRYPTION_KEY:crypto.randomBytes(32).toString('hex'),TRUST_PROXY:'0',STRIPE_SECRET_KEY:'',STRIPE_WEBHOOK_SECRET:''},stdio:'ignore'});
+  child=spawn(process.execPath,['server.js'],{cwd:path.resolve(__dirname,'..'),env:{...process.env,NODE_ENV:'test',PKM_TALENT_CARD_PROTOTYPE:'1',PKM_OPERATIONS_INTERNAL:'1',PKM_REPRESENTATION_INTERNAL:'1',PKM_OPERATIONS_EXPORT:'1',PKM_SESSION_STORE:'sqlite',DATABASE_PATH:dbPath,UPLOAD_DIR:uploads,PORT:String(port),SITE_URL:base,SESSION_SECRET:crypto.randomBytes(32).toString('hex'),MFA_ENCRYPTION_KEY:crypto.randomBytes(32).toString('hex'),TRUST_PROXY:'0',STRIPE_SECRET_KEY:'',STRIPE_WEBHOOK_SECRET:''},stdio:['ignore','ignore','inherit']});
   let ready=false;for(let i=0;i<150;i++){if(child.exitCode!==null)break;try{if((await fetch(base+'/api/auth/csrf')).ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,100));}assert.ok(ready);
   for(const [engine,launcher] of Object.entries({chromium,webkit})){
    const browser=await launcher.launch({headless:true});
@@ -173,7 +173,11 @@ async function main(){
       const plannedAt=new Date(Date.now()+86400000).toISOString();
       const plan=await owner.request.post(rep+'/drafts/'+draftId+'/schedule',{headers:{'x-csrf-token':mediaToken},data:{revision:2,plannedAt}});assert.equal(plan.status(),200);
       await editorial.reload();await editorial.locator('#calendar').getByText('วางแผนแล้ว',{exact:false}).waitFor();
-      const downloadEvent=editorial.waitForEvent('download',{timeout:120000});await card.getByRole('button',{name:'สร้างชุดสื่อ ZIP'}).click();const mediaDownload=await downloadEvent;
+      const responseEvent=editorial.waitForResponse(r=>r.url()===rep+'/drafts/'+draftId+'/package'&&r.request().method()==='POST',{timeout:90000});
+      const downloadEvent=editorial.waitForEvent('download',{timeout:90000});downloadEvent.catch(()=>{});
+      await card.getByRole('button',{name:'สร้างชุดสื่อ ZIP'}).click();
+      const packageResponse=await responseEvent;assert.equal(packageResponse.status(),200,packageResponse.status()===200?'':await packageResponse.text());assert.ok(Number(packageResponse.headers()['x-pkm-media-receipt'])>0);
+      const mediaDownload=await downloadEvent;
       const packageBytes=fs.readFileSync(await mediaDownload.path());assert.equal(packageBytes.readUInt32LE(0),0x04034b50);
       let off=0,mediaFiles={};while(packageBytes.readUInt32LE(off)===0x04034b50){const size=packageBytes.readUInt32LE(off+18),n=packageBytes.readUInt16LE(off+26),extra=packageBytes.readUInt16LE(off+28),name=packageBytes.subarray(off+30,off+30+n).toString();const start=off+30+n+extra;mediaFiles[name]=packageBytes.subarray(start,start+size);off=start+size;}
       assert.deepEqual(Object.keys(mediaFiles),['graphic-1.png','caption.txt','manifest.json']);assert.equal(mediaFiles['graphic-1.png'].readUInt32BE(16),1280);assert.equal(mediaFiles['graphic-1.png'].readUInt32BE(20),720);

@@ -191,7 +191,7 @@ function installRepresentation({app,db,requireAuth,requireRole,validGuardianRela
    const sha=crypto.createHash('sha256').update(buffer).digest('hex');
    const id=db.transaction(()=>{const r=db.prepare('INSERT INTO operations_media_packages(draft_id,revision,actor_id,sha256,byte_size) VALUES (?,?,?,?,?)').run(d.id,d.revision,req.authUser.id,sha,buffer.length);const id=Number(r.lastInsertRowid);audit(req,'operations.media.package','media_draft',d.id,{revision:d.revision,receipt:id,sha256:sha});return id;})();
    safe(res);res.set({'X-PKM-Media-Receipt':String(id),'Content-Disposition':'attachment; filename="pkm-media-qa-'+d.id+'-r'+d.revision+'.zip"'}).type('application/zip').send(buffer);
-  }catch(error){console.error('Media package failed:',error.code||error.name);res.status(503).json({error:'Unable to prepare test package'});}finally{producing=false;}
+  }catch(error){console.error('Media package failed:',error.code||error.name,error.message);res.status(503).json({error:'Unable to prepare test package'});}finally{producing=false;}
  });
  app.get(base+'/requests',...guard,(req,res)=>{
   if(!staff(req))return res.status(403).json({error:'Owner only'});
