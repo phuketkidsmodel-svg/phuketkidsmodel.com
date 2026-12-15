@@ -290,6 +290,28 @@ async function main() {
     assert.ok((await publicPage.locator('#presentation').textContent()).trim().length>0);
     await prototypeLanguage('th');
     await checkPrototype('Talent showcase TH');
+    assert.equal(await publicPage.locator('#sponsor-categories button').count(),6);
+    assert.equal(await publicPage.locator('#products button').count(),5);
+    assert.equal(await publicPage.locator('.demo-disclosure').isVisible(),true);
+    assert.equal(await publicPage.locator('.masthead').evaluate(el=>getComputedStyle(document.body).backgroundColor),'rgb(12, 16, 24)');
+    await publicPage.locator('.site-navigation summary').click();
+    assert.equal(await publicPage.locator('.site-navigation__panel a').count(),5);
+    assert.equal(await publicPage.locator('.site-navigation__panel a').first().isVisible(),true);
+    await publicPage.locator('.site-navigation summary').click();
+    const formats=['Talent Profile','Talent Card','Digital Comp Card','Portfolio','Digital Talent Kit'];
+    for(let i=0;i<formats.length;i++){
+      await publicPage.locator('#products button').nth(i).click();
+      assert.equal(await publicPage.locator('#presentation').getAttribute('data-view'),String(i));
+      assert.equal(await publicPage.locator('.product-label').textContent(),formats[i]);
+      await checkPrototype(formats[i]);
+      if(i===1){
+        const columns=await publicPage.locator('#presentation .hero').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
+        assert.equal(columns,2,'Talent Card must have a distinct compact two-column layout');
+        assert.equal(await publicPage.locator('#presentation .hero figcaption').isVisible(),true);
+      }
+    }
+    await publicPage.locator('#products button').first().click();
+    console.log('PASS Talent Showcase brand palette / navigation / six categories / five formats / compact Talent Card / demo disclosure');
     await publicPage.reload({waitUntil:'domcontentloaded'});
     await checkPrototype('Talent showcase reload');
     assert.equal(await publicPage.locator('html').getAttribute('lang'),'th');

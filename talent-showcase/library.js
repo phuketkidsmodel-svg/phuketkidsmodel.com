@@ -97,6 +97,7 @@
     const image = art(profile.media[0]);
     image.loading = 'eager';
     image.fetchPriority = 'high';
+    if (activeView === 1) image.sizes = '(max-width: 650px) 42vw, 300px';
     const figure = node('figure');
     figure.append(image, translated('figcaption', 'Stock subjects shown for illustration.'));
     const copy = identity(profile);
