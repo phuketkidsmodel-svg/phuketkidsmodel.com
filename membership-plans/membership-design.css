@@ -161,3 +161,7 @@ footer { border-top:1px solid var(--line); padding-block:1.3rem; color:var(--mut
   .membership-compare thead th { font-size:.71rem; }
   .services { grid-template-columns:1fr; }
 }
+
+/* D-022: approved stage labels; existing tiers, prices and entitlements unchanged. */
+.membership-plan .plan-stage { color:var(--tier); font-size:.76rem; font-weight:700; letter-spacing:.075em; margin:0 0 .3rem; line-height:1.4; }
+.membership-compare .compare-stage { display:block; margin-bottom:.25rem; font-size:.72em; line-height:1.4; letter-spacing:.035em; }
