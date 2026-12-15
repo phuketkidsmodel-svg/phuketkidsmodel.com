@@ -58,7 +58,7 @@ if (!Number.isInteger(sessionMaxAge) || sessionMaxAge < 1000 || sessionMaxAge > 
   throw new Error('SESSION_MAX_AGE_MS must be between 1000 and 43200000');
 }
 const durableSessions = process.env.PKM_SESSION_STORE === 'sqlite';
-if (process.env.NODE_ENV === 'production' && (!durableSessions || !process.env.DATABASE_PATH || !path.isAbsolute(databasePath) || !process.env.UPLOAD_DIR || !path.isAbsolute(uploadDir))) {
+if (process.env.NODE_ENV === 'production' && (!durableSessions || !process.env.DATABASE_PATH || !path.isAbsolute(databasePath) || !process.env.UPLOAD_DIR || !path.isAbsolute(process.env.UPLOAD_DIR))) {
   throw new Error('Production requires SQLite sessions and explicit absolute database and upload paths');
 }
 if (process.env.TRUST_PROXY === '1') app.set('trust proxy', 1);

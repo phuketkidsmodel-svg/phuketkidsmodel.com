@@ -90,12 +90,17 @@ jobs:
       - name: Install isolated browser tooling
         run: |
           npm install --prefix "$RUNNER_TEMP/pkm-browser-tools" --no-audit --no-fund --no-package-lock playwright@1.66.0
-          "$RUNNER_TEMP/pkm-browser-tools/node_modules/.bin/playwright" install --with-deps chromium
+          "$RUNNER_TEMP/pkm-browser-tools/node_modules/.bin/playwright" install --with-deps chromium webkit
       - name: Test actual pages and SQLite-backed learning pilot
         env:
           PKM_QA_DEVICE: ${{ matrix.device }}
         run: |
           NODE_PATH="$RUNNER_TEMP/pkm-browser-tools/node_modules" node tests/browser-qa.cjs
+      - name: Test connected operations workspace in Chromium and WebKit
+        env:
+          PKM_QA_DEVICE: ${{ matrix.device }}
+        run: |
+          NODE_PATH="$RUNNER_TEMP/pkm-browser-tools/node_modules" node tests/operations-browser.cjs
       - name: Record browser QA outcome
         if: always()
         env:
