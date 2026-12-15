@@ -126,6 +126,12 @@ const PKM = (() => {
       };
       input.addEventListener('input', updateResults);
       category?.addEventListener('change', updateResults);
+      // Category cards select the corresponding sample-directory filter.
+      if(section.id==='search' && document.querySelector('.td-page')){
+        document.querySelectorAll('[data-td-filter]').forEach(link=>link.addEventListener('click',()=>{
+          if(category){category.value=link.dataset.tdFilter;input.value='';updateResults();}
+        }));
+      }
     });
   };
 

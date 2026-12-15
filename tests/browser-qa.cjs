@@ -257,6 +257,22 @@ async function main() {
       assert.equal(await publicPage.locator('.pkm-release-fields:not([disabled]), .pkm-release-fields:not([hidden])').count(),0);
       assert.equal(await publicPage.evaluate(()=>Object.keys(sessionStorage).filter(k=>k.startsWith('pkm-preview-draft:')).length),0);
     }
+    await publicPage.goto(base+'/talent-discovery.html',{waitUntil:'domcontentloaded'});
+    assert.equal(await publicPage.locator('.td-card').count(),8);
+    assert.equal(await publicPage.locator('.td-card li').count(),33);
+    await publicPage.locator('[data-td-filter="music"]').click();
+    await publicPage.locator('#search').waitFor({state:'visible'});
+    assert.equal(await publicPage.locator('[data-pkm-category]').inputValue(),'music');
+    assert.equal(await publicPage.locator('[data-pkm-filter-row]:visible').count(),1);
+    await publicPage.locator('[data-pkm-category]').selectOption('modeling');
+    assert.equal(await publicPage.locator('[data-pkm-filter-row]:visible').count(),0);
+    await publicPage.locator('[data-pkm-no-results]').waitFor({state:'visible'});
+    await publicPage.locator('[data-feature-link="profiles"]').click();
+    await publicPage.locator('#lang [data-language="en"]').click();
+    await publicPage.getByRole('heading',{name:'Discover talent',exact:true}).waitFor();
+    const td=await publicPage.evaluate(()=>({w:document.documentElement.clientWidth,s:document.documentElement.scrollWidth}));assert.ok(td.s<=td.w+2,JSON.stringify(td));
+    await publicPage.locator('#lang [data-language="th"]').click();
+    console.log('PASS Talent Discovery eight disciplines, 33 specializations, category filter, TH/EN and responsive width');
     assert.equal(publicApiRequests,0,'Public content must not contact member APIs');
     // Test the exact static prototype files as GitHub Pages serves them,
     // without expanding the production Express allowlist.
