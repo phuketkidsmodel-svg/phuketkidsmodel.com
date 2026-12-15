@@ -43,6 +43,9 @@ jobs:
           node --check features.js
           node --check media-feed.js
           node --check tests/talent-card.test.js
+          node --check operations-products.js
+          node --check operations-export.js
+          node --check operations-api.js
       - name: Run isolated Express and SQLite tests
         run: npm test
       - name: Record QA outcome
@@ -100,7 +103,15 @@ jobs:
         env:
           PKM_QA_DEVICE: ${{ matrix.device }}
         run: |
-          NODE_PATH="$RUNNER_TEMP/pkm-browser-tools/node_modules" node tests/operations-browser.cjs
+          PKM_EXPORT_QA_DIR="$RUNNER_TEMP/pkm-synthetic-exports" NODE_PATH="$RUNNER_TEMP/pkm-browser-tools/node_modules" node tests/operations-browser.cjs
+      - name: Upload synthetic export review files
+        if: matrix.device == 'desktop'
+        uses: actions/upload-artifact@v4
+        with:
+          name: PKM-V04-Synthetic-Exports
+          path: ${{ runner.temp }}/pkm-synthetic-exports/
+          retention-days: 3
+          if-no-files-found: error
       - name: Record browser QA outcome
         if: always()
         env:

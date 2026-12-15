@@ -18,7 +18,7 @@ async function main(){
    assetId=Number(db.prepare("INSERT INTO media(user_id,kind,original_name,stored_name,mime_type,size_bytes,status,stored_relative_path,folder,portfolio_year) VALUES (?,'document','Synthetic portfolio','synthetic.txt','text/plain',4,'approved','synthetic.txt','documents',2027)").run(member).lastInsertRowid);
   }finally{db.close();}
   const port=await portNumber(),base='http://127.0.0.1:'+port;
-  child=spawn(process.execPath,['server.js'],{cwd:path.resolve(__dirname,'..'),env:{...process.env,NODE_ENV:'test',PKM_TALENT_CARD_PROTOTYPE:'1',PKM_OPERATIONS_INTERNAL:'1',PKM_SESSION_STORE:'sqlite',DATABASE_PATH:dbPath,UPLOAD_DIR:uploads,PORT:String(port),SITE_URL:base,SESSION_SECRET:crypto.randomBytes(32).toString('hex'),MFA_ENCRYPTION_KEY:crypto.randomBytes(32).toString('hex'),TRUST_PROXY:'0',STRIPE_SECRET_KEY:'',STRIPE_WEBHOOK_SECRET:''},stdio:'ignore'});
+  child=spawn(process.execPath,['server.js'],{cwd:path.resolve(__dirname,'..'),env:{...process.env,NODE_ENV:'test',PKM_TALENT_CARD_PROTOTYPE:'1',PKM_OPERATIONS_INTERNAL:'1',PKM_OPERATIONS_EXPORT:'1',PKM_SESSION_STORE:'sqlite',DATABASE_PATH:dbPath,UPLOAD_DIR:uploads,PORT:String(port),SITE_URL:base,SESSION_SECRET:crypto.randomBytes(32).toString('hex'),MFA_ENCRYPTION_KEY:crypto.randomBytes(32).toString('hex'),TRUST_PROXY:'0',STRIPE_SECRET_KEY:'',STRIPE_WEBHOOK_SECRET:''},stdio:'ignore'});
   let ready=false;for(let i=0;i<150;i++){if(child.exitCode!==null)break;try{if((await fetch(base+'/api/auth/csrf')).ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,100));}assert.ok(ready);
   for(const [engine,launcher] of Object.entries({chromium,webkit})){
    const browser=await launcher.launch({headless:true});
@@ -37,10 +37,26 @@ async function main(){
     const guardian=await browser.newContext();try{await login(guardian,'ops-guardian@example.invalid');const r=await guardian.request.get(base+'/api/auth/csrf');const {token}=await r.json();const granted=await guardian.request.post(base+'/api/operations/assets/'+assetId+'/rights',{headers:{'x-csrf-token':token},data:{granted:true,termsVersion:'PKM-INTERNAL-PILOT-V1',expiresAt:new Date(Date.now()+86400000).toISOString()}});assert.equal(granted.status(),200);}finally{await guardian.close();}
     await page.reload();await page.getByText('พร้อมใช้ภายใน',{exact:true}).waitFor();
     await page.locator('#asset').selectOption(String(assetId));assert.equal(await page.locator('#products a').count(),5);
-    const product=await page.context().newPage();await product.goto(base+'/api/operations/products/kit?assetId='+assetId);await product.getByText('Digital Talent Kit',{exact:true}).waitFor();await product.close();
+    const product=await page.context().newPage();await product.goto(base+'/api/operations/products/kit?assetId='+assetId);await product.getByText('Talent Profile',{exact:true}).waitFor();await product.close();
+    if(engine==='chromium'&&device==='desktop'){
+     const {token}=await (await context.request.get(base+'/api/auth/csrf')).json();
+     const exportFile=(format,type,lang='en')=>context.request.post(base+'/api/operations/products/'+format+'/export?assetId='+assetId+'&lang='+lang,{headers:{'x-csrf-token':token},data:{type},timeout:120000});
+     const pdf=await exportFile('profile','pdf');assert.equal(pdf.status(),200);assert.match(pdf.headers()['content-type'],/application\/pdf/);assert.equal((await pdf.body()).subarray(0,5).toString(),'%PDF-');
+     const png=await exportFile('card','png','th');assert.equal(png.status(),200);assert.deepEqual((await png.body()).subarray(0,8),Buffer.from([137,80,78,71,13,10,26,10]));
+     const archive=await exportFile('kit','zip');assert.equal(archive.status(),200);const z=await archive.body();assert.equal(z.readUInt32LE(0),0x04034b50);
+     let i=0,files={};while(z.readUInt32LE(i)===0x04034b50){const size=z.readUInt32LE(i+18),n=z.readUInt16LE(i+26),extra=z.readUInt16LE(i+28),name=z.subarray(i+30,i+30+n).toString();const start=i+30+n+extra;files[name]=z.subarray(start,start+size);i=start+size;}
+     assert.deepEqual(Object.keys(files),['profile.pdf','card.pdf','comp-card.pdf','portfolio.pdf','manifest.json']);
+     const manifest=JSON.parse(files['manifest.json']);assert.equal(manifest.scope,'synthetic-internal-qa-only');
+     for(const f of manifest.files){assert.equal(files[f.name].subarray(0,5).toString(),'%PDF-');assert.equal(crypto.createHash('sha256').update(files[f.name]).digest('hex'),f.sha256);}
+     assert.equal((await exportFile('card','zip')).status(),400);
+     const other=await browser.newContext();try{await login(other,profiles[1].email);const {token:otherToken}=await (await other.request.get(base+'/api/auth/csrf')).json();assert.equal((await other.request.post(base+'/api/operations/products/profile/export?assetId='+assetId,{headers:{'x-csrf-token':otherToken},data:{type:'pdf'}})).status(),404);}finally{await other.close();}
+     if(process.env.PKM_EXPORT_QA_DIR){fs.mkdirSync(process.env.PKM_EXPORT_QA_DIR,{recursive:true});fs.writeFileSync(path.join(process.env.PKM_EXPORT_QA_DIR,'synthetic-talent-profile.pdf'),await pdf.body());fs.writeFileSync(path.join(process.env.PKM_EXPORT_QA_DIR,'synthetic-talent-card.png'),await png.body());fs.writeFileSync(path.join(process.env.PKM_EXPORT_QA_DIR,'synthetic-digital-talent-kit.zip'),z);}
+     console.log('PKM_EXPORT_QA_PASS PDF PNG ZIP checksum cross-account');
+    }
     await page.getByRole('button',{name:'ถอนสิทธิ์',exact:true}).click();await page.getByText('บันทึกสถานะทดสอบแล้ว').waitFor();
     assert.equal(await page.locator('#products a').count(),0);
     assert.equal((await context.request.get(base+'/api/operations/products/kit?assetId='+assetId)).status(),403);
+    const {token:revokedToken}=await (await context.request.get(base+'/api/auth/csrf')).json();assert.equal((await context.request.post(base+'/api/operations/products/profile/export?assetId='+assetId,{headers:{'x-csrf-token':revokedToken},data:{type:'pdf'}})).status(),403);
     const size=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));assert.ok(size.scroll<=size.width+2,JSON.stringify(size));assert.deepEqual(errors,[]);
     console.log('PKM_OPERATIONS_BROWSER_PASS '+engine+' '+device+' '+viewport.width+'x'+viewport.height);
     await context.close();

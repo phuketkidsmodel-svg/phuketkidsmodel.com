@@ -128,7 +128,7 @@ test('Operations preflight: actual PKM routes, isolated synthetic records', {tim
     assert.equal((await owner('/api/admin/media/'+mediaId,'PATCH',{status:'approved'})).status,200);
     assert.equal((await owner('/api/admin/media/'+photoId,'PATCH',{status:'approved'})).status,200);
     for(const key of ['profile','card','comp-card','portfolio','kit']){
-      const r=await a(url(key));assert.equal(r.status,200);assert.match(r.headers.get('cache-control'),/no-store/);assert.match(await r.text(),/INTERNAL TEST ONLY/);
+      const r=await a(url(key));assert.equal(r.status,200);assert.match(r.headers.get('cache-control'),/no-store/);assert.match(await r.text(),/ข้อมูลสมมติ/);
     }
     const photoRights=api+'assets/'+photoId+'/rights',imageUrl=api+'assets/'+photoId+'/image';
     assert.ok(!(await (await a(url('kit'))).text()).includes('Synthetic additional photo'));
@@ -138,6 +138,9 @@ test('Operations preflight: actual PKM routes, isolated synthetic records', {tim
     assert.equal((await g(photoRights,'POST',{granted:false,termsVersion:decision.termsVersion})).status,200);
     assert.ok(!(await (await a(url('kit'))).text()).includes('Synthetic additional photo'));
     assert.equal((await a(imageUrl)).status,403);
+    assert.equal((await a(url('profile')+'&lang=xx')).status,400);
+    assert.match(await (await a(url('profile')+'&lang=en')).text(),/SYNTHETIC DATA/);
+    assert.equal((await a(api+'products/profile/export?assetId='+mediaId,'POST',{type:'pdf'})).status,503);
     assert.equal((await a(url('unknown'))).status,404);
     assert.equal((await a(rights,'POST',{granted:false,termsVersion:decision.termsVersion})).status,200);
     assert.equal((await a(url('kit'))).status,403);
