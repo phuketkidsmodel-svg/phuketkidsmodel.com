@@ -86,6 +86,18 @@ async function main() {
       assert.equal(await page.locator('header .menu').getAttribute('aria-expanded'),'false');
     }
     await fit('Home');
+    if(device==='mobile'){
+      const grid=page.locator('#cards');
+      const last=grid.locator(':scope > *').last();
+      const count=await grid.locator(':scope > *').count();
+      assert.ok(count>0,'Talent categories present');
+      if(count%2===1){
+        const bounds=await grid.boundingBox(), card=await last.boundingBox();
+        assert.ok(bounds&&card&&Math.abs(bounds.width-card.width)<=2,'Final unpaired talent card fills mobile row');
+      }
+      const spacing=await page.evaluate(()=>document.querySelector('#events').getBoundingClientRect().top-document.querySelector('#opportunities').getBoundingClientRect().bottom);
+      assert.ok(spacing>=15,'Separate opportunity and event panels');
+    }
     console.log('PASS home / language / responsive width'+(device==='mobile'?' / mobile menu':''));
     await page.locator('#pkm-media a[href="journey/media.html"]').click();
     await page.waitForURL('**/journey/media.html');
@@ -98,6 +110,12 @@ async function main() {
     await language('th');
     assert.equal(await page.locator('#media-latest').textContent(),'ข่าวล่าสุดและปฏิทินกิจกรรม');
     await fit('Media');
+    assert.equal(await page.locator('.media-series a[href="../founder-journey.html"]').count(),1);
+    assert.equal(await page.locator('[data-media-category]').count(),7);
+    if(device==='mobile'){
+      assert.equal(await page.locator('.media-category-nav').evaluate(el=>getComputedStyle(el).flexWrap),'wrap');
+      assert.ok(await page.locator('.media-category-nav').evaluate(el=>el.scrollWidth<=el.clientWidth+2),'All media category chips fit without horizontal scrolling');
+    }
     console.log('PASS PKM MEDIA / category / search control / TH-EN');
     // Legacy RU preference must not override the shared header language.
     await page.evaluate(()=>localStorage.setItem('pkm-philosophy-language','ru'));
