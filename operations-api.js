@@ -4,6 +4,7 @@ const path=require('node:path');
 const {formats,version,renderProduct}=require('./operations-products');
 const {renderExport}=require('./operations-export');
 const crypto=require('node:crypto');
+const {createOperationsIntegration}=require('./operations-integration');
 const terms='PKM-INTERNAL-PILOT-V1';
 
 function installOperations({app,db,requireAuth,requireRole,validGuardianRelationship,audit,uploadDir,publicRoot}){
@@ -16,7 +17,8 @@ function installOperations({app,db,requireAuth,requireRole,validGuardianRelation
  const exportEnabled=process.env.PKM_OPERATIONS_EXPORT==='1';
  let exporting=false;
  const roles=requireRole('member','guardian','super_admin');
- const guard=[requireAuth,roles];
+ const synthetic=id=>Boolean(db.prepare("SELECT 1 FROM users WHERE id=? AND active=1 AND approval_status='approved' AND member_uuid LIKE 'PKM-MOCK-%' AND email LIKE '%@example.invalid'").get(id));
+ const guard=[requireAuth,roles,(req,res,next)=>synthetic(req.authUser.id)?next():res.status(403).json({error:'Isolated synthetic accounts only'})];
  const mediaById=db.prepare('SELECT m.*,u.display_name FROM media m JOIN users u ON u.id=m.user_id WHERE m.id=? AND u.active=1 AND u.access_role=\'member\'');
  const primaryGuardian=db.prepare(`SELECT gr.guardian_user_id AS id FROM guardian_relationships gr
  JOIN guardian_profiles gp ON gp.user_id=gr.guardian_user_id
@@ -27,13 +29,14 @@ function installOperations({app,db,requireAuth,requireRole,validGuardianRelation
  const active=(id,actor)=>{const r=latest.get(id,actor);return Boolean(r&&r.granted===1&&r.terms_version===terms&&Date.parse(r.expires_at)>Date.now());};
  const role=req=>req.authUser.access_role;
  const staff=req=>['owner','super_admin'].includes(role(req));
- const canRead=(req,m)=>Boolean(m&&(staff(req)||(role(req)==='member'&&m.user_id===req.authUser.id)||(role(req)==='guardian'&&validGuardianRelationship(req.authUser.id,m.user_id))));
- const canDecide=(req,m)=>Boolean(m&&((role(req)==='member'&&m.user_id===req.authUser.id)||(role(req)==='guardian'&&primaryGuardian.get(m.user_id)?.id===req.authUser.id)));
+ const canRead=(req,m)=>Boolean(m&&synthetic(m.user_id)&&(staff(req)||(role(req)==='member'&&m.user_id===req.authUser.id)||(role(req)==='guardian'&&validGuardianRelationship(req.authUser.id,m.user_id))));
+ const canDecide=(req,m)=>Boolean(m&&synthetic(m.user_id)&&((role(req)==='member'&&m.user_id===req.authUser.id)||(role(req)==='guardian'&&primaryGuardian.get(m.user_id)?.id===req.authUser.id)));
  function assetState(m){const guardian=primaryGuardian.get(m.user_id);const memberGranted=active(m.id,m.user_id);const guardianGranted=Boolean(guardian&&active(m.id,guardian.id));return {memberGranted,guardianGranted,ready:m.status==='approved'&&memberGranted&&guardianGranted};}
  const descriptor=(req,m)=>({id:m.id,name:m.original_name,kind:m.kind,year:m.portfolio_year,review:m.status,member:staff(req)||role(req)==='guardian'?m.display_name:undefined,...assetState(m),canDecide:canDecide(req,m),canReview:staff(req)});
  const getAsset=req=>{const id=Number(req.params.id||req.query.assetId);return Number.isSafeInteger(id)&&id>0?mediaById.get(id):null;};
  const locked=res=>res.status(403).json({error:'Internal product requires approved media and current member/guardian rights'});
  const privateHeaders=res=>res.set({'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow, noarchive','Referrer-Policy':'no-referrer'});
+ const integration=createOperationsIntegration({app,db,guard,staff,role,canRead,mediaById,assetState,synthetic,audit,privateHeaders});
  app.get('/operations-workspace.html',...guard,(req,res)=>{privateHeaders(res);res.sendFile(path.join(publicRoot,'operations-workspace.html'));});
  app.get('/api/operations/workspace',...guard,(req,res)=>{
   let rows,metrics=null;
@@ -46,7 +49,7 @@ function installOperations({app,db,requireAuth,requireRole,validGuardianRelation
    rows=db.prepare(`SELECT m.*,u.display_name FROM media m JOIN users u ON u.id=m.user_id WHERE u.active=1 AND u.access_role='member' AND EXISTS(
    SELECT 1 FROM guardian_relationships gr JOIN guardian_profiles gp ON gp.user_id=gr.guardian_user_id WHERE gr.member_user_id=m.user_id AND gr.guardian_user_id=? AND gr.status='verified' AND gr.verified_at IS NOT NULL AND gp.verification_status='verified') ORDER BY m.id DESC LIMIT 200`).all(req.authUser.id);
   }
-  privateHeaders(res);res.json({role:role(req),displayName:req.authUser.display_name,metrics,assets:rows.map(m=>descriptor(req,m)),formats,terms,exportEnabled,templateVersion:version,mode:'synthetic-test-only'});
+  privateHeaders(res);res.json({role:role(req),displayName:req.authUser.display_name,metrics,assets:rows.filter(m=>canRead(req,m)).map(m=>descriptor(req,m)),formats,terms,exportEnabled,templateVersion:version,mode:'synthetic-test-only'});
  });
  app.post('/api/operations/assets/:id/rights',...guard,(req,res)=>{
   const m=getAsset(req);if(!canDecide(req,m))return res.status(404).json({error:'Asset not available'});
@@ -87,7 +90,7 @@ function installOperations({app,db,requireAuth,requireRole,validGuardianRelation
   privateHeaders(res);res.set('Content-Security-Policy',"default-src 'none'; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
   res.type('html').send(renderProduct(record,format,lang));
  });
- const synthetic=id=>/^PKM-MOCK-[A-Z0-9-]+$/.test(db.prepare('SELECT member_uuid FROM users WHERE id=? AND active=1').get(id)?.member_uuid||'');
+
  function embed(record){
   let bytes=0;const root=fs.realpathSync(uploadDir),imageData=new Map();
   for(const a of record.assets){
@@ -119,7 +122,13 @@ function installOperations({app,db,requireAuth,requireRole,validGuardianRelation
    if(!Number.isFinite(req.session.authenticatedAt)||Date.now()-req.session.authenticatedAt>=Number(process.env.SESSION_MAX_AGE_MS||43200000))return locked(res);
    const fresh=record.assets.map(a=>mediaById.get(a.id));
    if(!fresh.every((a,i)=>canRead(req,a)&&assetState(a).ready&&a.user_id===record.memberId&&a.portfolio_year===record.year&&a.stored_relative_path===record.assets[i].stored_relative_path))return locked(res);
-   audit(req,'operations.product.export','media',m.id,{format,lang,type,version,assetIds:record.assets.map(x=>x.id),sha256:crypto.createHash('sha256').update(buffer).digest('hex'),scope:'synthetic-internal-qa'});
+   const liveSession=await new Promise((resolve,reject)=>req.sessionStore.get(req.sessionID,(error,value)=>error?reject(error):resolve(value)));
+   if(!liveSession||liveSession.user?.id!==req.authUser.id||liveSession.authenticatedAt!==req.session.authenticatedAt)return locked(res);
+   // Recheck after asynchronous session lookup as well.
+   if(!record.assets.every(a=>{const current=mediaById.get(a.id);return canRead(req,current)&&assetState(current).ready&&current.stored_relative_path===a.stored_relative_path&&current.portfolio_year===record.year;}))return locked(res);
+   const sha256=crypto.createHash('sha256').update(buffer).digest('hex');
+   const receipt=integration.recordExport(req,{record,format,lang,type,version,sha256,size:buffer.length});
+   res.set('X-PKM-Export-Receipt',String(receipt));
    privateHeaders(res);res.set('Content-Disposition','attachment; filename="pkm-'+format+'-'+lang+'-qa.'+type+'"');
    res.type({pdf:'application/pdf',png:'image/png',zip:'application/zip'}[type]).send(buffer);
   }catch(error){console.error('Operations export failed:',error.code||error.name);res.status(503).json({error:'Unable to render test export'});}

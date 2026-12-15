@@ -2250,6 +2250,7 @@ app.get('/api/media/:id/download', requireAuth, (req, res) => {
 // Operations remains an isolated synthetic-data pilot until legal and release gates pass.
 if (process.env.NODE_ENV === 'test' && talentCardPrototype && process.env.PKM_OPERATIONS_INTERNAL === '1') {
   installOperations({app, db, requireAuth, requireRole, validGuardianRelationship, audit, uploadDir, publicRoot});
+  app.get('/operations-entry.js',(req,res)=>res.set('Cache-Control','no-store').type('js').sendFile(path.join(publicRoot,'operations-entry.js')));
 }
 
 const publicStaticFiles = new Set([
@@ -2315,7 +2316,12 @@ app.use((req, res, next) => {
   if (talentCardPrototype && process.env.NODE_ENV === 'test' && relativePath.endsWith('.html')) {
     const source = fs.readFileSync(filePath, 'utf8');
     if (source.includes('data-pkm-release="content-only"')) {
-      return res.type('html').set('Cache-Control', 'no-store').send(source.replace('data-pkm-release="content-only"', 'data-pkm-release="mock-test"'));
+      let html=source.replace('data-pkm-release="content-only"', 'data-pkm-release="mock-test"');
+      // Entry points are injected only into the authenticated isolated preview.
+      if(process.env.PKM_OPERATIONS_INTERNAL==='1' && ['member-portal.html','admin.html'].includes(relativePath)){
+        html=html.replace('</body>','<script src="/operations-entry.js" defer></script></body>');
+      }
+      return res.type('html').set('Cache-Control', 'no-store').send(html);
     }
   }
   return res.sendFile(filePath);

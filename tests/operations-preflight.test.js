@@ -95,6 +95,19 @@ test('Operations preflight: actual PKM routes, isolated synthetic records', {tim
     assert.equal((await a('/api/consents/'+id+'/withdraw','POST',{})).status,200);
     const data=await (await a('/api/profile')).json();assert.equal(data.profile.profile_visible,0);assert.equal(data.profile.portfolio_visible,0);assert.equal(data.profile.consent_status,'withdrawn');
   });
+  await t.test('basic membership upgrade interest is scoped and never creates billing or entitlement',async()=>{
+    const route='/api/operations/integration';
+    const initial=await (await a(route)).json();assert.equal(initial.summary.accountType,'basic');assert.equal(initial.summary.depositAllowed,true);assert.equal(initial.summary.commercialExportAllowed,false);assert.equal(initial.paymentEnabled,false);
+    assert.equal((await g('/api/operations/upgrade-interest','POST',{plan:'Premier'})).status,403);
+    assert.equal((await a('/api/operations/upgrade-interest','POST',{plan:'Premier',amount:1})).status,400);
+    assert.equal((await a('/api/operations/upgrade-interest','POST',{plan:'Premier'},'invalid')).status,403);
+    assert.equal((await a('/api/operations/upgrade-interest','POST',{plan:'Premier'})).status,200);
+    assert.equal((await (await a(route)).json()).summary.upgradeInterest.plan,'Premier');
+    assert.equal((await (await b(route)).json()).summary.upgradeInterest,null);
+    assert.equal((await a('/api/operations/upgrade-interest','POST',{plan:null})).status,200);
+    assert.equal((await (await a(route)).json()).summary.upgradeInterest,null);
+    const check=new Database(dbPath);try{assert.equal(check.prepare('SELECT COUNT(*) n FROM memberships').get().n,0);assert.equal(check.prepare('SELECT COUNT(*) n FROM payments').get().n,0);}finally{check.close();}
+  });
   await t.test('operations API, asset rights, five live products and revocation',async()=>{
     const api='/api/operations/', rights=api+'assets/'+mediaId+'/rights';
     assert.equal((await fetch(base+api+'workspace')).status,401);

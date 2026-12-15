@@ -50,6 +50,8 @@ async function main(){
     await page.locator('#asset').selectOption(String(assetId));assert.equal(await page.locator('#products a').count(),5);
     const product=await page.context().newPage();await product.goto(base+'/api/operations/products/kit?assetId='+assetId);await product.getByText('Talent Profile',{exact:true}).waitFor();await product.close();
     if(engine==='chromium'&&device==='desktop'){
+     await page.locator('#interestPlan').selectOption('Premier');await page.locator('#saveInterest').click();await page.getByText('บันทึกความสนใจแล้ว',{exact:true}).waitFor();
+     await page.locator('#cancelInterest').click();await page.getByText('ยกเลิกความสนใจแล้ว',{exact:true}).waitFor();
      const {token}=await (await context.request.get(base+'/api/auth/csrf')).json();
      const grantBody={granted:true,termsVersion:'PKM-INTERNAL-PILOT-V1',expiresAt:new Date(Date.now()+86400000).toISOString()};
      const parentCtx=await browser.newContext();
@@ -71,6 +73,7 @@ async function main(){
      assert.equal((await exportFile('card','zip')).status(),400);
      const other=await browser.newContext();try{await login(other,profiles[1].email);const {token:otherToken}=await (await other.request.get(base+'/api/auth/csrf')).json();assert.equal((await other.request.post(base+'/api/operations/products/profile/export?assetId='+assetId,{headers:{'x-csrf-token':otherToken},data:{type:'pdf'}})).status(),404);}finally{await other.close();}
      if(process.env.PKM_EXPORT_QA_DIR){fs.mkdirSync(process.env.PKM_EXPORT_QA_DIR,{recursive:true});fs.writeFileSync(path.join(process.env.PKM_EXPORT_QA_DIR,'synthetic-talent-profile.pdf'),await pdf.body());fs.writeFileSync(path.join(process.env.PKM_EXPORT_QA_DIR,'synthetic-talent-card.png'),pngBytes);fs.writeFileSync(path.join(process.env.PKM_EXPORT_QA_DIR,'synthetic-digital-talent-kit.zip'),z);}
+     const history=await (await context.request.get(base+'/api/operations/integration')).json();assert.equal(history.receipts.length,3);assert.ok(history.receipts.every(r=>r.state==='recorded'));
      // Remove all extra permissions so WebKit begins with the same initial state.
      for(const id of photoIds)assert.equal((await context.request.post(base+'/api/operations/assets/'+id+'/rights',{headers:{'x-csrf-token':token},data:{granted:false,termsVersion:grantBody.termsVersion}})).status(),200);
      await page.reload();await page.locator('#asset').selectOption(String(assetId));
@@ -80,6 +83,16 @@ async function main(){
     assert.equal(await page.locator('#products a').count(),0);
     assert.equal((await context.request.get(base+'/api/operations/products/kit?assetId='+assetId)).status(),403);
     const {token:revokedToken}=await (await context.request.get(base+'/api/auth/csrf')).json();assert.equal((await context.request.post(base+'/api/operations/products/profile/export?assetId='+assetId,{headers:{'x-csrf-token':revokedToken},data:{type:'pdf'}})).status(),403);
+    if(engine==='chromium'&&device==='desktop'){
+     const history=await (await context.request.get(base+'/api/operations/integration')).json();assert.ok(history.receipts.every(r=>r.state==='rights-unavailable'));
+     await page.locator('#depositYear').selectOption('2028');await page.locator('#depositFiles').setInputFiles({name:'synthetic-deposit.png',mimeType:'image/png',buffer:fixturePng(0)});
+     await page.getByRole('button',{name:'ฝากผลงานทดสอบ'}).click();await page.getByText('ฝากผลงานแล้ว 1 ไฟล์ · รอตรวจ',{exact:true}).waitFor();
+     await page.getByText('synthetic-deposit.png',{exact:true}).waitFor();
+     const data=await (await context.request.get(base+'/api/operations/workspace')).json();const deposit=data.assets.find(a=>a.name==='synthetic-deposit.png');assert.ok(deposit);assert.equal(deposit.review,'pending');assert.equal(deposit.ready,false);assert.equal(deposit.year,2028);
+     const other=await browser.newContext();try{await login(other,profiles[1].email);const otherData=await (await other.request.get(base+'/api/operations/integration')).json();assert.equal(otherData.receipts.length,0);const otherWorkspace=await (await other.request.get(base+'/api/operations/workspace')).json();assert.ok(!otherWorkspace.assets.some(a=>a.id===deposit.id));}finally{await other.close();}
+     const portal=await context.newPage();await portal.goto(base+'/member-portal.html');await portal.locator('#pkm-operations-entry').waitFor();assert.equal(await portal.locator('#pkm-operations-entry').getAttribute('href'),'/operations-workspace.html');await portal.close();
+     console.log('PKM_V05_INTEGRATION_PASS basic deposit receipts revocation upgrade interest portal entry');
+    }
     const size=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));assert.ok(size.scroll<=size.width+2,JSON.stringify(size));assert.deepEqual(errors,[]);
     console.log('PKM_OPERATIONS_BROWSER_PASS '+engine+' '+device+' '+viewport.width+'x'+viewport.height);
     await context.close();
