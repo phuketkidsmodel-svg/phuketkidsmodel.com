@@ -1,0 +1,96 @@
+// PKM T-020 / V0.3 preflight — place in tests/ alongside talent-card.test.js.
+// Synthetic accounts only. Never run against an existing database or external host.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const net = require('node:net');
+const crypto = require('node:crypto');
+const { spawn } = require('node:child_process');
+const { once } = require('node:events');
+const Database = require('better-sqlite3');
+const bcrypt = require('bcryptjs');
+const { createMockDatabase, profiles } = require('../scripts/talent-card-mock-db');
+
+async function portNumber() {
+  const s = net.createServer();
+  await new Promise((resolve, reject) => { s.once('error', reject); s.listen(0,'127.0.0.1',resolve); });
+  const port = s.address().port;
+  await new Promise(resolve => s.close(resolve));
+  return port;
+}
+async function client(base,email,password) {
+  const initial = await fetch(base+'/api/auth/csrf');
+  assert.equal(initial.status,200);
+  const cookie = initial.headers.get('set-cookie').split(';')[0];
+  const {token} = await initial.json();
+  const login = await fetch(base+'/api/auth/login',{method:'POST',headers:{cookie,'content-type':'application/json','x-csrf-token':token},body:JSON.stringify({email,password})});
+  assert.equal(login.status,200);
+  const session = login.headers.get('set-cookie').split(';')[0];
+  const csrf = await (await fetch(base+'/api/auth/csrf',{headers:{cookie:session}})).json();
+  return (route,method='GET',body,csrfToken=csrf.token)=>fetch(base+route,{method,headers:{cookie:session,...(method!=='GET'?{'content-type':'application/json','x-csrf-token':csrfToken}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});
+}
+
+test('Operations preflight: actual PKM routes, isolated synthetic records', {timeout:30000}, async t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'pkm-operations-test-'));
+  const dbPath=path.join(dir,'mock.sqlite'); const uploads=path.join(dir,'uploads');
+  fs.mkdirSync(uploads,{mode:0o700});
+  let child;
+  t.after(async()=>{if(child && child.exitCode===null && child.signalCode===null){const exited=once(child,'exit');child.kill();await exited;}fs.rmSync(dir,{recursive:true,force:true});});
+  const password=crypto.randomBytes(24).toString('hex');
+  createMockDatabase(dbPath,password);
+  const db=new Database(dbPath);
+  let memberA,memberB,mediaId;
+  try {
+    const hash=bcrypt.hashSync(password,10);
+    const insert=db.prepare("INSERT INTO users (member_uuid,email,password_hash,role,access_role,display_name,active,approval_status) VALUES (?,?,?,?,?,?,1,'approved')");
+    const guardian=Number(insert.run('PKM-MOCK-GUARDIAN-OPS','guardian-ops@example.invalid',hash,'guardian','guardian','Mock Guardian').lastInsertRowid);
+    insert.run('PKM-MOCK-OWNER-OPS','owner-ops@example.invalid',hash,'admin','owner','Mock Owner');
+    memberA=db.prepare('SELECT id,member_uuid FROM users WHERE email=?').get(profiles[0].email);
+    memberB=db.prepare('SELECT id FROM users WHERE email=?').get(profiles[1].email);
+    db.prepare("INSERT INTO guardian_profiles (user_id,verification_status,verified_at) VALUES (?,'verified',CURRENT_TIMESTAMP)").run(guardian);
+    db.prepare("INSERT INTO guardian_relationships (member_user_id,guardian_user_id,status,verified_at) VALUES (?,?,'verified',CURRENT_TIMESTAMP)").run(memberA.id,guardian);
+    const rel='synthetic-fixture.txt';const fixture='Synthetic PKM file; no personal data.';
+    fs.writeFileSync(path.join(uploads,rel),fixture);
+    mediaId=Number(db.prepare("INSERT INTO media (user_id,kind,original_name,stored_name,mime_type,size_bytes,status,stored_relative_path,folder,portfolio_year) VALUES (?,'document',?,?,'text/plain',?,'pending',?,'documents',2027)").run(memberA.id,rel,rel,Buffer.byteLength(fixture),rel).lastInsertRowid);
+  }finally{db.close();}
+  const port=await portNumber(),base=`http://127.0.0.1:${port}`;
+  // Existing prototype guard rejects real/default database and upload paths.
+  child=spawn(process.execPath,['server.js'],{cwd:path.resolve(__dirname,'..'),env:{...process.env,NODE_ENV:'test',PKM_TALENT_CARD_PROTOTYPE:'1',DATABASE_PATH:dbPath,UPLOAD_DIR:uploads,PORT:String(port),SITE_URL:base,TRUST_PROXY:'0',SESSION_SECRET:crypto.randomBytes(32).toString('hex'),MFA_ENCRYPTION_KEY:crypto.randomBytes(32).toString('hex'),STRIPE_SECRET_KEY:'',STRIPE_WEBHOOK_SECRET:''},stdio:'ignore'});
+  let ready=false;for(let i=0;i<100;i++){if(child.exitCode!==null)break;try{if((await fetch(base+'/api/auth/csrf')).ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,50));}assert.ok(ready,'isolated server starts');
+  const a=await client(base,profiles[0].email,password),b=await client(base,profiles[1].email,password),g=await client(base,'guardian-ops@example.invalid',password),owner=await client(base,'owner-ops@example.invalid',password);
+  await t.test('anonymous, wrong role and owner without MFA cannot read restricted endpoints',async()=>{
+    assert.equal((await fetch(base+'/api/profile')).status,401);
+    assert.equal((await a('/api/admin/dashboard')).status,403);
+    assert.equal((await g('/api/profile')).status,403);
+    assert.equal((await owner('/api/admin/dashboard')).status,403);
+  });
+  await t.test('member profile and annual portfolio are scoped to session',async()=>{
+    const pa=await (await a('/api/profile')).json(),pb=await (await b('/api/profile')).json();
+    assert.equal(pa.profile.user_id,memberA.id);assert.equal(pb.profile.user_id,memberB.id);
+    const response=await a('/api/profile/portfolio-versions','POST',{year:2027});assert.equal(response.status,201);const v=await response.json();
+    assert.equal((await b('/api/profile/portfolio-versions/'+v.id+'/submit','POST',{})).status,404);
+    assert.equal((await a('/api/profile/portfolio-versions/'+v.id+'/submit','POST',{},'invalid')).status,403);
+    assert.equal((await a('/api/profile/portfolio-versions/'+v.id+'/submit','POST',{})).status,200);
+    const hb=await (await b('/api/profile/hierarchy')).json();assert.ok(!hb.portfolioVersions.some(p=>p.id===v.id));
+    assert.equal((await g('/api/guardian/members/'+memberB.id+'/portfolios')).status,404);
+    assert.equal((await g('/api/guardian/members/'+memberA.id+'/portfolios/'+v.id+'/decision','POST',{decision:'approved'})).status,200);
+  });
+  await t.test('media download link stays scoped to its account',async()=>{
+    assert.equal((await b('/api/media/'+mediaId+'/download-url','POST',{})).status,403);
+    const r=await a('/api/media/'+mediaId+'/download-url','POST',{});assert.equal(r.status,200);const {url}=await r.json();
+    assert.ok(url.startsWith('/api/media/'));assert.equal((await a(url)).status,200);assert.equal((await b(url)).status,403);
+  });
+  await t.test('consent withdrawal stays scoped; public visibility reset',async()=>{
+    const expiresAt=new Date(Date.now()+7*86400000).toISOString();
+    const r=await a('/api/profile/consents','POST',{consentType:'public_profile',granted:true,expiresAt});assert.equal(r.status,201);const {id}=await r.json();
+    assert.equal((await b('/api/consents/'+id+'/withdraw','POST',{})).status,404);
+    assert.equal((await a('/api/consents/'+id+'/withdraw','POST',{})).status,200);
+    const data=await (await a('/api/profile')).json();assert.equal(data.profile.profile_visible,0);assert.equal(data.profile.portfolio_visible,0);assert.equal(data.profile.consent_status,'withdrawn');
+  });
+  await t.test('registration and payment remain disabled',async()=>{
+    assert.equal((await a('/api/auth/register','POST',{})).status,503);
+    assert.equal((await a('/api/payments/checkout','POST',{})).status,503);
+  });
+});
