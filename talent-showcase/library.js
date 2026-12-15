@@ -51,8 +51,15 @@
     image.height = height;
     image.decoding = 'async';
     image.loading = 'lazy';
-    image.src = './media/' + asset + '.webp';
-    image.srcset = './media/' + asset + '-small.webp ' + smallWidth + 'w, ./media/' + asset + '.webp ' + width + 'w';
+    if(photos[asset].ready===true){
+      image.src = './media/' + asset + '.webp';
+      image.srcset = './media/' + asset + '-small.webp ' + smallWidth + 'w, ./media/' + asset + '.webp ' + width + 'w';
+    }else{
+      image.classList.add('portrait-pending');
+      image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1280" viewBox="0 0 960 1280"><rect width="960" height="1280" fill="#182332"/><circle cx="480" cy="470" r="110" fill="#344457"/><path d="M210 1000V870a270 270 0 0 1 540 0v130" fill="#344457"/><path d="M110 1130h740" stroke="#6fa7bb" stroke-width="3"/></svg>');
+      image.dataset.altTh='ภาพประกอบรอนำเข้า';image.dataset.altEn='Portrait asset pending';
+      image.alt=locale.resolve(image.dataset.altTh,image.dataset.altEn,locale.active()).value;
+    }
     image.sizes = '(max-width: 620px) calc(100vw - 32px), (max-width: 1000px) 50vw, 650px';
     return image;
   }
@@ -79,7 +86,7 @@
       figure.append(button, caption);
       tiles.append(figure);
     }
-    return presentSection(featured ? 'Featured category still' : 'Demo media', [translated('p', 'Stock subjects shown for illustration.'), tiles]);
+    return tiles.children.length ? presentSection(featured ? 'Featured category still' : 'Demo media', [translated('p', 'Stock subjects shown for illustration.'), tiles]) : null;
   }
 
   function identity(profile) {
@@ -89,6 +96,7 @@
     logo.alt='PHUKET KIDS MODEL';
     heading.append(logo, node('p', categories[profile.category], 'category-kicker'),
       node('h2', profile.name), node('p', profile.title, 'profile-role'));
+    heading.append(node('p',['อายุ '+profile.age+' ปี · โปรไฟล์ตัวอย่าง','Age '+profile.age+' · illustrative profile'],'young-meta'));
     return heading;
   }
 
@@ -99,7 +107,7 @@
     image.fetchPriority = 'high';
     if (activeView === 1) image.sizes = '(max-width: 650px) 42vw, 300px';
     const figure = node('figure');
-    figure.append(image, translated('figcaption', 'Stock subjects shown for illustration.'));
+    figure.append(image, translated('figcaption', photos[profile.media[0]].ready===true?'Stock subjects shown for illustration.':'Portrait pending'));
     const copy = identity(profile);
     copy.append(node('p', profile.intro, 'hero-intro'));
     hero.append(copy, figure);
@@ -112,7 +120,8 @@
       presentSection('Core skills', [node('p', profile.skills)]),
       presentSection('Selected works', [node('p', profile.work)]),
       presentSection('Fictional experience', [node('p', profile.experience)]),
-      presentSection('Talent journey', [node('p', profile.journey)])
+      presentSection('Talent journey', [node('p', profile.journey)]),
+      presentSection('Sponsor fit', [node('p', profile.sponsor)])
     ];
   }
 
@@ -122,7 +131,7 @@
     output.dataset.view = String(activeView);
     output.dataset.profile = profile.id;
     const project = () => presentSection('Creative project', [node('p', profile.project)]);
-    const media = () => [gallery(profile), gallery(profile, true)];
+    const media = () => [gallery(profile), gallery(profile, true)].filter(Boolean);
     const information = () => {
       const group = node('div', null, 'editorial-sections');
       group.append(...detail(profile), project());
@@ -137,7 +146,7 @@
       () => [summary(profile), information()],
       () => [summary(profile), project()],
       () => [summary(profile), folio(), ...media()],
-      () => [identity(profile), folio(), ...media()],
+      () => [summary(profile), folio(), ...media()],
       () => [summary(profile), information(), ...media()]
     ][activeView];
     const contact = node('a', terms['Contact via PKM'], 'contact');
@@ -192,8 +201,8 @@
   function displayMode() {
     document.body.dataset.presentation = String(presentationMode);
     document.querySelector('.controls').hidden = presentationMode;
-    byId('profile-grid').hidden = presentationMode;
-    byId('sponsor-categories').hidden = !presentationMode;
+    byId('profile-grid').hidden = false;
+    byId('sponsor-categories').hidden = false;
     locale.text(toggle, terms[presentationMode ? 'Browse demo profiles' : 'Presentation mode']);
     locale.text(byId('page-title'), terms[presentationMode ? 'Sponsor demonstration' : 'Prototype Library']);
     document.title = byId('page-title').textContent + ' · PHUKET KIDS MODEL';

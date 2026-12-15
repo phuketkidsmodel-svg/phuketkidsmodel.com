@@ -322,7 +322,12 @@ async function main() {
     assert.ok((await publicPage.locator('#presentation').textContent()).trim().length>0);
     await prototypeLanguage('th');
     await checkPrototype('Talent showcase TH');
-    assert.equal(await publicPage.locator('#sponsor-categories button').count(),6);
+    assert.equal(await publicPage.locator('#sponsor-categories button').count(),8);
+    assert.equal(await publicPage.locator('#profile-grid .profile-tile').count(),8);
+    assert.equal(await publicPage.locator('#presentation .identity h2').textContent(),'MILA');
+    assert.equal(await publicPage.locator('#presentation .portrait-pending').count(),1);
+    await publicPage.locator('#sponsor-categories button').nth(2).click();
+    assert.equal(await publicPage.locator('#presentation .identity h2').textContent(),'RAY');
     assert.equal(await publicPage.locator('#products button').count(),5);
     assert.equal(await publicPage.locator('.demo-disclosure').isVisible(),true);
     assert.equal(await publicPage.locator('.masthead').evaluate(el=>getComputedStyle(document.body).backgroundColor),'rgb(12, 16, 24)');
@@ -343,7 +348,7 @@ async function main() {
       }
     }
     await publicPage.locator('#products button').first().click();
-    console.log('PASS Talent Showcase brand palette / navigation / six categories / five formats / compact Talent Card / demo disclosure');
+    console.log('PASS Talent Showcase brand palette / navigation / eight categories / five formats / compact Talent Card / demo disclosure');
     await publicPage.reload({waitUntil:'domcontentloaded'});
     await checkPrototype('Talent showcase reload');
     assert.equal(await publicPage.locator('html').getAttribute('lang'),'th');
