@@ -146,8 +146,7 @@ jobs:
     name: Offline website review package
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    needs: [backend, browser]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/codex/pkm-homepage-brand-mobile-20261213'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/codex/pkm-young-showcase-v067-20261215'
     steps:
       - name: Checkout tested revision
         uses: actions/checkout@v4
@@ -162,6 +161,6 @@ jobs:
         with:
           name: PKM-Website-Review
           path: ${{ runner.temp }}/pkm-review/
-          retention-days: 2
+          retention-days: 7
           compression-level: 1
           if-no-files-found: error

@@ -133,8 +133,8 @@ window.PKMPrototypeData = {
       "Illustrative profiles and concepts, not an available talent roster."
     ],
     "Stock subjects shown for illustration.": [
-      "ภาพและข้อมูลประกอบแนวคิด · ตัวละครสมมติ",
-      "Illustrative concept · fictional talent"
+      "ภาพประกอบแนวคิด · สร้างด้วย AI",
+      "AI-generated illustrative portrait"
     ],
     "Presentation categories": [
       "สำรวจตามประเภทความสามารถ",
@@ -727,88 +727,88 @@ window.PKMPrototypeData = {
         "ภาพตัวอย่าง MILA",
         "Illustrative portrait of MILA"
       ],
-      "width": 960,
-      "height": 1280,
-      "smallWidth": 480,
+      "width": 896,
+      "height": 1200,
+      "smallWidth": 478,
       "role": "hero",
-      "ready": false
+      "ready": true
     },
     "young-acting": {
       "words": [
         "ภาพตัวอย่าง NEO",
         "Illustrative portrait of NEO"
       ],
-      "width": 960,
-      "height": 1280,
-      "smallWidth": 480,
+      "width": 896,
+      "height": 1200,
+      "smallWidth": 478,
       "role": "hero",
-      "ready": false
+      "ready": true
     },
     "young-music": {
       "words": [
         "ภาพตัวอย่าง RAY",
         "Illustrative portrait of RAY"
       ],
-      "width": 960,
-      "height": 1280,
-      "smallWidth": 480,
+      "width": 896,
+      "height": 1200,
+      "smallWidth": 478,
       "role": "hero",
-      "ready": false
+      "ready": true
     },
     "young-dance": {
       "words": [
         "ภาพตัวอย่าง ARIA",
         "Illustrative portrait of ARIA"
       ],
-      "width": 960,
-      "height": 1280,
-      "smallWidth": 480,
+      "width": 896,
+      "height": 1200,
+      "smallWidth": 478,
       "role": "hero",
-      "ready": false
+      "ready": true
     },
     "young-culture": {
       "words": [
         "ภาพตัวอย่าง PIM",
         "Illustrative portrait of PIM"
       ],
-      "width": 960,
-      "height": 1280,
-      "smallWidth": 480,
+      "width": 896,
+      "height": 1200,
+      "smallWidth": 478,
       "role": "hero",
-      "ready": false
+      "ready": true
     },
     "young-presenting": {
       "words": [
         "ภาพตัวอย่าง AUSTIN",
         "Illustrative portrait of AUSTIN"
       ],
-      "width": 960,
-      "height": 1280,
-      "smallWidth": 480,
+      "width": 896,
+      "height": 1200,
+      "smallWidth": 478,
       "role": "hero",
-      "ready": false
+      "ready": true
     },
     "young-creative": {
       "words": [
         "ภาพตัวอย่าง AVA",
         "Illustrative portrait of AVA"
       ],
-      "width": 960,
-      "height": 1280,
-      "smallWidth": 480,
+      "width": 896,
+      "height": 1200,
+      "smallWidth": 478,
       "role": "hero",
-      "ready": false
+      "ready": true
     },
     "young-specialty": {
       "words": [
         "ภาพตัวอย่าง NICK",
         "Illustrative portrait of NICK"
       ],
-      "width": 960,
-      "height": 1280,
-      "smallWidth": 480,
+      "width": 896,
+      "height": 1200,
+      "smallWidth": 478,
       "role": "hero",
-      "ready": false
+      "ready": true
     }
   }
 };

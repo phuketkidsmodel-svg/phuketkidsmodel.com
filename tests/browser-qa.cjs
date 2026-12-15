@@ -325,7 +325,12 @@ async function main() {
     assert.equal(await publicPage.locator('#sponsor-categories button').count(),8);
     assert.equal(await publicPage.locator('#profile-grid .profile-tile').count(),8);
     assert.equal(await publicPage.locator('#presentation .identity h2').textContent(),'MILA');
-    assert.equal(await publicPage.locator('#presentation .portrait-pending').count(),1);
+    assert.equal(await publicPage.locator('#presentation .portrait-pending').count(),0);
+    for(let index=0;index<8;index++){
+      await publicPage.locator('#sponsor-categories button').nth(index).click();
+      await publicPage.waitForFunction(()=>{const im=document.querySelector('#presentation .hero img.art');return im&&im.complete&&im.naturalWidth>0&&im.currentSrc.includes('/media/young-');});
+      assert.equal(await publicPage.locator('#presentation .portrait-pending').count(),0);
+    }
     await publicPage.locator('#sponsor-categories button').nth(2).click();
     assert.equal(await publicPage.locator('#presentation .identity h2').textContent(),'RAY');
     assert.equal(await publicPage.locator('#products button').count(),5);
