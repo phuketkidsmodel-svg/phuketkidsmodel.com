@@ -52,6 +52,11 @@ jobs:
           node --check operations-media-production.js
           node --check operations-entry.js
           node --check tests/operations-browser.cjs
+      - name: Test local portrait import
+        run: |
+          python3 -m venv "$RUNNER_TEMP/pkm-portrait-venv"
+          "$RUNNER_TEMP/pkm-portrait-venv/bin/pip" install 'Pillow==12.0.0'
+          "$RUNNER_TEMP/pkm-portrait-venv/bin/python" scripts/test-young-portraits.py
       - name: Run isolated Express and SQLite tests
         run: npm test
       - name: Record QA outcome
