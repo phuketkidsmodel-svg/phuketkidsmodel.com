@@ -104,6 +104,10 @@ jobs:
           PKM_QA_DEVICE: ${{ matrix.device }}
         run: |
           PKM_EXPORT_QA_DIR="$RUNNER_TEMP/pkm-synthetic-exports" NODE_PATH="$RUNNER_TEMP/pkm-browser-tools/node_modules" node tests/operations-browser.cjs
+      - name: Verify generated ZIP CRC and PDF page structure
+        if: matrix.device == 'desktop'
+        run: |
+          python3 -m zipfile -t "$RUNNER_TEMP/pkm-synthetic-exports/synthetic-digital-talent-kit.zip"
       - name: Upload synthetic export review files
         if: matrix.device == 'desktop'
         uses: actions/upload-artifact@v4

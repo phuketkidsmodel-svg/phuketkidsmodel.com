@@ -33,7 +33,7 @@ async function renderExport({record,format,lang,type,options}){
   }
   let buffer;
   if(type==='pdf')buffer=await pdf(format);
-  else if(type==='png'){await prepare(format);buffer=await page.screenshot({fullPage:true,type:'png',timeout:15000});}
+  else if(type==='png'){await prepare(format);buffer=await page.locator('main').screenshot({type:'png',timeout:15000});}
   else if(type==='zip'&&format==='kit'){
    const entries=[];
    for(const k of Object.keys(formats).filter(x=>x!=='kit'))entries.push([k+'.pdf',await pdf(k)]);
