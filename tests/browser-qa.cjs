@@ -242,6 +242,60 @@ async function main() {
       assert.equal(await publicPage.evaluate(()=>Object.keys(sessionStorage).filter(k=>k.startsWith('pkm-preview-draft:')).length),0);
     }
     assert.equal(publicApiRequests,0,'Public content must not contact member APIs');
+    // Test the exact static prototype files as GitHub Pages serves them,
+    // without expanding the production Express allowlist.
+    const prototypeErrors=[];
+    publicPage.on('pageerror',error=>prototypeErrors.push(error.message));
+    await publicContext.route('**/membership-plans/**',route=>servePrototype(route,'membership-plans'));
+    await publicContext.route('**/talent-showcase/**',route=>servePrototype(route,'talent-showcase'));
+    async function servePrototype(route,folder){
+      const url=new URL(route.request().url());
+      if(url.origin!==base || !url.pathname.startsWith('/'+folder+'/'))return route.abort();
+      const root=path.resolve(__dirname,'..',folder);
+      const relative=decodeURIComponent(url.pathname.slice(folder.length+2))||'index.html';
+      const file=path.resolve(root,relative);
+      if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return route.abort();
+      return route.fulfill({path:file});
+    }
+    async function prototypeLanguage(lang){
+      await publicPage.locator('#lang [data-language="'+lang+'"]').click();
+      await publicPage.waitForFunction(lang=>document.documentElement.lang===lang,lang);
+    }
+    async function checkPrototype(label){
+      await publicPage.locator('#lang [data-language="th"]').waitFor({state:'visible'});
+      assert.equal(await publicPage.locator('#lang [data-language]').count(),2);
+      assert.equal(await publicPage.locator('#lang select').count(),0);
+      assert.equal(await publicPage.locator('#lang [data-language="en"]').isVisible(),true);
+      await publicPage.evaluate(()=>document.fonts.ready);
+      const width=await publicPage.evaluate(()=>({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+      assert.ok(width.scroll<=width.client+2,label+' horizontal overflow '+JSON.stringify(width));
+    }
+    await publicPage.evaluate(()=>localStorage.setItem('pkm-language','ru'));
+    await publicPage.goto(base+'/membership-plans/index.html',{waitUntil:'domcontentloaded'});
+    await checkPrototype('Membership plans');
+    assert.equal(await publicPage.locator('html').getAttribute('lang'),'th');
+    assert.deepEqual(await publicPage.locator('.plan-stage').allTextContents(),['FIRST STAGE','NEXT STAGE','SIGNATURE STAGE']);
+    assert.deepEqual((await publicPage.locator('.membership-plan .price').allTextContents()).map(s=>s.trim()),['999','1,999','3,999']);
+    await publicPage.locator('[data-compare="all"]').click();
+    assert.equal(await publicPage.locator('.comparison-feature:visible').count(),18);
+    await publicPage.locator('[data-compare="differences"]').click();
+    const differing=await publicPage.locator('.comparison-feature:visible').count();
+    assert.ok(differing>0&&differing<18);
+    await prototypeLanguage('en');
+    assert.equal(await publicPage.locator('#plans-title').textContent(),'Membership plans and annual pricing');
+    await checkPrototype('Membership plans EN');
+    await publicPage.goto(base+'/talent-showcase/index.html',{waitUntil:'domcontentloaded'});
+    await checkPrototype('Talent showcase');
+    assert.equal(await publicPage.locator('html').getAttribute('lang'),'en');
+    assert.ok((await publicPage.locator('#presentation').textContent()).trim().length>0);
+    await prototypeLanguage('th');
+    await checkPrototype('Talent showcase TH');
+    await publicPage.reload({waitUntil:'domcontentloaded'});
+    await checkPrototype('Talent showcase reload');
+    assert.equal(await publicPage.locator('html').getAttribute('lang'),'th');
+    assert.deepEqual(prototypeErrors,[],'Unexpected static prototype JavaScript errors');
+    assert.equal(publicApiRequests,0,'Static prototypes must not contact member APIs');
+    console.log('PASS static membership plans / 18 benefits / comparison filters / TH-EN persistence / talent showcase / responsive width');
     await publicContext.close();
     console.log('PASS public static release / personal forms closed / no member API calls');
     await context.close();
