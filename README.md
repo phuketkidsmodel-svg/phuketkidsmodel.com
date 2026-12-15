@@ -180,3 +180,6 @@ Owner-only, MFA-protected synthetic review endpoint synchronizes media and exist
 
 ## V0.6.2 isolated onboarding
 With the existing isolated prototype flags and `PKM_ONBOARDING_INTERNAL=1`, `/onboarding-test.html` exercises synthetic-only guardian/member account registration, simulated verification delivery, expiring single-use guardian invitation and Owner MFA review. Real email delivery and proof of guardian identity are NOT implemented. The generic public registration endpoint remains closed. No public visibility, commercial entitlement or payment is granted. Test tokens are intentionally returned only in this isolated flow; never use this mechanism for production. Owner review and guardian verification here are simulations, not proof of real-world authority.
+
+## Isolated media intake
+The existing synthetic operations upload route checks an explicit MIME/extension/folder allowlist, bounded format signatures, batch size (128 MiB), and stores a SHA-256 receipt. Failed batches are cleaned up and database inserts are transactional. Accepted uploads remain pending. This is NOT malware scanning, full decoding or content sanitisation; a matching signature does not prove a playable or safe file. Real upload release, external scanner, quarantine and retention controls require separate review. No public registration, payment or deployment changes.

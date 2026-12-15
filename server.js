@@ -13,6 +13,7 @@ const { openDatabase } = require('./db');
 const { SQLiteSessionStore } = require('./session-store');
 const { installOperations } = require('./operations-api');
 const { installOnboarding } = require('./operations-onboarding');
+const { inspectMedia, mediaAccept } = require('./operations-media-intake');
 
 const app = express();
 const port = Number(process.env.PORT || 8000);
@@ -69,6 +70,11 @@ const mfaEncryptionKey = crypto.createHash('sha256')
   .update(mfaSecret)
   .digest();
 const db = openDatabase(databasePath);
+const intakeEnabled=process.env.NODE_ENV==='test'&&talentCardPrototype&&process.env.PKM_OPERATIONS_INTERNAL==='1';
+if(intakeEnabled) db.exec(`CREATE TABLE IF NOT EXISTS operations_media_intake(
+ media_id INTEGER PRIMARY KEY REFERENCES media(id) ON DELETE CASCADE,
+ sha256 TEXT NOT NULL, check_version TEXT NOT NULL,
+ detected_mime TEXT NOT NULL, checked_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)`);
 const staffRoles = new Set(['owner', 'super_admin', 'pkm_staff', 'portfolio_editor', 'finance_admin']);
 const rolePermissions = {
   finance_admin: new Set(['payments.read', 'membership.read', 'membership.manage', 'finance.reports.read']),
@@ -1142,7 +1148,7 @@ const upload = multer({
         : folder === 'audio'
           ? file.mimetype.startsWith('audio/')
           : file.mimetype === 'application/pdf';
-    if (!matchesFolder) return cb(new multer.MulterError('LIMIT_UNEXPECTED_FILE', file.fieldname));
+    if (!matchesFolder || (intakeEnabled&&!mediaAccept(folder,file.originalname,file.mimetype))) return cb(new multer.MulterError('LIMIT_UNEXPECTED_FILE', file.fieldname));
 
     if (!req.pkmMediaUpload) {
       const existingCount = db.prepare(`
@@ -1183,17 +1189,27 @@ function releaseMediaUploadReservation(req) {
   else mediaUploadReservations.delete(state.reservationKey);
 }
 
-app.post('/api/media', requireAuth, requireRole('member'), (req, res, next) => {
-  upload.array('files', 20)(req, res, error => {
-    releaseMediaUploadReservation(req);
-    if (error) return next(error);
-    next();
+app.post('/api/media', requireAuth, requireRole('member'), (req,res,next)=>{
+  if(intakeEnabled&&!db.prepare("SELECT 1 FROM users WHERE id=? AND active=1 AND approval_status='approved' AND email LIKE '%@example.invalid' AND member_uuid LIKE 'PKM-MOCK-%'").get(req.authUser.id))return res.status(403).json({error:'Synthetic intake only'});
+  if(intakeEnabled&&!/^PKM-MOCK-[A-Z0-9-]+$/.test(req.session.user.memberUuid||''))return res.status(403).json({error:'Invalid test account'});
+  upload.array('files',20)(req,res,error=>{
+    if(error){releaseMediaUploadReservation(req);return next(error);}next();
   });
-}, (req, res) => {
+}, async (req,res,next)=>{
+  const files=req.files||[];
+  const cleanup=()=>Promise.all(files.map(f=>fs.promises.rm(f.path,{force:true})));
+  try {
   const year = Number(req.body.year);
   const folder = String(req.body.folder || '');
   if (!Number.isInteger(year) || year < 2027 || year > 2031 || !mediaLimits[folder]) {
-    return res.status(400).json({ error: 'Valid portfolio year and media folder required' });
+    await cleanup();return res.status(400).json({ error: 'Valid portfolio year and media folder required' });
+  }
+  if(intakeEnabled&&(!files.length||files.reduce((n,f)=>n+f.size,0)>128*1024*1024)){await cleanup();return res.status(400).json({error:'Empty batch or test batch exceeds 128 MiB'});}
+  const checks=[];
+  if(intakeEnabled){
+    try{for(const file of files)checks.push(await inspectMedia(file,folder));}
+    catch(error){await cleanup();return res.status(400).json({error:'File content does not match the supported media format',code:'MEDIA_FORMAT_REJECTED'});}
+    if(!db.prepare("SELECT 1 FROM users WHERE id=? AND active=1 AND approval_status='approved' AND access_role='member'").get(req.authUser.id)){await cleanup();return res.status(403).json({error:'Account no longer eligible'});}
   }
   const memberUuid = req.session.user.memberUuid;
   const insert = db.prepare(`INSERT INTO media (user_id,kind,original_name,stored_name,mime_type,size_bytes,portfolio_year,folder,stored_relative_path,status) VALUES (?,?,?,?,?,?,?,?,?, 'pending')`);
@@ -1214,11 +1230,13 @@ app.post('/api/media', requireAuth, requireRole('member'), (req, res, next) => {
     audio: db.prepare(`INSERT INTO audio (portfolio_version_id,media_id,title,status) VALUES (?,?,?,'pending')`)
   };
   const ids = [];
-  for (const file of req.files || []) {
+  db.transaction(()=>{
+  for (const [index,file] of files.entries()) {
     const kind = file.mimetype.startsWith('image/') ? 'photo' : file.mimetype.startsWith('video/') ? 'video' : file.mimetype.startsWith('audio/') ? 'audio' : 'document';
     const relativePath = path.posix.join(memberUuid, `portfolio_${year}`, folder, file.filename);
     const result = insert.run(req.session.user.id, kind, file.originalname.slice(0, 255), file.filename, file.mimetype, file.size, year, folder, relativePath);
     ids.push(result.lastInsertRowid);
+    if(intakeEnabled)db.prepare('INSERT INTO operations_media_intake(media_id,sha256,check_version,detected_mime) VALUES (?,?,?,?)').run(result.lastInsertRowid,checks[index].sha256,'signature-v1',checks[index].mime);
     if (profile && ['photo', 'video', 'audio'].includes(kind) && folder !== 'profile') {
       getPortfolioVersion.run(profile.id, year, `Portfolio V${String(year - 2026).padStart(2, '0')}`);
       const version = selectPortfolioVersion.get(profile.id, year);
@@ -1228,7 +1246,10 @@ app.post('/api/media', requireAuth, requireRole('member'), (req, res, next) => {
     }
   }
   audit(req, 'media.upload', 'media', null, { ids });
-  res.status(201).json({ uploaded: ids.length, ids });
+  })();
+  res.status(201).json({ uploaded: ids.length, ids, ...(intakeEnabled?{intake:'signature-checked',review:'pending',malwareScan:'not-performed'}:{}) });
+  }catch(error){try{await cleanup();}catch(cleanupError){return next(cleanupError);}return next(error);}
+  finally{releaseMediaUploadReservation(req);}
 });
 
 app.get('/api/talent-profiles', (req, res) => {

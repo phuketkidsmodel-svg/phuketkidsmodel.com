@@ -48,6 +48,7 @@ jobs:
           node --check operations-api.js
           node --check operations-integration.js
           node --check operations-onboarding.js
+          node --check operations-media-intake.js
           node --check operations-entry.js
           node --check tests/operations-browser.cjs
       - name: Run isolated Express and SQLite tests

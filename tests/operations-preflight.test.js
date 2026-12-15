@@ -30,7 +30,8 @@ async function client(base,email,password) {
   let session = login.headers.get('set-cookie').split(';')[0];
   let csrf = await (await fetch(base+'/api/auth/csrf',{headers:{cookie:session}})).json();
   return async (route,method='GET',body,csrfToken=csrf.token)=>{
-    const response=await fetch(base+route,{method,headers:{cookie:session,...(method!=='GET'?{'content-type':'application/json','x-csrf-token':csrfToken}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});
+    const multipart=body instanceof FormData;
+    const response=await fetch(base+route,{method,headers:{cookie:session,...(method!=='GET'?{...(!multipart?{'content-type':'application/json'}:{}),'x-csrf-token':csrfToken}:{})},...(body===undefined?{}:{body:multipart?body:JSON.stringify(body)})});
     const rotated=response.headers.get('set-cookie')?.split(';')[0];if(rotated&&rotated!==session){session=rotated;csrf=await (await fetch(base+'/api/auth/csrf',{headers:{cookie:session}})).json();}
     return response;
   };
@@ -218,6 +219,32 @@ test('Operations preflight: actual PKM routes, isolated synthetic records', {tim
     const p=await (await newMember('/api/profile')).json();assert.equal(p.profile.profile_visible,0);assert.equal(p.profile.portfolio_visible,0);
     const family=await (await newGuardian('/api/guardian/members')).json();assert.ok(JSON.stringify(family).includes('Mock New Member'));
     const check=new Database(dbPath);try{assert.equal(check.prepare('SELECT COUNT(*) n FROM memberships').get().n,0);assert.equal(check.prepare('SELECT COUNT(*) n FROM payments').get().n,0);assert.notEqual(check.prepare('SELECT email_token_hash FROM operations_onboarding WHERE user_id=?').get(newM.id).email_token_hash,newM.testVerificationToken);}finally{check.close();}
+  });
+  await t.test('media signature screening, mixed-batch cleanup and per-account scope',async()=>{
+    const form=(folder,items)=>{const f=new FormData();f.append('year','2030');f.append('folder',folder);for(const [name,mime,bytes] of items)f.append('files',new Blob([bytes],{type:mime}),name);return f;};
+    const image=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aD1sAAAAASUVORK5CYII=','base64');
+    const valid=['fixture.png','image/png',image],bad=['spoof.png','image/png',Buffer.from('not a valid image content')];
+    const fileCount=()=>fs.readdirSync(uploads,{recursive:true}).filter(n=>fs.statSync(path.join(uploads,n)).isFile()).length;
+    const before=fileCount();
+    assert.equal((await a('/api/media','POST',form('photos',[valid,bad]))).status,400);assert.equal(fileCount(),before);
+    assert.equal((await a('/api/media','POST',form('photos',[['wrong.jpg','image/png',image]]))).status,400);assert.equal(fileCount(),before);
+    assert.equal((await a('/api/media','POST',form('photos',[valid]),'invalid')).status,403);
+    assert.equal((await g('/api/media','POST',form('photos',[valid]))).status,403);
+    const response=await a('/api/media','POST',form('photos',[valid]));assert.equal(response.status,201);const result=await response.json();assert.equal(result.malwareScan,'not-performed');
+    const id=result.ids[0];assert.equal((await b('/api/media/'+id+'/download-url','POST',{})).status,403);
+    const wav=Buffer.alloc(46);wav.write('RIFF',0);wav.writeUInt32LE(38,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(8000,24);wav.writeUInt32LE(16000,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(2,40);
+    const mp4=Buffer.alloc(24);mp4.writeUInt32BE(24,0);mp4.write('ftypisom',4);mp4.write('isommp42',16); // signature fixture, not playable video
+    const pdf=Buffer.from('%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF\n'); // signature fixture, not a fully parsed document
+    for(const [folder,item] of [['audio',['fixture.wav','audio/wav',wav]],['videos',['fixture.mp4','video/mp4',mp4]],['documents',['fixture.pdf','application/pdf',pdf]]]){
+      assert.equal((await a('/api/media','POST',form(folder,[item]))).status,201);
+      assert.equal((await a('/api/media','POST',form(folder,[[item[0],item[1],Buffer.from('invalid media header and tail')]]))).status,400);
+    }
+    const check=new Database(dbPath);try{
+      assert.equal(check.prepare('SELECT COUNT(*) n FROM operations_media_intake').get().n,4);
+      assert.equal(check.prepare('SELECT sha256 FROM operations_media_intake WHERE media_id=?').get(id).sha256,crypto.createHash('sha256').update(image).digest('hex'));
+      assert.equal(check.prepare("SELECT COUNT(*) n FROM media WHERE portfolio_year=2030 AND status='pending'").get().n,4);
+      assert.equal(check.prepare("SELECT COUNT(*) n FROM media WHERE original_name='spoof.png'").get().n,0);
+    }finally{check.close();}
   });
   await t.test('registration and payment remain disabled',async()=>{
     assert.equal((await a('/api/auth/register','POST',{})).status,503);
