@@ -74,10 +74,6 @@
     desktop.setAttribute('role', 'group');
     desktop.dataset.ariaTh = 'เลือกภาษา';
     desktop.dataset.ariaEn = 'Language';
-    const mobile = document.createElement('select');
-    mobile.className = 'locale-mobile';
-    mobile.dataset.ariaTh = 'เลือกภาษา';
-    mobile.dataset.ariaEn = 'Language';
     for (const [index, option] of options.entries()) {
       if (index) {
         const divider = document.createElement('span');
@@ -93,14 +89,8 @@
       button.setAttribute('aria-label',option.name);
       button.addEventListener('click',()=>choose(option.code));
       desktop.append(button);
-      const item = document.createElement('option');
-      item.value = option.code;
-      item.lang = option.code;
-      item.textContent = option.name;
-      mobile.append(item);
     }
-    mobile.addEventListener('change',()=>choose(mobile.value));
-    container.append(desktop,mobile);
+    container.append(desktop);
     existing.replaceWith(container);
     return container;
   }
@@ -120,7 +110,6 @@
         button.classList.toggle('is-active',selected);
         button.setAttribute('aria-pressed',String(selected));
       });
-      switcher.querySelector('select').value = lang;
     }
     const note = document.getElementById('locale-review-note');
     if (note) {

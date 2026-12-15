@@ -22,25 +22,14 @@ html:is(:lang(zh-Hans), :lang(ru)) .editorial-intro h1[lang="en"] {
   font-family: "Plus Jakarta Sans", Arial, sans-serif;
 }
 #lang.pkm-locales .locale-desktop { display: flex; align-items: center; gap: 4px; }
-#lang.pkm-locales .locale-mobile { display: none; }
 .pkm-locales button[data-language] { min-height: 44px; white-space: nowrap; }
 .pkm-locales button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: .22em; }
 .locale-review-note { margin: 0 0 12px; color: #e6ce9c; font-size: .88rem; line-height: 1.55; }
 .locale-cross-preview { display: inline-flex; align-items: center; min-height: 44px; }
 #lang.pkm-locales :where(button, select):focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @media (max-width: 740px) {
-  #lang.pkm-locales .locale-desktop { display: none; }
-  #lang.pkm-locales .locale-mobile {
-    display: block;
-    min-height: 44px;
-    max-width: 103px;
-    width: auto;
-    padding-inline: 4px;
-    color: #fff;
-    background: #111;
-    border: 1px solid #747474;
-    border-radius: 4px;
-  }
+  #lang.pkm-locales .locale-desktop { display: flex; gap: 2px; }
+  #lang.pkm-locales button[data-language] { min-width: 44px; padding-inline: 8px; }
   .actions .pkm-membership-menu__trigger { max-width: 86px; white-space: normal; }
 }
 .profile-picker { max-width: 100%; }
