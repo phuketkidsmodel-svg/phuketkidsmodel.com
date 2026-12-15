@@ -86,6 +86,13 @@ async function main() {
       assert.equal(await page.locator('header .menu').getAttribute('aria-expanded'),'false');
     }
     await fit('Home');
+    assert.equal(await page.locator('#membership-entry-title').textContent(),'Your talent journey starts here.');
+    assert.equal(await page.locator('#membership-entry a[href="membership.html#benefits"]').count(),1);
+    assert.equal(await page.locator('#membership-entry a[href="membership.html#login"]').count(),1);
+    await language('th');
+    assert.equal(await page.locator('#membership-entry-title').textContent(),'เริ่มต้นเรื่องราวความสามารถของคุณ');
+    await fit('Home membership entry TH');
+    await language('en');
     if(device==='mobile'){
       const grid=page.locator('#cards');
       const last=grid.locator(':scope > *').last();
@@ -173,8 +180,11 @@ async function main() {
     await language('en');
     assert.equal(await page.locator('#pkm-growth-title').textContent(),"A member's learning journey");
     await fit('Membership');
-    assert.equal(await page.locator('#benefits .membership-intro-actions a[href="#plans"]').count(),1);
-    assert.equal(await page.locator('#benefits .membership-intro-actions p').textContent(),'Explore membership information and compare plans. Registration and payment are not open yet.');
+    assert.equal(await page.locator('#benefits .membership-intro-actions a[href="#register"]').count(),1);
+    assert.equal(await page.locator('#benefits .membership-intro-actions a[href="#login"]').count(),1);
+    assert.equal(await page.locator('#benefits .membership-intro-actions p').textContent(),'Free basic membership, profiles and portfolio deposits are planned. Registration, personal data submission and payment are not open yet.');
+    await page.locator('#benefits .membership-intro-actions a[href="#register"]').click();
+    await page.locator('#register').waitFor({state:'visible'});
     console.log('PASS membership / learning journey');
     await open('/member-portal.html#portfolio');
     await page.waitForURL('**/membership.html#login');
@@ -233,6 +243,12 @@ async function main() {
       return route.continue();
     });
     const publicPage=await publicContext.newPage();
+    await publicPage.goto(base+'/index.html',{waitUntil:'domcontentloaded'});
+    await publicPage.locator('#membership-entry a[href="membership.html#benefits"]').click();
+    await publicPage.locator('#benefits .membership-intro-actions a[href="#register"]').click();
+    await publicPage.locator('#register').waitFor({state:'visible'});
+    assert.equal(await publicPage.locator('#register .pkm-release-fields:not([disabled]),#register .pkm-release-fields:not([hidden])').count(),0);
+    assert.equal(publicApiRequests,0,'Membership entry must not collect data on the static site');
     for(const relative of publicPaths){
       const url=base+'/'+relative+(relative==='membership.html'?'#login':'');
       await publicPage.goto(url,{waitUntil:'domcontentloaded'});
