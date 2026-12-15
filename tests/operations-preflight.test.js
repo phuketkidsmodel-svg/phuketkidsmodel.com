@@ -63,7 +63,7 @@ test('Operations preflight: actual PKM routes, isolated synthetic records', {tim
   }finally{db.close();}
   const port=await portNumber(),base=`http://127.0.0.1:${port}`;
   // Existing prototype guard rejects real/default database and upload paths.
-  child=spawn(process.execPath,['server.js'],{cwd:path.resolve(__dirname,'..'),env:{...process.env,NODE_ENV:'test',PKM_TALENT_CARD_PROTOTYPE:'1',PKM_OPERATIONS_INTERNAL:'1',PKM_ONBOARDING_INTERNAL:'1',PKM_SESSION_STORE:'sqlite',DATABASE_PATH:dbPath,UPLOAD_DIR:uploads,PORT:String(port),SITE_URL:base,TRUST_PROXY:'0',SESSION_SECRET:crypto.randomBytes(32).toString('hex'),MFA_ENCRYPTION_KEY:crypto.randomBytes(32).toString('hex'),STRIPE_SECRET_KEY:'',STRIPE_WEBHOOK_SECRET:''},stdio:'ignore'});
+  child=spawn(process.execPath,['server.js'],{cwd:path.resolve(__dirname,'..'),env:{...process.env,NODE_ENV:'test',PKM_TALENT_CARD_PROTOTYPE:'1',PKM_OPERATIONS_INTERNAL:'1',PKM_ONBOARDING_INTERNAL:'1',PKM_REPRESENTATION_INTERNAL:'1',PKM_SESSION_STORE:'sqlite',DATABASE_PATH:dbPath,UPLOAD_DIR:uploads,PORT:String(port),SITE_URL:base,TRUST_PROXY:'0',SESSION_SECRET:crypto.randomBytes(32).toString('hex'),MFA_ENCRYPTION_KEY:crypto.randomBytes(32).toString('hex'),STRIPE_SECRET_KEY:'',STRIPE_WEBHOOK_SECRET:''},stdio:'ignore'});
   let ready=false;for(let i=0;i<100;i++){if(child.exitCode!==null)break;try{if((await fetch(base+'/api/auth/csrf')).ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,50));}assert.ok(ready,'isolated server starts');
   const a=await client(base,profiles[0].email,password),b=await client(base,profiles[1].email,password),g=await client(base,'guardian-ops@example.invalid',password),owner=await client(base,'owner-ops@example.invalid',password);
   await t.test('anonymous, wrong role and owner without MFA cannot read restricted endpoints',async()=>{
@@ -218,6 +218,46 @@ test('Operations preflight: actual PKM routes, isolated synthetic records', {tim
     const p=await (await newMember('/api/profile')).json();assert.equal(p.profile.profile_visible,0);assert.equal(p.profile.portfolio_visible,0);
     const family=await (await newGuardian('/api/guardian/members')).json();assert.ok(JSON.stringify(family).includes('Mock New Member'));
     const check=new Database(dbPath);try{assert.equal(check.prepare('SELECT COUNT(*) n FROM memberships').get().n,0);assert.equal(check.prepare('SELECT COUNT(*) n FROM payments').get().n,0);assert.notEqual(check.prepare('SELECT email_token_hash FROM operations_onboarding WHERE user_id=?').get(newM.id).email_token_hash,newM.testVerificationToken);}finally{check.close();}
+  });
+  await t.test('representation: one service agreement enables reviewed images for agency and media independently',async()=>{
+    const route='/api/operations/representation';
+    const check=new Database(dbPath);
+    let agencyId;
+    try{
+      agencyId=Number(check.prepare("INSERT INTO users(member_uuid,email,password_hash,role,access_role,display_name,active,approval_status) VALUES (?,?,?,'member','verified_employer','Mock Agency',1,'approved')").run('PKM-MOCK-REP-AGENCY','rep-agency@example.invalid',bcrypt.hashSync(password,10)).lastInsertRowid);
+      check.prepare("INSERT INTO employer_accounts(user_id,organization,contact_email,status,verified_at) VALUES (?,'Mock Agency','rep-agency@example.invalid','verified',CURRENT_TIMESTAMP)").run(agencyId);
+    }finally{check.close();}
+    const agency=await client(base,'rep-agency@example.invalid',password);
+    const agreement=scope=>({scope,granted:true,termsVersion:'PKM-REPRESENTATION-TEST-V1'});
+    const endpoint=route+'/members/'+memberA.id+'/agreement';
+    const directory=async()=> (await (await agency(route+'/directory')).json()).candidates;
+    assert.equal((await a(route+'/directory')).status,403);
+    assert.equal((await agency(route+'/media-queue')).status,403);
+    assert.equal((await agency('/representation-test.html')).status,200);
+    assert.equal((await directory()).length,0);
+    assert.equal((await b(endpoint,'POST',agreement('agency'))).status,404);
+    assert.equal((await a(endpoint,'POST',agreement('agency'),'invalid')).status,403);
+    assert.equal((await a(endpoint,'POST',agreement('agency'))).status,200);
+    assert.equal((await directory()).length,0);
+    assert.equal((await g(endpoint,'POST',agreement('agency'))).status,200);
+    let rows=await directory();assert.equal(rows.length,1);assert.ok(rows[0].photos.some(m=>m.id===photoId));assert.ok(!JSON.stringify(rows).includes('@example.invalid'));
+    assert.equal((await agency(route+'/photo/'+photoId+'?scope=agency')).status,200);
+    assert.equal((await agency(route+'/photo/'+photoId+'?scope=media')).status,403);
+    assert.equal((await (await owner(route+'/media-queue')).json()).candidates.length,0);
+    assert.equal((await a(endpoint,'POST',agreement('media'))).status,200);
+    assert.equal((await g(endpoint,'POST',agreement('media'))).status,200);
+    assert.equal((await (await owner(route+'/media-queue')).json()).candidates.length,1);
+    assert.equal((await agency(route+'/requests','POST',{memberId:memberA.id,message:'Mock casting enquiry'})).status,201);
+    assert.equal((await (await owner(route+'/requests')).json()).requests.length,1);
+    assert.equal((await g(route+'/assets/'+photoId+'/exclusion','POST',{scope:'agency',excluded:true})).status,200);
+    assert.equal((await agency(route+'/photo/'+photoId+'?scope=agency')).status,404);
+    assert.equal((await owner(route+'/photo/'+photoId+'?scope=media')).status,200);
+    assert.equal((await g(route+'/assets/'+photoId+'/exclusion','POST',{scope:'agency',excluded:false})).status,200);
+    assert.equal((await g(endpoint,'POST',{...agreement('agency'),granted:false})).status,200);
+    assert.equal((await directory()).length,0);
+    assert.equal((await agency(route+'/requests','POST',{memberId:memberA.id,message:'Mock follow up'})).status,404);
+    assert.equal((await (await owner(route+'/media-queue')).json()).candidates.length,1);
+    const finalDb=new Database(dbPath);try{assert.equal(finalDb.prepare('SELECT profile_visible FROM member_profiles WHERE user_id=?').get(memberA.id).profile_visible,0);}finally{finalDb.close();}
   });
   await t.test('registration and payment remain disabled',async()=>{
     assert.equal((await a('/api/auth/register','POST',{})).status,503);

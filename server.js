@@ -13,6 +13,7 @@ const { openDatabase } = require('./db');
 const { SQLiteSessionStore } = require('./session-store');
 const { installOperations } = require('./operations-api');
 const { installOnboarding } = require('./operations-onboarding');
+const { installRepresentation } = require('./operations-representation');
 
 const app = express();
 const port = Number(process.env.PORT || 8000);
@@ -2254,6 +2255,7 @@ app.get('/api/media/:id/download', requireAuth, (req, res) => {
 if (process.env.NODE_ENV === 'test' && talentCardPrototype && process.env.PKM_OPERATIONS_INTERNAL === '1') {
   installOperations({app, db, requireAuth, requireRole, validGuardianRelationship, audit, uploadDir, publicRoot});
   if(onboardingEnabled) installOnboarding({app,db,requireAuth,requireRole,authRateLimit,audit,publicRoot});
+  if(process.env.PKM_REPRESENTATION_INTERNAL==='1') installRepresentation({app,db,requireAuth,requireRole,validGuardianRelationship,audit,uploadDir,publicRoot});
   app.get('/operations-entry.js',(req,res)=>res.set('Cache-Control','no-store').type('js').sendFile(path.join(publicRoot,'operations-entry.js')));
 }
 
