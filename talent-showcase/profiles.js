@@ -13,8 +13,8 @@ window.PKMPrototypeData = {
       "Specialty"
     ],
     "All categories": [
-      "ทุกประเภท",
-      "All categories"
+      "ทุกสายความสามารถ",
+      "All disciplines"
     ],
     "All specialties": [
       "ทุกทักษะ",
@@ -719,6 +719,276 @@ window.PKMPrototypeData = {
       "media": [
         "young-specialty"
       ]
+    },
+    {
+      "id": "PKM-YOUNG-0009",
+      "name": "LUNA",
+      "age": 10,
+      "category": 0,
+      "title": [
+        "นางแบบไลฟ์สไตล์เด็ก",
+        "Junior lifestyle model"
+      ],
+      "intro": [
+        "สนุกกับการถ่ายภาพที่บอกเล่าความสดใสในชีวิตประจำวัน",
+        "Enjoys expressive everyday lifestyle photography."
+      ],
+      "bio": [
+        "สนใจแฟชั่นลำลองและการเคลื่อนไหวที่เป็นธรรมชาติ",
+        "Explores casual fashion and natural movement."
+      ],
+      "skills": [
+        "การโพสภาพ การแสดงสีหน้า การรับคำแนะนำ",
+        "Posing, facial expression, taking direction"
+      ],
+      "work": [
+        "Little Everyday Adventures — แนวคิดภาพถ่ายแฟชั่นครอบครัว",
+        "Little Everyday Adventures — family fashion editorial concept"
+      ],
+      "experience": [
+        "ฝึกถ่ายภาพบุคลิกหลายรูปแบบ (ตัวอย่าง)",
+        "Portrait expression practice (illustrative scenario)"
+      ],
+      "journey": [
+        "พัฒนาความมั่นใจในการทำงานกับกล้อง",
+        "Builds confidence in front of a camera."
+      ],
+      "project": [
+        "Little Everyday Adventures — แนวคิดภาพถ่ายแฟชั่นครอบครัว",
+        "Little Everyday Adventures — family fashion editorial concept"
+      ],
+      "sponsor": [
+        "แบรนด์เสื้อผ้าเด็ก ห้างสรรพสินค้า และกิจกรรมครอบครัว",
+        "Children's apparel, shopping centres and family events"
+      ],
+      "media": [
+        "reserve/reserve-fashion"
+      ]
+    },
+    {
+      "id": "PKM-YOUNG-0010",
+      "name": "KENJI",
+      "age": 12,
+      "category": 1,
+      "title": [
+        "นักแสดงละครและหน้ากล้อง",
+        "Junior theatre and screen actor"
+      ],
+      "intro": [
+        "ชอบอ่านบทและค้นหาวิธีถ่ายทอดเรื่องราวของตัวละคร",
+        "Enjoys reading scripts and exploring character stories."
+      ],
+      "bio": [
+        "ฝึกการแสดงผ่านบทสนทนาและการสื่อสารกับคู่แสดง",
+        "Explores dialogue and responsive scene work."
+      ],
+      "skills": [
+        "อ่านบท การใช้เสียง การแสดงฉากคู่",
+        "Script reading, voice projection, scene work"
+      ],
+      "work": [
+        "The First Scene — แนวคิดละครสั้น",
+        "The First Scene — short theatre concept"
+      ],
+      "experience": [
+        "อ่านบทและซ้อมฉากสั้น (ตัวอย่าง)",
+        "Script reading and scene rehearsal (illustrative scenario)"
+      ],
+      "journey": [
+        "พัฒนาความชัดเจนในการสื่อสารและจังหวะการแสดง",
+        "Develops clear delivery and performance timing."
+      ],
+      "project": [
+        "The First Scene — แนวคิดละครสั้น",
+        "The First Scene — short theatre concept"
+      ],
+      "sponsor": [
+        "สตูดิโอการแสดง สื่อครอบครัว และผู้ผลิตละคร",
+        "Acting studios, family media and theatre producers"
+      ],
+      "media": [
+        "reserve/reserve-acting"
+      ]
+    },
+    {
+      "id": "PKM-YOUNG-0011",
+      "name": "BELLA",
+      "age": 13,
+      "category": 3,
+      "title": [
+        "นักเต้นและการแสดงร่วมสมัย",
+        "Young contemporary performer"
+      ],
+      "intro": [
+        "สนใจการเคลื่อนไหวที่ผสมผสานจังหวะและความคิดสร้างสรรค์",
+        "Explores rhythm and creative movement."
+      ],
+      "bio": [
+        "ฝึกท่าพื้นฐานและการประสานจังหวะกับทีม",
+        "Practises movement foundations and ensemble timing."
+      ],
+      "skills": [
+        "การนับจังหวะ การเต้นร่วมสมัย การซ้อมเป็นทีม",
+        "Rhythm, contemporary dance, ensemble rehearsal"
+      ],
+      "work": [
+        "Find Your Rhythm — แนวคิดการแสดงบนเวที",
+        "Find Your Rhythm — stage performance concept"
+      ],
+      "experience": [
+        "ซ้อมการเคลื่อนไหวในสตูดิโอ (ตัวอย่าง)",
+        "Studio movement rehearsal (illustrative scenario)"
+      ],
+      "journey": [
+        "พัฒนาการควบคุมการเคลื่อนไหวและการแสดงออก",
+        "Develops movement control and expression."
+      ],
+      "project": [
+        "Find Your Rhythm — แนวคิดการแสดงบนเวที",
+        "Find Your Rhythm — stage performance concept"
+      ],
+      "sponsor": [
+        "สตูดิโอเต้น กิจกรรมกีฬา และเวทีสร้างสรรค์",
+        "Dance studios, active lifestyle brands and creative stages"
+      ],
+      "media": [
+        "reserve/reserve-dance"
+      ]
+    },
+    {
+      "id": "PKM-YOUNG-0012",
+      "name": "JAY",
+      "age": 11,
+      "category": 5,
+      "title": [
+        "พิธีกรกิจกรรมเด็ก",
+        "Junior event host"
+      ],
+      "intro": [
+        "ชอบพูดคุยกับผู้คนและเล่าเรื่องให้เข้าใจง่าย",
+        "Enjoys connecting with people and telling clear stories."
+      ],
+      "bio": [
+        "ฝึกแนะนำกิจกรรมและการใช้ไมโครโฟนในสถานการณ์จำลอง",
+        "Practises introductions and microphone technique in sample scenarios."
+      ],
+      "skills": [
+        "การพูดบนเวที การใช้เสียง การสัมภาษณ์",
+        "Stage speaking, voice delivery, interviewing"
+      ],
+      "work": [
+        "Hello Phuket — แนวคิดรายการกิจกรรมสร้างสรรค์",
+        "Hello Phuket — creative event programme concept"
+      ],
+      "experience": [
+        "ซ้อมเปิดรายการและสัมภาษณ์สั้น (ตัวอย่าง)",
+        "Opening remarks and short interview practice (illustrative scenario)"
+      ],
+      "journey": [
+        "เรียนรู้การฟังและการสื่อสารอย่างเป็นธรรมชาติ",
+        "Develops listening skills and natural delivery."
+      ],
+      "project": [
+        "Hello Phuket — แนวคิดรายการกิจกรรมสร้างสรรค์",
+        "Hello Phuket — creative event programme concept"
+      ],
+      "sponsor": [
+        "ผู้จัดงาน สื่อท้องถิ่น และกิจกรรมชุมชน",
+        "Event organisers, local media and community events"
+      ],
+      "media": [
+        "reserve/reserve-young-host"
+      ]
+    },
+    {
+      "id": "PKM-YOUNG-0013",
+      "name": "SOFIA",
+      "age": 14,
+      "category": 6,
+      "title": [
+        "นักวาดภาพและนักเล่าเรื่องด้วยภาพ",
+        "Young illustrator"
+      ],
+      "intro": [
+        "ชอบบันทึกสิ่งรอบตัวผ่านลายเส้นและสี",
+        "Enjoys recording everyday observations through line and colour."
+      ],
+      "bio": [
+        "ทดลองจัดองค์ประกอบภาพและพัฒนาแนวคิดจากสมุดสเกตช์",
+        "Explores composition and ideas through sketchbooks."
+      ],
+      "skills": [
+        "วาดภาพประกอบ สเกตช์ การเล่าเรื่องด้วยภาพ",
+        "Illustration, sketching, visual storytelling"
+      ],
+      "work": [
+        "A Little World in Colour — แนวคิดชุดภาพประกอบ",
+        "A Little World in Colour — illustration collection concept"
+      ],
+      "experience": [
+        "ทดลองวาดภาพจากสิ่งรอบตัว (ตัวอย่าง)",
+        "Observational drawing exercises (illustrative scenario)"
+      ],
+      "journey": [
+        "พัฒนารูปแบบงานและเอกลักษณ์การเล่าเรื่อง",
+        "Develops an individual visual storytelling style."
+      ],
+      "project": [
+        "A Little World in Colour — แนวคิดชุดภาพประกอบ",
+        "A Little World in Colour — illustration collection concept"
+      ],
+      "sponsor": [
+        "อุปกรณ์ศิลปะ สถาบันสร้างสรรค์ และพื้นที่จัดแสดง",
+        "Art supplies, creative education and exhibition spaces"
+      ],
+      "media": [
+        "reserve/reserve-visual-artist"
+      ]
+    },
+    {
+      "id": "PKM-YOUNG-0014",
+      "name": "TEO",
+      "age": 13,
+      "category": 7,
+      "title": [
+        "นักประดิษฐ์และหุ่นยนต์รุ่นใหม่",
+        "Young robotics maker"
+      ],
+      "intro": [
+        "สนุกกับการประกอบชิ้นส่วนและทดลองแก้ปัญหา",
+        "Enjoys building components and solving practical challenges."
+      ],
+      "bio": [
+        "ฝึกออกแบบต้นแบบและอธิบายวิธีทำงานของชิ้นส่วน",
+        "Explores prototype design and explaining how components work."
+      ],
+      "skills": [
+        "ประกอบต้นแบบ การคิดเชิงระบบ การนำเสนอ",
+        "Prototyping, systems thinking, presentation"
+      ],
+      "work": [
+        "Invent a Better Day — แนวคิดสิ่งประดิษฐ์เพื่อชีวิตประจำวัน",
+        "Invent a Better Day — everyday invention concept"
+      ],
+      "experience": [
+        "ทดลองหุ่นยนต์เพื่อการเรียนรู้ (ตัวอย่าง)",
+        "Educational robotics trial (illustrative scenario)"
+      ],
+      "journey": [
+        "พัฒนาการแก้ปัญหาและการสื่อสารไอเดีย",
+        "Develops problem solving and idea communication."
+      ],
+      "project": [
+        "Invent a Better Day — แนวคิดสิ่งประดิษฐ์เพื่อชีวิตประจำวัน",
+        "Invent a Better Day — everyday invention concept"
+      ],
+      "sponsor": [
+        "สถาบัน STEM ผู้ผลิตอุปกรณ์การเรียนรู้ และเทคโนโลยี",
+        "STEM education, learning equipment and technology partners"
+      ],
+      "media": [
+        "reserve/reserve-robotics"
+      ]
     }
   ],
   "photos": {
@@ -807,6 +1077,66 @@ window.PKMPrototypeData = {
       "width": 896,
       "height": 1200,
       "smallWidth": 478,
+      "role": "hero",
+      "ready": true
+    },
+    "reserve/reserve-fashion": {
+      "words": [
+        "ภาพตัวอย่าง LUNA",
+        "Illustrative portrait of LUNA"
+      ],
+      "width": 896,
+      "height": 1200,
+      "role": "hero",
+      "ready": true
+    },
+    "reserve/reserve-acting": {
+      "words": [
+        "ภาพตัวอย่าง KENJI",
+        "Illustrative portrait of KENJI"
+      ],
+      "width": 896,
+      "height": 1200,
+      "role": "hero",
+      "ready": true
+    },
+    "reserve/reserve-dance": {
+      "words": [
+        "ภาพตัวอย่าง BELLA",
+        "Illustrative portrait of BELLA"
+      ],
+      "width": 896,
+      "height": 1200,
+      "role": "hero",
+      "ready": true
+    },
+    "reserve/reserve-young-host": {
+      "words": [
+        "ภาพตัวอย่าง JAY",
+        "Illustrative portrait of JAY"
+      ],
+      "width": 896,
+      "height": 1200,
+      "role": "hero",
+      "ready": true
+    },
+    "reserve/reserve-visual-artist": {
+      "words": [
+        "ภาพตัวอย่าง SOFIA",
+        "Illustrative portrait of SOFIA"
+      ],
+      "width": 896,
+      "height": 1200,
+      "role": "hero",
+      "ready": true
+    },
+    "reserve/reserve-robotics": {
+      "words": [
+        "ภาพตัวอย่าง TEO",
+        "Illustrative portrait of TEO"
+      ],
+      "width": 896,
+      "height": 1200,
       "role": "hero",
       "ready": true
     }

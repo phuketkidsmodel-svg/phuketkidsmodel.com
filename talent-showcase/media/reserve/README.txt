@@ -1,1 +1,1 @@
-Six AI-generated illustrative portraits for future collection concepts. These are separate fictional characters, not additional photographs of the eight existing profiles. Not part of the available talent roster.
+Six AI-generated illustrative portraits, now used for six distinct fictional portfolio concepts (LUNA, KENJI, BELLA, JAY, SOFIA, TEO). Not additional photographs of the original eight profiles and not an available talent roster.

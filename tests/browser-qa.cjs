@@ -322,16 +322,32 @@ async function main() {
     assert.ok((await publicPage.locator('#presentation').textContent()).trim().length>0);
     await prototypeLanguage('th');
     await checkPrototype('Talent showcase TH');
-    assert.equal(await publicPage.locator('#sponsor-categories button').count(),8);
-    assert.equal(await publicPage.locator('#profile-grid .profile-tile').count(),8);
+    assert.equal(await publicPage.locator('#sponsor-categories button').count(),9);
+    assert.equal(await publicPage.locator('#profile-grid .profile-tile').count(),14);
     assert.equal(await publicPage.locator('#presentation .identity h2').textContent(),'MILA');
-    assert.equal(await publicPage.locator('#presentation .portrait-pending').count(),0);
+    const expectedCounts=[2,2,1,2,1,2,2,2];
     for(let index=0;index<8;index++){
-      await publicPage.locator('#sponsor-categories button').nth(index).click();
-      await publicPage.waitForFunction(()=>{const im=document.querySelector('#presentation .hero img.art');return im&&im.complete&&im.naturalWidth>0&&im.currentSrc.includes('/media/young-');});
-      assert.equal(await publicPage.locator('#presentation .portrait-pending').count(),0);
+      await publicPage.locator('#sponsor-categories button[data-discipline="'+index+'"]').click();
+      assert.equal(await publicPage.locator('#profile-grid .profile-tile').count(),expectedCounts[index]);
     }
-    await publicPage.locator('#sponsor-categories button').nth(2).click();
+    await publicPage.locator('#sponsor-categories button[data-discipline=""]').click();
+    assert.equal(await publicPage.locator('#profile-grid .profile-tile').count(),14);
+    for(let index=0;index<14;index++){
+      const tile=publicPage.locator('#profile-grid .profile-tile').nth(index);
+      const id=await tile.getAttribute('data-profile-id');
+      await tile.click();
+      assert.equal(await publicPage.locator('#presentation').getAttribute('data-profile'),id);
+      await publicPage.waitForFunction(()=>{const im=document.querySelector('#presentation .hero img.art');return im&&im.complete&&im.naturalWidth>0&&im.currentSrc.includes('/media/');});
+      assert.equal(await publicPage.locator('#presentation .portrait-pending').count(),0);
+      for(let product=0;product<5;product++){
+        await publicPage.locator('#products button').nth(product).click();
+        assert.equal(await publicPage.locator('#presentation').getAttribute('data-view'),String(product));
+        assert.equal(await publicPage.locator('#presentation').getAttribute('data-profile'),id);
+        assert.equal(await publicPage.locator('#presentation .hero img.art').count(),1);
+      }
+    }
+    await publicPage.locator('#products button').first().click();
+    await publicPage.locator('#sponsor-categories button[data-discipline="2"]').click();
     assert.equal(await publicPage.locator('#presentation .identity h2').textContent(),'RAY');
     assert.equal(await publicPage.locator('#products button').count(),5);
     assert.equal(await publicPage.locator('.demo-disclosure').isVisible(),true);
@@ -353,7 +369,7 @@ async function main() {
       }
     }
     await publicPage.locator('#products button').first().click();
-    console.log('PASS Talent Showcase brand palette / navigation / eight categories / five formats / compact Talent Card / demo disclosure');
+    console.log('PASS Talent Showcase brand palette / navigation / eight categories / fourteen profiles / seventy view combinations / compact Talent Card / demo disclosure');
     await publicPage.reload({waitUntil:'domcontentloaded'});
     await checkPrototype('Talent showcase reload');
     assert.equal(await publicPage.locator('html').getAttribute('lang'),'th');

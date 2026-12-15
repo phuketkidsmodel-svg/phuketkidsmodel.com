@@ -53,7 +53,7 @@
     image.loading = 'lazy';
     if(photos[asset].ready===true){
       image.src = './media/' + asset + '.webp';
-      image.srcset = './media/' + asset + '-small.webp ' + smallWidth + 'w, ./media/' + asset + '.webp ' + width + 'w';
+      if(smallWidth) image.srcset = './media/' + asset + '-small.webp ' + smallWidth + 'w, ./media/' + asset + '.webp ' + width + 'w';
     }else{
       image.classList.add('portrait-pending');
       image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1280" viewBox="0 0 960 1280"><rect width="960" height="1280" fill="#182332"/><circle cx="480" cy="470" r="110" fill="#344457"/><path d="M210 1000V870a270 270 0 0 1 540 0v130" fill="#344457"/><path d="M110 1130h740" stroke="#6fa7bb" stroke-width="3"/></svg>');
@@ -152,7 +152,7 @@
     const contact = node('a', terms['Contact via PKM'], 'contact');
     contact.href='https://www.facebook.com/PhuketKidsModel';
     output.replaceChildren(node('p', views[activeView], 'product-label'), ...renderView(), contact);
-    categoryButtons.forEach((button, index) => button.setAttribute('aria-pressed', String(index === profile.category)));
+    categoryButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.discipline === category.value)));
     buttons.forEach((button, index) => button.setAttribute('aria-pressed', String(index === activeView)));
     for (const tile of byId('profile-grid').children) tile.setAttribute('aria-pressed', String(tile.dataset.profileId === profile.id));
     updateReviewStatus();
@@ -234,9 +234,16 @@
     byId('products').append(button);
   });
   dialog.addEventListener('close', () => lastTrigger?.focus());
+  const allButton = node('button', terms['All categories']);
+  allButton.type='button';
+  allButton.dataset.discipline='';
+  allButton.onclick=()=>{category.value='';specialty.value='';refreshPicker(picker.value);};
+  categoryButtons.push(allButton);
+  byId('sponsor-categories').append(allButton);
   categories.forEach((label, index) => {
     const button = node('button', label);
     button.type = 'button';
+    button.dataset.discipline=String(index);
     button.onclick = () => {
       category.value = String(index);
       specialty.value = '';
