@@ -1,0 +1,1 @@
+Six AI-generated illustrative portraits for future collection concepts. These are separate fictional characters, not additional photographs of the eight existing profiles. Not part of the available talent roster.
