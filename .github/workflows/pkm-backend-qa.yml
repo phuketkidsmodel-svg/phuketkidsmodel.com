@@ -46,6 +46,9 @@ jobs:
           node --check operations-products.js
           node --check operations-export.js
           node --check operations-api.js
+          node --check operations-integration.js
+          node --check operations-entry.js
+          node --check tests/operations-browser.cjs
       - name: Run isolated Express and SQLite tests
         run: npm test
       - name: Record QA outcome
@@ -112,7 +115,7 @@ jobs:
         if: matrix.device == 'desktop'
         uses: actions/upload-artifact@v4
         with:
-          name: PKM-V04-Synthetic-Exports
+          name: PKM-V051-Synthetic-Exports
           path: ${{ runner.temp }}/pkm-synthetic-exports/
           retention-days: 3
           if-no-files-found: error
@@ -127,7 +130,7 @@ jobs:
             echo "## PKM Browser QA — $QA_DEVICE"
             echo "Revision: $TESTED_SHA"
             echo "Outcome: **$QA_RESULT**"
-            echo "Actual site and API; isolated mock accounts; Chromium only."
+            echo "Actual site and API; isolated mock accounts; Chromium and WebKit."
           } >> "$GITHUB_STEP_SUMMARY"
 
   review-package:

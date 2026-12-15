@@ -31,7 +31,7 @@ function installOperations({app,db,requireAuth,requireRole,validGuardianRelation
  const staff=req=>['owner','super_admin'].includes(role(req));
  const canRead=(req,m)=>Boolean(m&&synthetic(m.user_id)&&(staff(req)||(role(req)==='member'&&m.user_id===req.authUser.id)||(role(req)==='guardian'&&validGuardianRelationship(req.authUser.id,m.user_id))));
  const canDecide=(req,m)=>Boolean(m&&synthetic(m.user_id)&&((role(req)==='member'&&m.user_id===req.authUser.id)||(role(req)==='guardian'&&primaryGuardian.get(m.user_id)?.id===req.authUser.id)));
- function assetState(m){const guardian=primaryGuardian.get(m.user_id);const memberGranted=active(m.id,m.user_id);const guardianGranted=Boolean(guardian&&active(m.id,guardian.id));return {memberGranted,guardianGranted,ready:m.status==='approved'&&memberGranted&&guardianGranted};}
+ function assetState(m){const guardian=primaryGuardian.get(m.user_id);const memberGranted=active(m.id,m.user_id);const guardianGranted=Boolean(guardian&&synthetic(guardian.id)&&active(m.id,guardian.id));return {memberGranted,guardianGranted,ready:m.status==='approved'&&memberGranted&&guardianGranted};}
  const descriptor=(req,m)=>({id:m.id,name:m.original_name,kind:m.kind,year:m.portfolio_year,review:m.status,member:staff(req)||role(req)==='guardian'?m.display_name:undefined,...assetState(m),canDecide:canDecide(req,m),canReview:staff(req)});
  const getAsset=req=>{const id=Number(req.params.id||req.query.assetId);return Number.isSafeInteger(id)&&id>0?mediaById.get(id):null;};
  const locked=res=>res.status(403).json({error:'Internal product requires approved media and current member/guardian rights'});
@@ -42,7 +42,8 @@ function installOperations({app,db,requireAuth,requireRole,validGuardianRelation
   let rows,metrics=null;
   if(staff(req)){
    rows=db.prepare(`SELECT m.*,u.display_name FROM media m JOIN users u ON u.id=m.user_id WHERE u.active=1 AND u.access_role='member' ORDER BY m.id DESC LIMIT 200`).all();
-   metrics={members:db.prepare("SELECT COUNT(*) n FROM users WHERE active=1 AND access_role='member'").get().n,media:db.prepare('SELECT COUNT(*) n FROM media').get().n,pending:db.prepare("SELECT COUNT(*) n FROM media WHERE status='pending'").get().n};
+   const scope="u.active=1 AND u.approval_status='approved' AND u.access_role='member' AND u.member_uuid LIKE 'PKM-MOCK-%' AND u.email LIKE '%@example.invalid'";
+   metrics={members:db.prepare("SELECT COUNT(*) n FROM users u WHERE "+scope).get().n,media:db.prepare("SELECT COUNT(*) n FROM media m JOIN users u ON u.id=m.user_id WHERE "+scope).get().n,pending:db.prepare("SELECT COUNT(*) n FROM media m JOIN users u ON u.id=m.user_id WHERE "+scope+" AND m.status='pending'").get().n};
   }else if(role(req)==='member'){
    rows=db.prepare('SELECT m.*,u.display_name FROM media m JOIN users u ON u.id=m.user_id WHERE m.user_id=? ORDER BY m.id DESC LIMIT 200').all(req.authUser.id);
   }else{
@@ -59,9 +60,22 @@ function installOperations({app,db,requireAuth,requireRole,validGuardianRelation
   db.transaction(()=>{db.prepare('INSERT INTO operations_asset_rights(media_id,actor_id,granted,expires_at,terms_version) VALUES(?,?,?,?,?)').run(m.id,req.authUser.id,granted?1:0,granted?new Date(expires).toISOString():null,terms);audit(req,'operations.asset.rights','media',m.id,{granted,scope:'internal-pilot',terms});})();
   privateHeaders(res);res.json(descriptor(req,m));
  });
+ app.patch('/api/operations/assets/:id/review',...guard,(req,res)=>{
+  if(!staff(req))return res.status(403).json({error:'Owner review required'});
+  const m=getAsset(req);if(!canRead(req,m))return res.status(404).json({error:'Asset not available'});
+  const status=req.body?.status;if(!['pending','approved','rejected'].includes(status)||Object.keys(req.body||{}).length!==1)return res.status(400).json({error:'Invalid review'});
+  db.transaction(()=>{
+   db.prepare('UPDATE media SET status=? WHERE id=?').run(status,m.id);
+   db.prepare('UPDATE portfolio_media SET status=? WHERE media_id=?').run(status,m.id);
+   for(const table of ['photos','videos','audio'])db.prepare('UPDATE '+table+' SET status=? WHERE media_id=?').run(status,m.id);
+   audit(req,'operations.asset.review','media',m.id,{status,scope:'internal-pilot'});
+  })();
+  privateHeaders(res);res.json(descriptor(req,mediaById.get(m.id)));
+ });
  app.get('/api/operations/assets/:id/image',...guard,(req,res)=>{
   const m=getAsset(req);if(!canRead(req,m))return res.status(404).end();
-  if(!assetState(m).ready)return locked(res);
+  const state=assetState(m);const reviewPreview=req.query.review==='1'&&staff(req)&&state.memberGranted&&state.guardianGranted;
+  if(!state.ready&&!reviewPreview)return locked(res);
   if(!['image/jpeg','image/png','image/webp'].includes(m.mime_type)||!m.stored_relative_path)return res.status(404).end();
   let real,root;try{root=fs.realpathSync(uploadDir);real=fs.realpathSync(path.resolve(root,m.stored_relative_path));if(!fs.statSync(real).isFile())return res.status(404).end();}catch{return res.status(404).end();}
   if(!real.startsWith(root+path.sep))return res.status(404).end();

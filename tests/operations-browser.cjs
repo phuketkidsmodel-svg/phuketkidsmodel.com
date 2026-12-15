@@ -22,6 +22,7 @@ async function main(){
   try{
    const member=db.prepare('SELECT id FROM users WHERE email=?').get(profiles[0].email).id;
    const guardian=Number(db.prepare("INSERT INTO users(member_uuid,email,password_hash,role,access_role,display_name,active,approval_status) VALUES (?,?,?,'guardian','guardian','Mock guardian',1,'approved')").run('PKM-MOCK-BROWSER-G','ops-guardian@example.invalid',bcrypt.hashSync(password,10)).lastInsertRowid);
+   db.prepare("INSERT INTO users(member_uuid,email,password_hash,role,access_role,display_name,active,approval_status) VALUES (?,?,?,'admin','owner','Mock Owner',1,'approved')").run('PKM-MOCK-BROWSER-OWNER','ops-owner@example.invalid',bcrypt.hashSync(password,10));
    db.prepare("INSERT INTO guardian_profiles(user_id,verification_status,verified_at) VALUES (?,'verified',CURRENT_TIMESTAMP)").run(guardian);
    db.prepare("INSERT INTO guardian_relationships(member_user_id,guardian_user_id,status,verified_at) VALUES (?,?,'verified',CURRENT_TIMESTAMP)").run(member,guardian);
    assetId=Number(db.prepare("INSERT INTO media(user_id,kind,original_name,stored_name,mime_type,size_bytes,status,stored_relative_path,folder,portfolio_year) VALUES (?,'document','Synthetic portfolio','synthetic.txt','text/plain',4,'approved','synthetic.txt','documents',2027)").run(member).lastInsertRowid);
@@ -91,6 +92,58 @@ async function main(){
      const data=await (await context.request.get(base+'/api/operations/workspace')).json();const deposit=data.assets.find(a=>a.name==='synthetic-deposit.png');assert.ok(deposit);assert.equal(deposit.review,'pending');assert.equal(deposit.ready,false);assert.equal(deposit.year,2028);
      const other=await browser.newContext();try{await login(other,profiles[1].email);const otherData=await (await other.request.get(base+'/api/operations/integration')).json();assert.equal(otherData.receipts.length,0);const otherWorkspace=await (await other.request.get(base+'/api/operations/workspace')).json();assert.ok(!otherWorkspace.assets.some(a=>a.id===deposit.id));}finally{await other.close();}
      const portal=await context.newPage();await portal.goto(base+'/member-portal.html');await portal.locator('#pkm-operations-entry').waitFor();assert.equal(await portal.locator('#pkm-operations-entry').getAttribute('href'),'/operations-workspace.html');await portal.close();
+     // End-to-end: the exact deposited asset, not a seeded approved fixture.
+     const item=page.locator('#assets .row').filter({hasText:'synthetic-deposit.png'});
+     const route=base+'/api/operations/assets/'+deposit.id;
+     const productUrl=base+'/api/operations/products/profile?assetId='+deposit.id;
+     const {token:mt}=await (await context.request.get(base+'/api/auth/csrf')).json();
+     assert.equal((await context.request.patch(route+'/review',{headers:{'x-csrf-token':mt},data:{status:'approved'}})).status(),403);
+     assert.equal((await context.request.get(productUrl)).status(),403);
+     await item.getByRole('button',{name:'ยืนยันสิทธิ์ทดสอบ 30 วัน'}).click();await page.getByText('บันทึกสถานะทดสอบแล้ว',{exact:true}).waitFor();
+     const family=await browser.newContext({viewport});const owner=await browser.newContext({viewport});
+     try{
+      await login(family,'ops-guardian@example.invalid');
+      const familyPage=await family.newPage();await familyPage.goto(base+'/operations-workspace.html');
+      const familyItem=familyPage.locator('#assets .row').filter({hasText:'synthetic-deposit.png'});
+      await familyItem.getByRole('button',{name:'ยืนยันสิทธิ์ทดสอบ 30 วัน'}).click();await familyPage.getByText('บันทึกสถานะทดสอบแล้ว',{exact:true}).waitFor();
+      assert.equal((await family.request.get(productUrl)).status(),403);
+      await login(owner,'ops-owner@example.invalid');
+      assert.equal((await owner.request.get(base+'/api/operations/workspace')).status(),403);
+      const {token:ot}=await (await owner.request.get(base+'/api/auth/csrf')).json();
+      const setup=await owner.request.post(base+'/api/auth/mfa/setup',{headers:{'x-csrf-token':ot},data:{password}});assert.equal(setup.status(),200);
+      const {secret}=await setup.json(),alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+      let bits='';for(const char of secret)bits+=alphabet.indexOf(char).toString(2).padStart(5,'0');
+      const key=Buffer.from((bits.match(/.{8}/g)||[]).map(x=>parseInt(x,2))),counter=Buffer.alloc(8);counter.writeBigUInt64BE(BigInt(Math.floor(Date.now()/30000)));
+      const digest=crypto.createHmac('sha1',key).update(counter).digest(),offset=digest[digest.length-1]&15;
+      const code=String((digest.readUInt32BE(offset)&0x7fffffff)%1000000).padStart(6,'0');
+      assert.equal((await owner.request.post(base+'/api/auth/mfa/confirm-setup',{headers:{'x-csrf-token':ot},data:{code}})).status(),200);
+      const ownerPortal=await owner.newPage();await ownerPortal.goto(base+'/admin.html');await ownerPortal.locator('#pkm-operations-entry').waitFor({state:'attached'});assert.equal(await ownerPortal.locator('#pkm-operations-entry').getAttribute('href'),'/operations-workspace.html');await ownerPortal.close();
+      const op=await owner.newPage();assert.equal((await op.goto(base+'/operations-workspace.html')).status(),200);
+      await op.getByText('Review Queue · คิวตรวจรับ',{exact:true}).waitFor();
+      await op.locator('#reviewFilter').selectOption('pending');
+      const row=op.locator('#assets .row').filter({hasText:'synthetic-deposit.png'});
+      await row.getByRole('link',{name:'ดูภาพก่อนตรวจรับ'}).waitFor();
+      const preview=await owner.request.get(route+'/image?review=1');assert.equal(preview.status(),200);assert.deepEqual(await preview.body(),fixturePng(0));
+      assert.equal((await context.request.get(route+'/image?review=1')).status(),403);
+      await row.getByRole('button',{name:'ผ่านการตรวจรับ'}).click();await op.getByText('บันทึกผลตรวจรับแล้ว',{exact:true}).waitFor();
+      assert.equal(await row.isVisible(),false);
+      await op.locator('#reviewFilter').selectOption('approved');await row.waitFor();
+      const check=new Database(dbPath);try{for(const table of ['media','portfolio_media','photos']){const column=table==='media'?'id':'media_id';assert.equal(check.prepare('SELECT status FROM '+table+' WHERE '+column+'=?').get(deposit.id).status,'approved');}}finally{check.close();}
+      await page.reload();await page.locator('#asset option[value="'+deposit.id+'"]').waitFor({state:'attached'});
+      await page.locator('#asset').selectOption(String(deposit.id));assert.equal(await page.locator('#products a').count(),5);
+      const file=await context.request.post(base+'/api/operations/products/profile/export?assetId='+deposit.id,{headers:{'x-csrf-token':mt},data:{type:'pdf'},timeout:120000});
+      assert.equal(file.status(),200);assert.equal((await file.body()).subarray(0,5).toString(),'%PDF-');
+      const receiptId=Number(file.headers()['x-pkm-export-receipt']);assert.ok(receiptId>0);
+      let receipts=(await (await context.request.get(base+'/api/operations/integration')).json()).receipts;
+      assert.equal(receipts.find(r=>r.id===receiptId).state,'recorded');
+      assert.equal(receipts.find(r=>r.id===receiptId).sha256,crypto.createHash('sha256').update(await file.body()).digest('hex'));
+      if(process.env.PKM_EXPORT_QA_DIR)fs.writeFileSync(path.join(process.env.PKM_EXPORT_QA_DIR,'v051-same-asset-profile.pdf'),await file.body());
+      await familyItem.getByRole('button',{name:'ถอนสิทธิ์',exact:true}).click();await familyPage.getByText('บันทึกสถานะทดสอบแล้ว',{exact:true}).waitFor();
+      assert.equal((await context.request.get(productUrl)).status(),403);
+      assert.equal((await owner.request.get(route+'/image?review=1')).status(),403);
+      receipts=(await (await context.request.get(base+'/api/operations/integration')).json()).receipts;assert.equal(receipts.find(r=>r.id===receiptId).state,'rights-unavailable');
+      console.log('PKM_V051_LIFECYCLE_PASS same asset upload guardian member owner MFA review preview export receipt withdrawal');
+     }finally{await family.close();await owner.close();}
      console.log('PKM_V05_INTEGRATION_PASS basic deposit receipts revocation upgrade interest portal entry');
     }
     const size=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));assert.ok(size.scroll<=size.width+2,JSON.stringify(size));assert.deepEqual(errors,[]);
