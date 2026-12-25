@@ -79,7 +79,7 @@ async function main() {
     // SEC-01: assert the actual HTTP policy and prove disallowed scripts are blocked.
     const cspResponse = await fetch(base+'/index.html');
     const csp = cspResponse.headers.get('content-security-policy') || '';
-    assert.ok(cspResponse.ok() && csp,'SEC-01 CSP response header must be present');
+    assert.ok(cspResponse.ok && csp,'SEC-01 CSP response header must be present');
     for(const directive of ["default-src 'self'","script-src 'self' 'unsafe-inline'","script-src-attr 'none'","object-src 'none'","base-uri 'self'","form-action 'self'","frame-ancestors 'none'"]){
       assert.ok(csp.includes(directive),'SEC-01 missing CSP directive: '+directive);
     }
