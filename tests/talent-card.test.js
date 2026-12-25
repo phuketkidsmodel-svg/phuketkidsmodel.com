@@ -137,6 +137,40 @@ test('prototype uses isolated mock profiles and existing member authorization', 
     method:'POST',headers:{cookie:guardianCookie,'x-csrf-token':guardianCsrf.token}
   });
   assert.equal(mediaUrlAfterWithdrawal.status,404,'SEC-02 nonexistent synthetic media remains inaccessible');
+  // SEC-02: real signed media URL and employer grant are invalidated after guardian withdrawal.
+  const mediaDb = new Database(dbPath);
+  const employerId = Number(mediaDb.prepare("INSERT INTO users(member_uuid,email,password_hash,role,access_role,display_name,active,approval_status) VALUES (?,?,?,'employer','verified_employer','Synthetic Employer',1,'approved')").run('PKM-MOCK-EMPLOYER','sec02-employer@example.invalid',bcrypt.hashSync(password,10)).lastInsertRowid);
+  const employerAccount = Number(mediaDb.prepare("INSERT INTO employer_accounts(user_id,organization,contact_email,status,verified_at) VALUES (?,'Synthetic Employer','sec02-employer@example.invalid','verified',CURRENT_TIMESTAMP)").run(employerId).lastInsertRowid);
+  const project = Number(mediaDb.prepare("INSERT INTO project_requests(employer_account_id,organization,contact_email,details,status) VALUES (?,'Synthetic Employer','sec02-employer@example.invalid','SEC-02 synthetic project','approved')").run(employerAccount).lastInsertRowid);
+  const shortlist = Number(mediaDb.prepare("INSERT INTO talent_shortlists(employer_account_id,project_request_id,name,status,approval_status) VALUES (?,?,'SEC-02 mock shortlist','active','approved')").run(employerAccount,project).lastInsertRowid);
+  const memberProfile = mediaDb.prepare("SELECT id FROM member_profiles WHERE user_id=?").get(memberOne).id;
+  mediaDb.prepare("INSERT INTO shortlist_members(shortlist_id,member_profile_id,status) VALUES (?,?,'active')").run(shortlist,memberProfile);
+  const version = Number(mediaDb.prepare("INSERT INTO portfolio_versions(member_profile_id,year,version_label,status,published_at) VALUES (?,2027,'SEC-02','published',CURRENT_TIMESTAMP)").run(memberProfile).lastInsertRowid);
+  const mediaFile='sec02-synthetic-media.txt';
+  fs.writeFileSync(path.join(uploads,mediaFile),'SEC02 synthetic bytes');
+  const mediaId=Number(mediaDb.prepare("INSERT INTO media(user_id,kind,original_name,stored_name,mime_type,size_bytes,status,stored_relative_path,folder,portfolio_year) VALUES (?,'photo',? ,?,'text/plain',20,'approved',?,'photos',2027)").run(memberOne,mediaFile,mediaFile,mediaFile).lastInsertRowid);
+  mediaDb.prepare("INSERT INTO portfolio_media(portfolio_version_id,media_id,media_type,status) VALUES (?,?,'photo','approved')").run(version,mediaId);
+  const grantConsent = mediaDb.prepare("INSERT INTO consent_records(member_user_id,guardian_user_id,consent_by_user_id,consent_type,project_request_id,granted,expires_at) VALUES (?,?,?,'project_portfolio',?,1,?)");
+  grantConsent.run(memberOne,guardianId,memberOne,project,expires);
+  const guardianProjectConsent=Number(grantConsent.run(memberOne,guardianId,guardianId,project,expires).lastInsertRowid);
+  grantConsent.run(memberOne,guardianId,guardianId,project,expires); // duplicate guardian project consent
+  const grantId=Number(mediaDb.prepare("INSERT INTO access_grants(employer_account_id,portfolio_version_id,consent_record_id,granted_by_user_id,project_request_id,scope,expires_at) VALUES (?,?,?,?,?,'view',?)").run(employerAccount,version,guardianProjectConsent,guardianId,project,expires).lastInsertRowid);
+  mediaDb.close();
+  const employerCookie=await login(base,'sec02-employer@example.invalid',password);
+  const employerCsrf=(await (await fetch(base+'/api/auth/csrf',{headers:{cookie:employerCookie}})).json()).token;
+  const signedResponse=await fetch(base+'/api/media/'+mediaId+'/download-url',{method:'POST',headers:{cookie:employerCookie,'x-csrf-token':employerCsrf}});
+  assert.equal(signedResponse.status,200,'SEC-02 employer may receive a signed media URL before withdrawal');
+  const signedUrl=(await signedResponse.json()).url;
+  assert.equal((await fetch(base+signedUrl,{headers:{cookie:employerCookie}})).status,200,'SEC-02 old signed URL works before withdrawal');
+  const projectWithdraw=await fetch(base+'/api/consents/'+guardianProjectConsent+'/withdraw',{method:'POST',headers:{cookie:guardianCookie,'x-csrf-token':guardianCsrf.token}});
+  assert.equal(projectWithdraw.status,200,'SEC-02 guardian withdraws project portfolio consent');
+  assert.equal((await fetch(base+signedUrl,{headers:{cookie:employerCookie}})).status,403,'SEC-02 old signed URL is blocked after withdrawal');
+  assert.equal((await fetch(base+'/api/media/'+mediaId+'/download-url',{method:'POST',headers:{cookie:employerCookie,'x-csrf-token':employerCsrf}})).status,403,'SEC-02 new signed URL is blocked after withdrawal');
+  const grantDb=new Database(dbPath,{readonly:true});
+  assert.ok(grantDb.prepare("SELECT revoked_at FROM access_grants WHERE id=?").get(grantId).revoked_at,'SEC-02 project grant is revoked');
+  assert.equal(grantDb.prepare("SELECT COUNT(*) n FROM consent_records WHERE member_user_id=? AND consent_by_user_id=? AND project_request_id=? AND consent_type='project_portfolio' AND granted=1 AND withdrawn_at IS NULL").get(memberOne,guardianId,project).n,0,'SEC-02 duplicate guardian project consent is revoked');
+  grantDb.close();
+  console.log('PKM_SEC02_MEDIA_REVOKE_PASS previously signed URL, new URL, duplicate project consent, grant revoked');
   const verifyConsent = new Database(dbPath,{readonly:true});
   const remaining = verifyConsent.prepare("SELECT COUNT(*) n FROM consent_records WHERE member_user_id=? AND consent_by_user_id=? AND consent_type='public_profile' AND granted=1 AND withdrawn_at IS NULL");
   const activeForFirst = remaining.get(memberOne,guardianId).n;
