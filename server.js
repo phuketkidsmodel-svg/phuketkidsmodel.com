@@ -123,8 +123,25 @@ function authRateLimit(maxAttempts, windowMs) {
   };
 }
 
+// Keep scripts same-origin in production. The isolated synthetic QA pages still
+// contain inline test harnesses; permit those only in the test environment.
+const cspDirectives = {
+  defaultSrc: ["'self'"],
+  scriptSrc: process.env.NODE_ENV === 'test' ? ["'self'", "'unsafe-inline'"] : ["'self'"],
+  scriptSrcAttr: ["'none'"],
+  styleSrc: ["'self'", "'unsafe-inline'"], // Existing pages use inline styles.
+  imgSrc: ["'self'", 'data:', 'blob:'],
+  fontSrc: ["'self'", 'data:'],
+  connectSrc: ["'self'"],
+  frameSrc: ['https://www.youtube-nocookie.com'],
+  objectSrc: ["'none'"],
+  baseUri: ["'self'"],
+  formAction: ["'self'"],
+  frameAncestors: ["'none'"],
+  upgradeInsecureRequests: process.env.NODE_ENV === 'production' ? [] : null
+};
 app.use(helmet({
-  contentSecurityPolicy: false,
+  contentSecurityPolicy: { directives: cspDirectives },
   crossOriginResourcePolicy: { policy: 'same-origin' }
 }));
 app.use(express.urlencoded({ extended: false, limit: '1mb' }));
