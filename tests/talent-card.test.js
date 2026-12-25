@@ -109,7 +109,7 @@ test('prototype uses isolated mock profiles and existing member authorization', 
   const memberOne = consentDb.prepare('SELECT id FROM users WHERE email=?').get(profiles[0].email).id;
   const memberTwo = consentDb.prepare('SELECT id FROM users WHERE email=?').get(profiles[1].email).id;
   const guardianId = consentDb.prepare('SELECT id FROM users WHERE email=?').get('guardian@example.invalid').id;
-  consentDb.prepare("INSERT INTO guardian_profiles(user_id,verification_status,verified_at) VALUES (?,'verified',CURRENT_TIMESTAMP)").run(guardianId);
+  consentDb.prepare("UPDATE guardian_profiles SET verification_status='verified',verified_at=CURRENT_TIMESTAMP WHERE user_id=?").run(guardianId);
   for (const id of [memberOne,memberTwo]) {
     consentDb.prepare("INSERT INTO guardian_relationships(member_user_id,guardian_user_id,status,verified_at) VALUES (?,?,'verified',CURRENT_TIMESTAMP)").run(id,guardianId);
   }
