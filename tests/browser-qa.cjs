@@ -56,14 +56,16 @@ async function main() {
     page.on('pageerror',error=>errors.push(error.message));
     const open=async(relative)=>{
       const target=new URL(relative,base).href;
-      // Playwright returns null for same-document/hash-only navigations.
-      // Require a successful HTTP response after a reload in that case.
-      let response=await page.goto(target,{waitUntil:'domcontentloaded'});
+      // A hash-only navigation stays in the same document and has no HTTP response.
+      // Do not reload: it can reset login state and is not needed to validate the hash.
+      const response=await page.goto(target,{waitUntil:'domcontentloaded'});
       if(response===null){
         assert.equal(page.url(),target,'Same-document navigation must reach the requested URL');
-        response=await page.reload({waitUntil:'domcontentloaded'});
+        assert.equal(await page.evaluate(()=>document.readyState==='loading'),false,
+          'Same-document navigation must retain a loaded document');
+      }else{
+        assert.ok(response.ok(),'Page must load: '+relative+' (HTTP '+response.status()+')');
       }
-      assert.ok(response&&response.ok(),'Page must load: '+relative+' (HTTP '+(response?.status()??'no response')+')');
     };
     const language=async(code)=>{
       await page.locator('#lang [data-language="'+code+'"]').click();
