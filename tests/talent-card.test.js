@@ -128,6 +128,15 @@ test('prototype uses isolated mock profiles and existing member authorization', 
     method:'POST',headers:{cookie:guardianCookie,'x-csrf-token':guardianCsrf.token}
   });
   assert.equal(withdrawn.status,200,'SEC-02 verified guardian may withdraw consent');
+  const publicProfileAfterWithdrawal = await fetch(base+'/api/talent-profiles');
+  assert.equal(publicProfileAfterWithdrawal.status,200,'SEC-02 public directory remains reachable');
+  const profileRows = await publicProfileAfterWithdrawal.json();
+  assert.equal(JSON.stringify(profileRows).includes('PKM-MOCK-MUSIC'),false,
+    'SEC-02 withdrawn member must not appear in public profile results');
+  const mediaUrlAfterWithdrawal = await fetch(base+'/api/media/999999/download-url',{
+    method:'POST',headers:{cookie:guardianCookie,'x-csrf-token':guardianCsrf.token}
+  });
+  assert.equal(mediaUrlAfterWithdrawal.status,404,'SEC-02 nonexistent synthetic media remains inaccessible');
   const verifyConsent = new Database(dbPath,{readonly:true});
   const remaining = verifyConsent.prepare("SELECT COUNT(*) n FROM consent_records WHERE member_user_id=? AND consent_by_user_id=? AND consent_type='public_profile' AND granted=1 AND withdrawn_at IS NULL");
   const activeForFirst = remaining.get(memberOne,guardianId).n;
