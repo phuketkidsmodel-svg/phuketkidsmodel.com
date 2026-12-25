@@ -76,7 +76,35 @@ async function main() {
       const size=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
       assert.ok(size.scroll<=size.width+2,label+' horizontal overflow: '+JSON.stringify(size));
     };
+    // SEC-01: assert the actual HTTP policy and prove disallowed scripts are blocked.
+    const cspResponse = await fetch(base+'/index.html');
+    const csp = cspResponse.headers.get('content-security-policy') || '';
+    assert.ok(cspResponse.ok() && csp,'SEC-01 CSP response header must be present');
+    for(const directive of ["default-src 'self'","script-src 'self' 'unsafe-inline'","script-src-attr 'none'","object-src 'none'","base-uri 'self'","form-action 'self'","frame-ancestors 'none'"]){
+      assert.ok(csp.includes(directive),'SEC-01 missing CSP directive: '+directive);
+    }
+    assert.ok(csp.includes('frame-src https://www.youtube-nocookie.com'),'SEC-01 YouTube privacy embed must be scoped');
     await open('/index.html');
+    const cspProbe = await page.evaluate(async()=>{
+      const violation = new Promise(resolve=>{
+        const timeout=setTimeout(()=>resolve(null),3000);
+        document.addEventListener('securitypolicyviolation',event=>{
+          if(event.violatedDirective==='script-src-elem'||event.violatedDirective==='script-src'){
+            clearTimeout(timeout);
+            resolve({directive:event.violatedDirective,blockedURI:event.blockedURI});
+          }
+        },{once:true});
+      });
+      const probe=document.createElement('script');
+      probe.src='data:text/javascript,window.__pkmCspInjected=true';
+      document.head.appendChild(probe);
+      const result=await violation;
+      probe.remove();
+      return {result,executed:window.__pkmCspInjected===true};
+    });
+    assert.equal(cspProbe.executed,false,'SEC-01 data: script must not execute');
+    assert.ok(cspProbe.result,'SEC-01 browser must report a blocked script');
+    console.log('PKM_SEC01_CSP_PASS '+device+' HTTP directives and browser script blocking');
     await page.locator('h1').first().waitFor({state:'visible'});
     await page.waitForFunction(()=>{const img=document.querySelector('header .logo img');return img&&img.complete&&img.naturalWidth>0;});
     await language('en');
