@@ -927,7 +927,13 @@ app.post('/api/consents/:id/withdraw', requireAuth, (req, res) => {
     validGuardianRelationship(req.authUser.id, record.member_user_id);
   if (!memberOwner && !guardianOwner) return res.status(404).json({ error: 'Consent record not found' });
   db.transaction(() => {
-    db.prepare(`UPDATE consent_records SET granted=0,withdrawn_at=CURRENT_TIMESTAMP WHERE id=?`).run(consentId);
+    // Withdraw all active decisions by the same consenting actor for this member and scope.
+    // A duplicate older grant must not remain effective after an explicit withdrawal.
+    db.prepare(`
+      UPDATE consent_records SET granted=0,withdrawn_at=CURRENT_TIMESTAMP
+      WHERE member_user_id=? AND consent_by_user_id=? AND consent_type=?
+        AND project_request_id IS ? AND granted=1 AND withdrawn_at IS NULL
+    `).run(record.member_user_id, record.consent_by_user_id, record.consent_type, record.project_request_id);
     if (record.project_request_id) {
       db.prepare(`
         UPDATE access_grants SET revoked_at=COALESCE(revoked_at,CURRENT_TIMESTAMP)
