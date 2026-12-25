@@ -104,6 +104,39 @@ test('prototype uses isolated mock profiles and existing member authorization', 
   assert.equal(verificationDb.prepare("SELECT COUNT(*) AS n FROM training_records WHERE provider='PKM learning pilot'").get().n,1);
   verificationDb.close();
 
+  // SEC-02: isolated synthetic consent-withdrawal regression; no real member data.
+  const consentDb = new Database(dbPath);
+  const memberOne = consentDb.prepare('SELECT id FROM users WHERE email=?').get(profiles[0].email).id;
+  const memberTwo = consentDb.prepare('SELECT id FROM users WHERE email=?').get(profiles[1].email).id;
+  const guardianId = consentDb.prepare('SELECT id FROM users WHERE email=?').get('guardian@example.invalid').id;
+  consentDb.prepare("INSERT INTO guardian_profiles(user_id,verification_status,verified_at) VALUES (?,'verified',CURRENT_TIMESTAMP)").run(guardianId);
+  for (const id of [memberOne,memberTwo]) {
+    consentDb.prepare("INSERT INTO guardian_relationships(member_user_id,guardian_user_id,status,verified_at) VALUES (?,?,'verified',CURRENT_TIMESTAMP)").run(id,guardianId);
+  }
+  const insertConsent = consentDb.prepare("INSERT INTO consent_records(member_user_id,guardian_user_id,consent_by_user_id,consent_type,project_request_id,granted,expires_at) VALUES (?,?,?,'public_profile',NULL,1,?)");
+  const expires = new Date(Date.now()+86400000).toISOString();
+  const firstConsent = Number(insertConsent.run(memberOne,guardianId,guardianId,expires).lastInsertRowid);
+  insertConsent.run(memberOne,guardianId,guardianId,expires); // duplicate active grant for same scope
+  insertConsent.run(memberTwo,guardianId,guardianId,expires); // unrelated member must stay untouched
+  consentDb.close();
+  const guardianCsrf = await (await fetch(base+'/api/auth/csrf',{headers:{cookie:guardianCookie}})).json();
+  const crossAccount = await fetch(base+'/api/consents/'+firstConsent+'/withdraw',{
+    method:'POST',headers:{cookie:second,'x-csrf-token':(await (await fetch(base+'/api/auth/csrf',{headers:{cookie:second}})).json()).token}
+  });
+  assert.equal(crossAccount.status,404,'SEC-02 unrelated member cannot withdraw another member consent');
+  const withdrawn = await fetch(base+'/api/consents/'+firstConsent+'/withdraw',{
+    method:'POST',headers:{cookie:guardianCookie,'x-csrf-token':guardianCsrf.token}
+  });
+  assert.equal(withdrawn.status,200,'SEC-02 verified guardian may withdraw consent');
+  const verifyConsent = new Database(dbPath,{readonly:true});
+  const remaining = verifyConsent.prepare("SELECT COUNT(*) n FROM consent_records WHERE member_user_id=? AND consent_by_user_id=? AND consent_type='public_profile' AND granted=1 AND withdrawn_at IS NULL");
+  const activeForFirst = remaining.get(memberOne,guardianId).n;
+  const activeForSecond = remaining.get(memberTwo,guardianId).n;
+  verifyConsent.close();
+  assert.equal(activeForSecond,1,'SEC-02 withdrawal must not alter another member');
+  assert.equal(activeForFirst,0,'SEC-02 withdrawal must revoke duplicate active consent for the same scope');
+  console.log('PKM_SEC02_CONSENT_WITHDRAWAL_PASS duplicate scope, guardian authority, account isolation');
+
   for (const mock of profiles) {
     await t.test(mock.category, async () => {
       const cookie = await login(base, mock.email, password);
