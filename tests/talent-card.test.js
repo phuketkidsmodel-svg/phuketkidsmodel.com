@@ -145,7 +145,9 @@ test('prototype uses isolated mock profiles and existing member authorization', 
   const shortlist = Number(mediaDb.prepare("INSERT INTO talent_shortlists(employer_account_id,project_request_id,name,status,approval_status) VALUES (?,?,'SEC-02 mock shortlist','active','approved')").run(employerAccount,project).lastInsertRowid);
   const memberProfile = mediaDb.prepare("SELECT id FROM member_profiles WHERE user_id=?").get(memberOne).id;
   mediaDb.prepare("INSERT INTO shortlist_members(shortlist_id,member_profile_id,status) VALUES (?,?,'active')").run(shortlist,memberProfile);
-  const version = Number(mediaDb.prepare("INSERT INTO portfolio_versions(member_profile_id,year,version_label,status,published_at) VALUES (?,2027,'SEC-02','published',CURRENT_TIMESTAMP)").run(memberProfile).lastInsertRowid);
+  const existingVersion=mediaDb.prepare("SELECT id FROM portfolio_versions WHERE member_profile_id=? AND year=2027").get(memberProfile);
+  const version=existingVersion ? existingVersion.id : Number(mediaDb.prepare("INSERT INTO portfolio_versions(member_profile_id,year,version_label,status,published_at) VALUES (?,2027,'SEC-02','published',CURRENT_TIMESTAMP)").run(memberProfile).lastInsertRowid);
+  mediaDb.prepare("UPDATE portfolio_versions SET status='published',published_at=CURRENT_TIMESTAMP WHERE id=?").run(version);
   const mediaFile='sec02-synthetic-media.txt';
   fs.writeFileSync(path.join(uploads,mediaFile),'SEC02 synthetic bytes');
   const mediaId=Number(mediaDb.prepare("INSERT INTO media(user_id,kind,original_name,stored_name,mime_type,size_bytes,status,stored_relative_path,folder,portfolio_year) VALUES (?,'photo',? ,?,'text/plain',20,'approved',?,'photos',2027)").run(memberOne,mediaFile,mediaFile,mediaFile).lastInsertRowid);
