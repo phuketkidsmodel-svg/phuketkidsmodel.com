@@ -86,11 +86,6 @@ const mediaUploadReservations = new Map();
 
 fs.mkdirSync(uploadDir, { recursive: true });
 const publicRoot = path.resolve(__dirname);
-// Private archive assets are supplied separately on the owner-only DEV preview.
-const founderPreviewDirectory = process.env.NODE_ENV === 'development' &&
-  process.env.FOUNDER_PRIVATE_ARCHIVE_DIR
-  ? path.resolve(process.env.FOUNDER_PRIVATE_ARCHIVE_DIR)
-  : null;
 const isPathWithin = (directory, candidate) => {
   const relativePath = path.relative(directory, candidate);
   return relativePath === '' || (
@@ -2296,27 +2291,21 @@ const publicStaticFiles = new Set([
   'assets/images/journey/music/music-cover.jpg',
   'assets/images/our-story/pkm-founder-01.jpg',
   'assets/images/our-story/pkm-founders-couple.webp',
+  'assets/images/our-story/kid-can-do/KID_CAN_DO_01.jpeg',
+  'assets/images/our-story/kid-can-do/KID_CAN_DO_02.jpeg',
+  'assets/images/our-story/kid-can-do/KID_CAN_DO_03.jpeg',
+  'assets/images/our-story/kid-can-do/KID_CAN_DO_04.jpeg',
+  'assets/images/our-story/kid-can-do/KID_CAN_DO_05.jpeg',
+  'assets/images/our-story/kid-can-do/KID_CAN_DO_06.jpeg',
+  'assets/images/our-story/kid-can-do/KID_CAN_DO_07.jpeg',
+  'assets/images/our-story/kid-can-do/KID_CAN_DO_08.jpeg',
+  'assets/images/our-story/kid-can-do/KID_CAN_DO_09.jpeg',
+  'assets/images/our-story/kid-can-do/KID_CAN_DO_10.jpeg',
   'assets/images/our-story/founder-culture-shrine.webp',
   'assets/images/our-story/founder-culture-dress.webp',
   'assets/social/facebook-f.svg', 'assets/social/instagram.svg',
   'assets/social/x-twitter.svg', 'assets/social/youtube.svg'
 ]);
-
-if (founderPreviewDirectory && !isPathWithin(publicRoot, founderPreviewDirectory)) {
-  app.get(/^\/__founder-preview\/kid-can-do\/(KID_CAN_DO_(?:0[1-9]|10)\.jpeg)$/, (req, res) => {
-    res.sendFile(req.params[0], {
-      root: founderPreviewDirectory,
-      headers: { 'Cache-Control': 'private, no-store' }
-    });
-  });
-
-  app.get(['/founder-journey.html', '/founder-journey'], (req, res) => {
-    const source = fs.readFileSync(path.join(publicRoot, 'founder-journey.html'), 'utf8');
-    res.type('html').set('Cache-Control', 'private, no-store').send(
-      source.replace(/<template data-kid-can-do-private>([\s\S]*?)<\/template>/g, '$1')
-    );
-  });
-}
 
 app.use((req, res, next) => {
   if (!['GET', 'HEAD'].includes(req.method)) return next();
