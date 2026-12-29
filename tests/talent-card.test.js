@@ -41,6 +41,8 @@ test('prototype uses isolated mock profiles and existing member authorization', 
   const db = new Database(dbPath);
   db.prepare("INSERT INTO users (member_uuid,email,password_hash,role,access_role,display_name,active,approval_status) VALUES (?,?,?,'guardian','guardian','Mock Guardian',1,'approved')")
     .run('PKM-MOCK-GUARDIAN', 'guardian@example.invalid', bcrypt.hashSync(password, 10));
+  db.prepare("INSERT INTO users (member_uuid,email,password_hash,role,access_role,display_name,active,approval_status) VALUES (?,?,?,'admin','owner','Mock Owner',1,'approved')")
+    .run('PKM-MOCK-OWNER', 'owner@example.invalid', bcrypt.hashSync(password, 10));
   db.close();
   const port = await unusedPort();
   const base = `http://127.0.0.1:${port}`;
@@ -87,6 +89,13 @@ test('prototype uses isolated mock profiles and existing member authorization', 
   assert.equal((await fetch(`${base}/api/profile/learning-pilot`,{headers:{cookie:guardianCookie}})).status,403);
   const first=await login(base,profiles[0].email,password);
   const second=await login(base,profiles[1].email,password);
+  const searchUrl = base + '/api/admin/owner/talent-search';
+  assert.equal((await fetch(searchUrl)).status,401);
+  assert.equal((await fetch(searchUrl,{headers:{cookie:guardianCookie}})).status,403);
+  assert.equal((await fetch(searchUrl,{headers:{cookie:first}})).status,403);
+  const ownerCookie = await login(base,'owner@example.invalid',password);
+  assert.equal((await fetch(searchUrl,{headers:{cookie:ownerCookie}})).status,403,'Owner must complete MFA');
+
   const csrf1=await (await fetch(`${base}/api/auth/csrf`,{headers:{cookie:first}})).json();
   const post=(body,token=csrf1.token)=>fetch(`${base}/api/profile/learning-pilot`,{method:'POST',headers:{cookie:first,'content-type':'application/json','x-csrf-token':token},body:JSON.stringify(body)});
   assert.equal((await post({year:2027,stage:'DISCOVER'},'invalid')).status,403);
