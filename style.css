@@ -1818,3 +1818,12 @@ html[lang="en"] #home .hero-title > [lang="th"] {
  .our-story-page .our-story-image { width:min(100%,260px); margin-inline:auto; }
  .our-story-page .our-story-image img { width:100%; height:auto; aspect-ratio:2/3; object-fit:contain; }
 }
+
+/* PKM integration: add direct membership navigation without narrowing other pages. */
+body:has([data-pkm-integration-nav]) #join .lower-section__cta{flex-wrap:wrap;gap:12px}
+@media (min-width:1101px) and (max-width:1280px){
+  header[data-pkm-integration-nav]>.menu{display:inline-flex;margin-left:auto}
+  header[data-pkm-integration-nav]>nav{position:absolute;z-index:6;top:calc(100% - 1px);right:var(--container-gutter);left:var(--container-gutter);display:none;flex:none;flex-wrap:wrap;justify-content:flex-start;gap:8px;padding:16px;border:1px solid #ffffff20;border-radius:0 0 16px 16px;background:var(--surface);box-shadow:0 16px 32px #0008}
+  header[data-pkm-integration-nav]>nav.open{display:flex}
+  header[data-pkm-integration-nav]>nav a{padding:8px 10px}
+}

@@ -270,6 +270,32 @@ async function main() {
       const width=await publicPage.evaluate(()=>({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
       assert.ok(width.scroll<=width.client+2,label+' horizontal overflow '+JSON.stringify(width));
     }
+    // PKM integration: direct membership path and RESTART coexist on the static homepage.
+    await publicPage.goto(base+'/index.html',{waitUntil:'domcontentloaded'});
+    await publicPage.locator('#lang [data-language="th"]').waitFor({state:'visible'});
+    await prototypeLanguage('th');
+    const memberNav=publicPage.locator('#nav a[href="membership.html#benefits"]');
+    assert.equal(await memberNav.count(),1);
+    assert.equal(await publicPage.locator('a[href="artists/restart/index.html"]').count(),1);
+    assert.equal(await publicPage.locator('#join a[href="membership-plans/"]').count(),1);
+    if(!(await memberNav.isVisible()))await publicPage.locator('header .menu').click();
+    await memberNav.waitFor({state:'visible'});
+    const navBounds=await memberNav.boundingBox();
+    assert.ok(navBounds&&navBounds.x>=-1&&navBounds.x+navBounds.width<=viewport.width+1,'Membership nav inside viewport');
+    await memberNav.click();
+    await publicPage.waitForURL('**/membership.html#benefits');
+    assert.equal(await publicPage.locator('html').getAttribute('data-pkm-release'),'content-only');
+    assert.equal(await publicPage.locator('.pkm-release-fields:not([disabled]), .pkm-release-fields:not([hidden])').count(),0);
+    await publicPage.locator('#benefits .membership-intro-actions a[href="#plans"]').click();
+    await publicPage.waitForURL('**/membership.html#plans');
+    await publicPage.locator('a[href="membership-plans/"]').click();
+    await publicPage.waitForURL('**/membership-plans/');
+    assert.equal(await publicPage.locator('form').count(),0);
+    await checkPrototype('Linked membership plans');
+    await publicPage.locator('header a.logo').click();
+    await publicPage.waitForURL('**/index.html');
+    assert.equal(publicApiRequests,0,'Linked static membership pages do not contact member APIs');
+    console.log('PASS integrated home / membership plans / RESTART links / content-only guard');
     await publicPage.evaluate(()=>localStorage.setItem('pkm-language','ru'));
     await publicPage.goto(base+'/membership-plans/index.html',{waitUntil:'domcontentloaded'});
     await checkPrototype('Membership plans');
