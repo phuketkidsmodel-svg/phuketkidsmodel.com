@@ -1406,6 +1406,34 @@ app.get('/api/admin/dashboard', requireAuth, requireRole('super_admin'), (req, r
   });
 });
 
+// Owner-only internal discovery preview; never used as a consent or publication grant.
+app.get('/api/admin/owner/talent-search', requireAuth, requireRole('owner'), (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const { q = '', talent = '', page = '1', limit = '25' } = req.query;
+  if ([q, talent, page, limit].some(v => typeof v !== 'string') ||
+      q.length > 100 || talent.length > 100 ||
+      !/^[1-9][0-9]{0,5}$/.test(page) || !/^[1-9][0-9]{0,2}$/.test(limit) ||
+      Number(limit) > 100) {
+    return res.status(400).json({ error: 'Invalid search parameters' });
+  }
+  const conditions = ["u.access_role='member'", "u.active=1"];
+  const params = [];
+  if (q.trim()) {
+    conditions.push("(instr(lower(u.display_name),lower(?))>0 OR u.member_uuid=?)");
+    params.push(q.trim(), q.trim());
+  }
+  if (talent.trim()) {
+    conditions.push("(instr(lower(COALESCE(p.primary_talent,'')),lower(?))>0 OR EXISTS (SELECT 1 FROM member_talents mt WHERE mt.member_profile_id=p.id AND (instr(lower(mt.talent_name),lower(?))>0 OR instr(lower(COALESCE(mt.category,'')),lower(?))>0)))");
+    params.push(talent.trim(), talent.trim(), talent.trim());
+  }
+  const from = ' FROM users u JOIN member_profiles p ON p.user_id=u.id WHERE ' + conditions.join(' AND ');
+  const total = db.prepare('SELECT COUNT(*) AS total' + from).get(...params).total;
+  const members = db.prepare('SELECT u.member_uuid,u.display_name,u.approval_status,p.id AS profile_id,p.primary_talent,p.consent_status' + from + ' ORDER BY u.id DESC LIMIT ? OFFSET ?')
+    .all(...params, Number(limit), (Number(page)-1)*Number(limit));
+  audit(req, 'owner.talent.search', 'member_profile', null, { page: Number(page), limit: Number(limit), returned: members.length });
+  res.json({ members, total, page: Number(page), limit: Number(limit), purpose: 'internal_review_only' });
+});
+
 app.get('/api/admin/members', requireAuth, requirePermission('members.read', 'member'), (req, res) => {
   const memberIds = permissionScopeIds(req.authUser, 'members.read', 'member');
   if (memberIds?.length === 0) return res.json({ members: [] });
