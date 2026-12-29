@@ -106,3 +106,85 @@ html[lang="en"] .founder-name-th { display: none; }
   .founder-page .founder-act { margin-block: 12px 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .founder-document { scroll-behavior: auto; } }
+
+/* Chapter 01 documentary */
+.founder-page .kid-can-do .founder-chapter-copy { max-width: none; }
+.founder-page .kid-can-do .founder-chapter-copy > p,
+.kid-can-do-signoff { max-width: 65ch; word-break: normal; }
+.kid-can-do figure.kid-can-do-photo { margin-block: 1.5rem 2rem; }
+.kid-can-do-photo img, .kid-can-do-thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+.kid-can-do-photo:has(img[width="640"]) { max-width: 360px; }
+.kid-can-do-photo figcaption, .kid-can-do-hint { color: var(--muted); font-size: .88rem; margin-top: .6rem; }
+.kid-can-do-pair {
+  display: grid;
+  grid-template-columns: minmax(0, .62fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(12px, 3vw, 32px);
+}
+.kid-can-do-quote {
+  margin: 1.8rem 0;
+  padding-inline-start: clamp(16px, 3vw, 30px);
+  border-inline-start: 3px solid var(--yellow);
+  color: var(--yellow);
+  font-size: clamp(1.65rem, 4vw, 3.25rem);
+  line-height: 1.45;
+}
+.kid-can-do-signoff { padding-block: 1.2rem; border-block-start: 1px solid #ffffff25; }
+.kid-can-do-signoff p:first-child { font-weight: 700; }
+.kid-can-do-signoff a { margin-top: .6rem; white-space: normal; }
+.kid-can-do-gallery { margin-block: 2rem; }
+.kid-can-do-rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(176px, 55%, 280px);
+  gap: 12px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: inline mandatory;
+  padding: 4px 4px 12px;
+}
+.kid-can-do-thumb { display: grid; place-items: center; scroll-snap-align: start; background: var(--surface); border-radius: 8px; }
+.kid-can-do-thumb img { height: 180px; object-fit: contain; }
+.kid-can-do-dialog {
+  box-sizing: border-box;
+  width: min(calc(100% - 20px), 960px);
+  max-height: 95vh;
+  max-height: 95dvh;
+  margin: auto;
+  padding: 12px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--yellow);
+  border-radius: 12px;
+}
+.kid-can-do-dialog::backdrop { background: #000d; }
+.kid-can-do-dialog form { display: flex; justify-content: flex-end; }
+.kid-can-do-dialog button {
+  min-height: 44px;
+  padding: 0 .8rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.kid-can-do-dialog button:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+.kid-can-do-enlarged {
+  display: block;
+  width: 100%;
+  height: 60vh;
+  height: 60dvh;
+  object-fit: contain;
+  touch-action: pan-y pinch-zoom;
+}
+.kid-can-do-caption { margin-block: .45rem; text-align: center; }
+.kid-can-do-controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+@media (max-width: 540px) {
+  .kid-can-do-pair { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .kid-can-do .kid-can-do-pair .kid-can-do-photo { margin-block: 1rem; }
+}

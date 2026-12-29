@@ -86,6 +86,11 @@ const mediaUploadReservations = new Map();
 
 fs.mkdirSync(uploadDir, { recursive: true });
 const publicRoot = path.resolve(__dirname);
+// Private archive assets are supplied separately on the owner-only DEV preview.
+const founderPreviewDirectory = process.env.NODE_ENV === 'development' &&
+  process.env.FOUNDER_PRIVATE_ARCHIVE_DIR
+  ? path.resolve(process.env.FOUNDER_PRIVATE_ARCHIVE_DIR)
+  : null;
 const isPathWithin = (directory, candidate) => {
   const relativePath = path.relative(directory, candidate);
   return relativePath === '' || (
@@ -2273,7 +2278,7 @@ const publicStaticFiles = new Set([
   'journey/learning/personal-growth.html',
   'journey/learning/skills-development.html', 'journey/learning/workshops.html',
   'style.css', 'fonts.css', 'social.css', 'journey.css', 'features.css', 'admin.css', 'our-story-philosophy.css', 'founder-journey.css',
-  'app.js', 'features.js', 'features-api.js', 'admin-dashboard.js', 'talent-card.js',
+  'app.js', 'founder-journey-gallery.js', 'features.js', 'features-api.js', 'admin-dashboard.js', 'talent-card.js',
   'advertising.js', 'advertising-config.js', 'media-feed.js', 'learning-pilot.js',
   'assets/branding/owner.jpg', 'assets/branding/phuket-kids-model-logo.jpg',
   'assets/branding/phuket-kids-model-logo.png',
@@ -2296,6 +2301,22 @@ const publicStaticFiles = new Set([
   'assets/social/facebook-f.svg', 'assets/social/instagram.svg',
   'assets/social/x-twitter.svg', 'assets/social/youtube.svg'
 ]);
+
+if (founderPreviewDirectory && !isPathWithin(publicRoot, founderPreviewDirectory)) {
+  app.get(/^\/__founder-preview\/kid-can-do\/(KID_CAN_DO_(?:0[1-9]|10)\.jpeg)$/, (req, res) => {
+    res.sendFile(req.params[0], {
+      root: founderPreviewDirectory,
+      headers: { 'Cache-Control': 'private, no-store' }
+    });
+  });
+
+  app.get(['/founder-journey.html', '/founder-journey'], (req, res) => {
+    const source = fs.readFileSync(path.join(publicRoot, 'founder-journey.html'), 'utf8');
+    res.type('html').set('Cache-Control', 'private, no-store').send(
+      source.replace(/<template data-kid-can-do-private>([\s\S]*?)<\/template>/g, '$1')
+    );
+  });
+}
 
 app.use((req, res, next) => {
   if (!['GET', 'HEAD'].includes(req.method)) return next();
