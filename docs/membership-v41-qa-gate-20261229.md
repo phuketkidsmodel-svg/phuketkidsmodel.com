@@ -13,6 +13,14 @@
 - The approved local V41 HTML prototype was rendered in Chromium at 390x844 and 1440x900 without document-level horizontal overflow; this is a **prototype-only** check, not a test of live Safari.
 - The membership-plans page references `locale-shared.js` and `membership-locale.js` for TH/EN. The branch has not been verified for all planned language variants.
 
+## Additional source audit (29 Dec 2026)
+- PKM Backend QA run #98: https://github.com/phuketkidsmodel-svg/phuketkidsmodel.com/actions/runs/52437558914 — **success** on documentation commit `4d20f962996ba2955df40832d7a3cd586dd63df9`.
+- Run #98 jobs: desktop Browser QA **success**, mobile Browser QA **success**, Express and SQLite **success**; Offline website review package **skipped**.
+- Direct inspection of `membership-plans/index.html`: **no `<form>` elements**, no iframe, and only one image element, the PKM brand logo. Thus the full multigenerational people imagery of the V41 creative concept is **not yet implemented on this page**. This is a visual/content gap, not a browser test failure.
+- The page explicitly says registration and payment are not yet open. This does **not** establish that every other route or backend is disabled; production enrollment remains a separate gate.
+- `locale-shared.js` currently offers only TH and EN in its selector; Chinese and Russian catalog entries are not selectable. Do not claim 4-language availability.
+- Direct source inspection found no `OpenArt`, `watermark`, `V34`, or `offline` strings in `membership-plans/index.html` or the scoped V41 stylesheet. This does **not** clear rights for external creative assets or prove that all inherited styles are free of legacy content.
+
 ## Remaining release blockers (human/visual QA)
 1. Compare **actual branch-rendered** membership-plans page against approved V41 at 320px, 390px, 768px and 1440px. Validate typography, image crop, 4-column comparison readability, gold CTA, keyboard focus, and screen-reader labels. Passing automated browser QA does not replace this.
 2. Validate TH/EN copy and switcher on real iPhone Safari; reconcile any planned Chinese/Russian language scope against D-021 and newer Owner decisions.
@@ -22,4 +30,4 @@
 6. Obtain explicit Owner final visual acceptance and explicit merge/deploy approval.
 
 ## Change-control decision
-CI **PASS**; release gate **HOLD**. Preserve `main`, keep PR #3 as Draft, no production deploy, no extra cost.
+CI run #98 **PASS** (for commit `4d20f962`); release gate **HOLD**. A new docs-only commit may trigger another CI run; verify that separately before citing it as passed. Preserve `main`, keep PR #3 as Draft, no production deploy, no extra cost.
