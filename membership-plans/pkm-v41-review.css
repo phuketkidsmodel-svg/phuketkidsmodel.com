@@ -28,3 +28,5 @@
 #compare :is(a,button):focus-visible,#plans :is(a,button):focus-visible{outline:3px solid var(--v41-gold)!important;outline-offset:3px}
 @media(max-width:700px){.membership-opening{padding:32px 16px}.pkm-v41-context-grid{grid-template-columns:1fr}.pkm-v41-context{padding:20px 16px}#compare .membership-compare{font-size:clamp(.72rem,2.7vw,.9rem)}#compare .membership-compare th,#compare .membership-compare td{padding:12px 5px!important;overflow-wrap:anywhere}#compare .membership-compare .comparison-feature th{text-align:left}#compare .membership-compare thead th:first-child{width:35%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
+
+.membership-opening h1 span{display:block}
