@@ -1,3 +1,6 @@
 # RESTART — Artist Booking V02
 
 International editorial direction: black, warm white, red; oversized typography, asymmetric media panels, responsive layouts, keyboard focus and reduced-motion preference. Abstract graphics are placeholders, not artist photos. Internal prototype only; no deployment, booking backend, analytics, paid services or confirmed prices. Real media, approved logo, roster, music style, consent, contact details and performance readiness require owner review. TH/EN switch, video hero, artist profiles and browser/accessibility QA remain pending. Do not merge or deploy without approval.
+
+## Owner decision — 2026-12-29
+V04-B CINEMATIC GOLD is the approved visual direction, superseding V02/V03 design proposals. Gold original logo on black hero; ivory and warm-white content sections; no decorative dots or trailing periods in headlines or brand tagline. Preserve original artwork and proportions. The approved V04-B HTML/CSS/WebP preview exists as a separate local package; this commit records the decision only, not the implementation. Import the exact approved package before further feature development. No merge, deployment, paid services, or live booking without approval.
