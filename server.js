@@ -2243,7 +2243,7 @@ app.get('/api/media/:id/download', requireAuth, (req, res) => {
 });
 
 const publicStaticFiles = new Set([
-  'index.html', 'our-story.html', 'founder-journey.html', 'journey.html', 'membership.html',
+  'index.html', 'our-story.html', 'founder-journey.html', 'journey.html', 'membership.html', 'membership-plans/index.html',
   'member-portal.html', 'admin.html', 'talent-discovery.html',
   'talent-profile.html', 'video-player.html',
   'journey/community.html', 'journey/culture.html', 'journey/fashion.html',
@@ -2284,6 +2284,9 @@ app.use((req, res, next) => {
     return res.status(400).end();
   }
   let relativePath = requestPath === '/' ? 'index.html' : requestPath.slice(1);
+  if (requestPath === '/membership-plans' || requestPath === '/membership-plans/') {
+    relativePath = 'membership-plans/index.html';
+  }
   if (!publicStaticFiles.has(relativePath) && publicStaticFiles.has(`${relativePath}.html`)) {
     relativePath += '.html';
   }
