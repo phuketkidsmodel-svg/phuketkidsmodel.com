@@ -13,7 +13,7 @@
 .pkm-v41-regular{margin:12px 0 0!important;color:#d9c8aa!important;text-decoration:line-through;font-size:.95rem}
 #plans .feature-chip{background:rgba(199,170,118,.12);color:var(--v41-ivory);border:1px solid rgba(199,170,118,.45)}
 #compare{outline:none!important;box-shadow:none!important;border-color:rgba(199,170,118,.5)!important}
-#compare:focus,#compare:focus-visible{outline:none!important;box-shadow:none!important}
+#compare:focus-visible{outline:3px solid var(--v41-gold)!important;outline-offset:3px!important;box-shadow:none!important}
 #compare .comparison-scroll:focus-visible{outline:3px solid var(--v41-gold)!important;outline-offset:3px}
 #compare .membership-compare{width:100%;table-layout:fixed;border-collapse:collapse}
 #compare .membership-compare thead th{background:var(--v41-navy-soft)!important;color:var(--v41-ivory)!important}
