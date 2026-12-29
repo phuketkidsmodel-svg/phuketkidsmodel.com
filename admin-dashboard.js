@@ -206,8 +206,72 @@
     }
   }
 
+  async function mountOwnerTalentSearch() {
+    if (document.getElementById('owner-talent-search')) return;
+    const session = await api.me();
+    if (session.user?.role !== 'owner' || !session.mfa?.verified) return;
+    const section = document.querySelector('[data-feature-route="members"]');
+    if (!section || document.getElementById('owner-talent-search')) return;
+    const panel = element('section', null, 'feature-panel');
+    panel.id = 'owner-talent-search';
+    const tr = (th, en) => document.documentElement.lang === 'th' ? th : en;
+    panel.append(element('h2', 'MASTER TALENT DIRECTORY'));
+    const form = element('form', null, 'feature-toolbar');
+    const field = (name, label) => {
+      const wrapper = element('label', label);
+      const input = element('input');
+      input.type = 'search'; input.name = name; input.maxLength = 100;
+      wrapper.append(input); form.append(wrapper); return input;
+    };
+    const q = field('q', tr('ชื่อหรือรหัสสมาชิก', 'Name or member ID'));
+    const talent = field('talent', tr('ความสามารถ', 'Talent or skill'));
+    const submit = element('button', tr('ค้นหา', 'Search'), 'pill');
+    submit.type = 'submit'; form.append(submit); panel.append(form);
+    const status = element('p'); status.setAttribute('role','status'); panel.append(status);
+    const wrap = element('div', null, 'feature-table-wrap');
+    const table = element('table', null, 'feature-table');
+    const head = element('thead'); const header = element('tr');
+    ['Name / ชื่อ','Talent ID','Talent / ความสามารถ','Review / ตรวจสอบ','Consent / ความยินยอม'].forEach(label => {
+      const th = element('th',label); th.scope='col'; header.append(th);
+    });
+    head.append(header); table.append(head);
+    const body = element('tbody'); body.id='owner-talent-results'; table.append(body);
+    wrap.append(table); panel.append(wrap);
+    const nav = element('div', null, 'feature-toolbar');
+    const prev = element('button',tr('ก่อนหน้า','Previous'),'pill outline');
+    const next = element('button',tr('ถัดไป','Next'),'pill outline');
+    prev.type=next.type='button'; prev.disabled=next.disabled=true;
+    nav.append(prev,next); panel.append(nav); section.prepend(panel);
+    let page=1, total=0, busy=false, filters={q:'',talent:''};
+    async function load(target) {
+      if(busy) return;
+      busy=true; submit.disabled=prev.disabled=next.disabled=true;
+      status.textContent=tr('กำลังค้นหา…','Searching…');
+      body.replaceChildren();
+      try {
+        const query=new URLSearchParams({...filters,page:String(target),limit:'25'});
+        const result=await api.request('/api/admin/owner/talent-search?'+query,{cache:'no-store'});
+        page=result.page; total=result.total;
+        renderTable(body.id,result.members || [],[
+          {key:'display_name'},{key:'member_uuid'},{key:'primary_talent'},
+          {key:'approval_status'},{key:'consent_status'}
+        ],tr('ไม่พบข้อมูล','No records found.'));
+        status.textContent=tr('ผลลัพธ์ทั้งหมด ','Total results: ')+total+' · '+tr('หน้า ','Page ')+page;
+      } catch(error) {
+        total=0; status.textContent=tr('ค้นหาไม่สำเร็จ: ','Search failed: ')+error.message;
+      } finally {
+        busy=false; submit.disabled=false; prev.disabled=page<=1 || total===0; next.disabled=page*25>=total;
+      }
+    }
+    form.addEventListener('submit',event=>{event.preventDefault(); if(busy)return; filters={q:q.value.trim(),talent:talent.value.trim()}; load(1);});
+    prev.addEventListener('click',()=>load(page-1));
+    next.addEventListener('click',()=>load(page+1));
+    await load(1);
+  }
+
   const routeLoaders = {
     members: async () => {
+      await mountOwnerTalentSearch();
       const data = await api.adminMembers();
       renderTable('admin-members', data.members || [], [
         { render: row => row.display_name || row.email },
