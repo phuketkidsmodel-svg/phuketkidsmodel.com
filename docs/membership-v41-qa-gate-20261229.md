@@ -31,3 +31,14 @@
 
 ## Change-control decision
 CI run #98 **PASS** (for commit `4d20f962`); release gate **HOLD**. A new docs-only commit may trigger another CI run; verify that separately before citing it as passed. Preserve `main`, keep PR #3 as Draft, no production deploy, no extra cost.
+
+## Free Talent Registration — proposed service specification (Owner approved preview direction)
+- Preview copy added in commit 93d0fc0ad1048ddab5681589f7e8447cd0dbcf36. QA #106: https://github.com/phuketkidsmodel-svg/phuketkidsmodel.com/actions/runs/52457203690 — success. No form added; 18 paid comparison rows retained.
+- Free registration is a private intake pathway, not a fourth paid tier. No guaranteed work, public listing, paid entitlement, or automatic upgrade.
+- Proposed minimum intake: preferred name, age band, broad location, talent categories, experience (optional), adult contact or guardian contact as applicable. Do not request national ID, exact address, school, financial information or public contact details at initial intake.
+- Proposed lifecycle: draft → submitted → consent pending → internal review → accepted private record → optional separately approved public profile. Rejection, withdrawal, correction and deletion requests must be supported. No automatic publication.
+- Minor accounts: guardian-led intake, verified authority and age-appropriate assent where applicable; separate consent for public media and each external sharing purpose. Confirm legal requirements before launch.
+- Access: authorized PKM staff only, least privilege, audit trail, no public contact details; partner access only to separately approved materials. Define retention/deletion schedule, privacy notice and incident response before collection.
+- Paid membership remains Essential/Premier/Signature at existing approved prices. Comp Card production, assessment, training and management are separate proposed services subject to scope and Rate Card approval; no mandatory upsell.
+- Acceptance tests before activation: consent gates, unauthorized access denial, withdrawal/unpublish, deletion workflow, data minimization, duplicate handling, bilingual notices, mobile accessibility, no real payment or enrollment until explicit Owner authorization.
+- This is a draft implementation specification, not legal approval or a deployed data system. Reconcile with central decision register and existing privacy/backend policies before implementation; no new central register created.
