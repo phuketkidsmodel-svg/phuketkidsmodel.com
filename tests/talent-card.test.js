@@ -95,6 +95,44 @@ test('prototype uses isolated mock profiles and existing member authorization', 
   assert.equal((await fetch(searchUrl,{headers:{cookie:first}})).status,403);
   const ownerCookie = await login(base,'owner@example.invalid',password);
   assert.equal((await fetch(searchUrl,{headers:{cookie:ownerCookie}})).status,403,'Owner must complete MFA');
+  const ownerPost = async (route, body, cookie) => {
+    const {token} = await (await fetch(base+'/api/auth/csrf',{headers:{cookie}})).json();
+    return fetch(base+route,{method:'POST',headers:{cookie,'content-type':'application/json','x-csrf-token':token},body:JSON.stringify(body)});
+  };
+  const setup = await ownerPost('/api/auth/mfa/setup',{password},ownerCookie);
+  assert.equal(setup.status,200);
+  const {secret} = await setup.json();
+  const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const bits=[...secret].map(c=>alphabet.indexOf(c).toString(2).padStart(5,'0')).join('');
+  const key=Buffer.from((bits.match(/.{8}/g)||[]).map(b=>parseInt(b,2)));
+  const counter=Buffer.alloc(8); counter.writeBigUInt64BE(BigInt(Math.floor(Date.now()/30000)));
+  const digest=crypto.createHmac('sha1',key).update(counter).digest();
+  const code=String((digest.readUInt32BE(digest[19]&15)&0x7fffffff)%1000000).padStart(6,'0');
+  const confirmed=await ownerPost('/api/auth/mfa/confirm-setup',{code},ownerCookie);
+  assert.equal(confirmed.status,200);
+  const verifiedCookie=confirmed.headers.get('set-cookie').split(';')[0];
+  const headers={cookie:verifiedCookie};
+  const search=await fetch(searchUrl+'?limit=1',{headers});
+  assert.equal(search.status,200);
+  const result=await search.json();
+  assert.equal(result.members.length,1);
+  assert.ok(result.total>=profiles.length);
+  const next=await (await fetch(searchUrl+'?limit=1&page=2',{headers})).json();
+  assert.notEqual(next.members[0].profile_id,result.members[0].profile_id);
+  const found=await (await fetch(searchUrl+'?q='+encodeURIComponent(result.members[0].member_uuid),{headers})).json();
+  assert.equal(found.total,1);
+  assert.equal((await fetch(searchUrl+'?limit=101',{headers})).status,400);
+  const detailUrl=base+'/api/admin/owner/talent-profile/'+result.members[0].profile_id;
+  assert.equal((await fetch(detailUrl,{headers:{cookie:first}})).status,403);
+  const detail=await fetch(detailUrl,{headers});
+  assert.equal(detail.status,200);
+  assert.equal(detail.headers.get('cache-control'),'no-store');
+  const record=await detail.json();
+  assert.equal(record.profile.id,result.members[0].profile_id);
+  assert.ok(Array.isArray(record.talents));
+  assert.equal(record.profile.password_hash,undefined);
+  assert.equal(record.purpose,'internal_review_only');
+
 
   const csrf1=await (await fetch(`${base}/api/auth/csrf`,{headers:{cookie:first}})).json();
   const post=(body,token=csrf1.token)=>fetch(`${base}/api/profile/learning-pilot`,{method:'POST',headers:{cookie:first,'content-type':'application/json','x-csrf-token':token},body:JSON.stringify(body)});
