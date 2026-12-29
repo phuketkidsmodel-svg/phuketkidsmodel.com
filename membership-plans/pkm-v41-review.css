@@ -1,0 +1,42 @@
+/* PKM Membership 2027 / V41 review branch — scoped and reversible */
+:root{--v41-navy:#0a1020;--v41-navy-soft:#18243b;--v41-gold:#c7aa76;--v41-gold-light:#e6d2a5;--v41-ivory:#f5f2ea}
+.membership-opening{padding-block:clamp(42px,8vw,90px);text-align:center;background:linear-gradient(155deg,var(--v41-navy),var(--v41-navy-soft));color:var(--v41-ivory);border:1px solid rgba(199,170,118,.35);border-radius:22px}
+.membership-opening .hero-brand{color:var(--v41-gold-light);letter-spacing:.16em}
+.membership-opening h1{font-size:clamp(2.4rem,7.5vw,5.6rem);line-height:1.13;letter-spacing:-.025em;color:var(--v41-ivory);margin-inline:auto}
+.membership-opening>p:last-child{max-width:730px;margin-inline:auto;color:var(--v41-ivory)}
+.pkm-v41-context{max-width:1100px;margin:clamp(26px,5vw,64px) auto;padding:clamp(20px,4vw,46px);background:var(--v41-ivory);color:var(--v41-navy);border-radius:22px}
+.pkm-v41-context h2,.pkm-v41-context h3{color:var(--v41-navy);margin-top:0}
+.pkm-v41-context p{line-height:1.8}
+.pkm-v41-kicker{color:#77613c;font-size:.82rem;font-weight:700;letter-spacing:.12em}
+.pkm-v41-context-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
+.pkm-v41-context-grid article{background:white;border:1px solid #ded4c0;border-radius:16px;padding:20px}
+.pkm-v41-regular{margin:12px 0 0!important;color:#d9c8aa!important;text-decoration:line-through;font-size:.95rem}
+#plans .feature-chip{background:rgba(199,170,118,.12);color:var(--v41-ivory);border:1px solid rgba(199,170,118,.45)}
+#compare{outline:none!important;box-shadow:none!important;border-color:rgba(199,170,118,.5)!important}
+#compare:focus-visible{outline:3px solid var(--v41-gold)!important;outline-offset:3px!important;box-shadow:none!important}
+#compare .comparison-scroll:focus-visible{outline:3px solid var(--v41-gold)!important;outline-offset:3px}
+#compare .membership-compare{width:100%;table-layout:fixed;border-collapse:collapse}
+#compare .membership-compare thead th{background:var(--v41-navy-soft)!important;color:var(--v41-ivory)!important}
+#compare .membership-compare thead th:first-child{width:35%}
+#compare .membership-compare thead th:not(:first-child){width:21.666%}
+#compare .membership-compare .comparison-group th{background:#e5d7b8!important;color:var(--v41-navy)!important}
+#compare .membership-compare .comparison-feature td{color:var(--v41-navy)!important;background:#edf0f4!important;text-align:center;font-weight:700}
+#compare .membership-compare .comparison-feature th{background:#faf9f6!important;color:var(--v41-navy)!important}
+#compare .membership-compare td[data-th="✓"]{color:#806a43!important;font-size:1.3em}
+#compare .membership-compare td[data-th="—"]{color:var(--v41-navy)!important}
+#compare .compare-stage{display:none!important}
+#compare :is(a,button):focus-visible,#plans :is(a,button):focus-visible{outline:3px solid var(--v41-gold)!important;outline-offset:3px}
+@media(max-width:700px){.membership-opening{padding:32px 16px}.pkm-v41-context-grid{grid-template-columns:1fr}.pkm-v41-context{padding:20px 16px}#compare .membership-compare{font-size:clamp(.72rem,2.7vw,.9rem)}#compare .membership-compare th,#compare .membership-compare td{padding:12px 5px!important;overflow-wrap:anywhere}#compare .membership-compare .comparison-feature th{text-align:left}#compare .membership-compare thead th:first-child{width:35%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
+
+.membership-opening h1 span{display:block}
+
+/* V41 final contrast and horizontal-scrolling containment */
+:root{--pkm-gradient:linear-gradient(110deg,#c7aa76,#e6d2a5,#c7aa76)}
+.membership-preview .comparison-scroll{max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch}
+.membership-preview .membership-compare{min-width:0!important;width:100%!important;table-layout:fixed}
+.membership-preview :is(.plan-details,.pill,.primary,.feature-panel .pill){background:var(--v41-gold)!important;color:var(--v41-navy)!important;border-color:var(--v41-gold)!important}
+.membership-preview :is(.plan-details,.pill,.primary,.feature-panel .pill):hover{background:var(--v41-gold-light)!important;color:var(--v41-navy)!important}
+.membership-preview :is(a,button):focus-visible{outline:3px solid var(--v41-gold-light)!important;outline-offset:3px!important}
+.membership-preview .membership-plan{border-color:rgba(199,170,118,.48)}
+@media(max-width:390px){.membership-preview .membership-compare{font-size:.7rem!important}.membership-preview .membership-compare th,.membership-preview .membership-compare td{padding:9px 3px!important}.membership-preview .membership-compare .compare-stage{display:none!important}}

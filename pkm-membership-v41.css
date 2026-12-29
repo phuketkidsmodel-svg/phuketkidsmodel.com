@@ -1,0 +1,16 @@
+/* PKM Membership V41 — isolated editorial enhancement, review branch only.
+   Baseline: D-047. Does not alter price, entitlements, forms or application state. */
+:root{--pkm-v41-midnight:#0c1527;--pkm-v41-navy:#14233b;--pkm-v41-champagne:#c9ad79;--pkm-v41-ivory:#f8f5ee;--pkm-v41-muted:#69768a}
+body.pkm-membership-v41{color:#17243a}
+body.pkm-membership-v41 :is(h1,h2,h3){text-wrap:balance}
+body.pkm-membership-v41 :is(a,button,input,select,textarea):focus-visible{outline:3px solid var(--pkm-v41-champagne)!important;outline-offset:3px!important;box-shadow:0 0 0 2px var(--pkm-v41-midnight)!important}
+body.pkm-membership-v41 :is(.feature-card,.feature-panel,.feature-plan,.membership-card){border-color:rgba(201,173,121,.42);box-shadow:0 12px 32px rgba(12,21,39,.08)}
+body.pkm-membership-v41 :is(.feature-card,.feature-panel,.feature-plan,.membership-card) :is(p,li,small){line-height:1.7}
+body.pkm-membership-v41 :is(.feature-card,.feature-panel,.feature-plan,.membership-card) :is(.price,.feature-price){font-variant-numeric:tabular-nums}
+body.pkm-membership-v41 :is(table,[role="table"]){max-width:100%}
+body.pkm-membership-v41 table{border-collapse:separate;border-spacing:0}
+body.pkm-membership-v41 th{background:var(--pkm-v41-midnight);color:var(--pkm-v41-ivory)}
+body.pkm-membership-v41 td{border-bottom:1px solid #e4e8ee}
+body.pkm-membership-v41 :is(.feature-status,.feature-notice){line-height:1.65}
+@media(max-width:720px){body.pkm-membership-v41 :is(.feature-card,.feature-panel,.feature-plan,.membership-card){min-width:0}body.pkm-membership-v41 table{font-size:.9rem}body.pkm-membership-v41 :is(th,td){padding:.65rem .45rem}}
+@media(prefers-reduced-motion:reduce){body.pkm-membership-v41 *,body.pkm-membership-v41 *::before,body.pkm-membership-v41 *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}

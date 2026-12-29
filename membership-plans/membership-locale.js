@@ -30,5 +30,5 @@
 
   for (const button of buttons) button.addEventListener('click', () => showComparison(button.dataset.compare));
   toolbar.hidden = false;
-  showComparison('differences');
+  showComparison('all');
 })();
