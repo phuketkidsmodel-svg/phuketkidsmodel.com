@@ -30,3 +30,13 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
 
 .membership-opening h1 span{display:block}
+
+/* V41 final contrast and horizontal-scrolling containment */
+:root{--pkm-gradient:linear-gradient(110deg,#c7aa76,#e6d2a5,#c7aa76)}
+.membership-preview .comparison-scroll{max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch}
+.membership-preview .membership-compare{min-width:0!important;width:100%!important;table-layout:fixed}
+.membership-preview :is(.plan-details,.pill,.primary,.feature-panel .pill){background:var(--v41-gold)!important;color:var(--v41-navy)!important;border-color:var(--v41-gold)!important}
+.membership-preview :is(.plan-details,.pill,.primary,.feature-panel .pill):hover{background:var(--v41-gold-light)!important;color:var(--v41-navy)!important}
+.membership-preview :is(a,button):focus-visible{outline:3px solid var(--v41-gold-light)!important;outline-offset:3px!important}
+.membership-preview .membership-plan{border-color:rgba(199,170,118,.48)}
+@media(max-width:390px){.membership-preview .membership-compare{font-size:.7rem!important}.membership-preview .membership-compare th,.membership-preview .membership-compare td{padding:9px 3px!important}.membership-preview .membership-compare .compare-stage{display:none!important}}
