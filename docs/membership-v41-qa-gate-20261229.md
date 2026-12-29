@@ -46,3 +46,30 @@ CI run #98 **PASS** (for commit `4d20f962`); release gate **HOLD**. A new docs-o
 - Paid membership remains Essential/Premier/Signature at existing approved prices. Comp Card production, assessment, training and management are separate proposed services subject to scope and Rate Card approval; no mandatory upsell.
 - Acceptance tests before activation: consent gates, unauthorized access denial, withdrawal/unpublish, deletion workflow, data minimization, duplicate handling, bilingual notices, mobile accessibility, no real payment or enrollment until explicit Owner authorization.
 - This is a draft implementation specification, not legal approval or a deployed data system. Reconcile with central decision register and existing privacy/backend policies before implementation; no new central register created.
+
+## Master Talent Data Dictionary — V01 logical mapping (draft)
+QA #111 success: https://github.com/phuketkidsmodel-svg/phuketkidsmodel.com/actions/runs/52458451143. Inspected branch db.js CREATE TABLE definitions; mapping is logical, not a migration or proof of API support. R = required applicable answer; C = conditional; S = staff/system; none/N/A only where valid. All data private by default, external disclosure requires scoped approval. Proposed keys are not asserted to exist.
+
+| Domain | Logical fields | Type | Rule | Existing schema / gap | Validation and access |
+|---|---|---|---|---|---|
+| Identity | display_name; date_of_birth | text; ISO date | R | users.display_name; member_profiles.date_of_birth | private; age derived; valid nonfuture date |
+| Identity | legal_name; stage_name | text | C | gap | private legal name only when necessary; stage name N/A allowed |
+| Physical | height_cm; clothing_size; shoe_size; appearance_description | decimal; controlled size; text | C | gap | work/age relevance; no unnecessary child measurements |
+| Mobility | province; service_areas; travel_ready | code; code[]; enum | R | gap | broad area only; yes/no/conditional |
+| Talent | primary_talent; category; talent_name; level | code; code; text; enum | R | member_profiles.primary_talent; member_talents; talent_categories | active category; at least one talent |
+| Skills | languages; proficiency; instruments; specialties | structured list | R/C | member_talents partial; gap for structured languages | none allowed where legitimate |
+| Training | title; provider; started_at; completed_at | text; dates | C | training_records | none or valid records; avoid unnecessary school identifiers |
+| Experience | work_type; role; project; year | structured list | R | gap | none or records; no confidential client details |
+| Achievements | title; description; achieved_at | text; date | R | achievements | none or records |
+| Photos | media_id; photo_role; rights_status | reference; enum; enum | C | media; photos; portfolio_media; role gap | age-appropriate; private default; rights review |
+| Videos | media_id; video_role; rights_status | reference; enum; enum | C | media; videos; portfolio_media; role gap | private; no forced public link |
+| Character | summary; interests; self_description | text; tags | R | member_profiles.summary; gap | self-described; no sensitive inference |
+| Work preferences | work_types; exclusions; conditions | code[]; text | R | gap | age-appropriate work; no sensitive profiling |
+| Availability | availability_windows; confirmed_at | date ranges; timestamp | R | gap | available/unavailable/conditional; stale blocks matching |
+| Contact | email; contact_phone; preferred_channel | email; text; enum | R/C | users.email; guardian_profiles.contact_phone; gap | private; guardian route for minors |
+| Guardian | guardian_user_id; relationship_type; verification_status | reference; enum | C/S | guardian_relationships; guardian_profiles; member_profiles | verified authority; legal age rules review |
+| Consent | consent_type; granted; expires_at; recorded_at | enum; boolean; timestamps | R/S | consent_records; access_grants | adult consent model gap; refusal recorded not overridden |
+| Assessment | assessment_status; reviewer; assessment_date | enum; reference; date | S | member_talents.verified partial; gap | staff only; no invented ratings |
+| Membership | member_uuid; plan; status; renews_at | UUID; enum; timestamps | S | users.member_uuid; memberships; membership_plans | reuse ID after uniqueness/lifecycle audit; free entitlement mapping pending |
+
+Reuse existing project_requests, talent_shortlists, shortlist_members, access_grants, data_requests and audit mechanisms. Audit server.js, existing migrations, adult consent (consent_records currently requires guardian_user_id), free plan entitlement and UUID issuance before schema changes. Do not duplicate legacy/current media or audit tables. No production data, migration, signup or payment authorized. Central register reconciliation pending.
