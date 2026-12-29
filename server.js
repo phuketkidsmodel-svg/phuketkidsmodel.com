@@ -1434,6 +1434,25 @@ app.get('/api/admin/owner/talent-search', requireAuth, requireRole('owner'), (re
   res.json({ members, total, page: Number(page), limit: Number(limit), purpose: 'internal_review_only' });
 });
 
+// Private owner review; not an external sharing or matching authorization.
+app.get('/api/admin/owner/talent-profile/:id', requireAuth, requireRole('owner'), (req, res) => {
+  res.set('Cache-Control','no-store');
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({error:'Invalid profile ID'});
+  const profile = db.prepare(`
+    SELECT p.id,u.member_uuid,u.display_name,u.approval_status,p.primary_talent,
+      p.summary,p.date_of_birth,p.consent_status,p.consent_updated_at
+    FROM member_profiles p JOIN users u ON u.id=p.user_id
+    WHERE p.id=? AND u.active=1 AND u.access_role='member'
+  `).get(id);
+  if (!profile) return res.status(404).json({error:'Profile not found'});
+  const talents = db.prepare('SELECT talent_name,category,level,verified FROM member_talents WHERE member_profile_id=? ORDER BY id').all(id);
+  const achievements = db.prepare('SELECT title,description,achieved_at,status FROM achievements WHERE member_profile_id=? ORDER BY id DESC').all(id);
+  const training = db.prepare('SELECT title,provider,started_at,completed_at,status FROM training_records WHERE member_profile_id=? ORDER BY id DESC').all(id);
+  audit(req,'owner.talent.review','member_profile',id);
+  res.json({profile,talents,achievements,training,purpose:'internal_review_only'});
+});
+
 app.get('/api/admin/members', requireAuth, requirePermission('members.read', 'member'), (req, res) => {
   const memberIds = permissionScopeIds(req.authUser, 'members.read', 'member');
   if (memberIds?.length === 0) return res.json({ members: [] });
