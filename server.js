@@ -2244,6 +2244,27 @@ app.get('/api/media/:id/download', requireAuth, (req, res) => {
 
 const publicStaticFiles = new Set([
   'index.html', 'our-story.html', 'founder-journey.html', 'journey.html', 'membership.html', 'membership-plans/index.html',
+  'talent-showcase/index.html',
+  'talent-showcase/photo-credits.html',
+  'talent-showcase/fonts.css',
+  'talent-showcase/library.css',
+  'talent-showcase/library.js',
+  'talent-showcase/locale-preview.css',
+  'talent-showcase/locale-shared.js',
+  'talent-showcase/profiles.js',
+  'talent-showcase/pkm-locale-bold.otf',
+  'talent-showcase/pkm-locale-regular.otf',
+  'talent-showcase/FONT_LICENSE_NOTO_CJK.txt',
+  'artists/restart/index.html',
+  'artists/restart/style.css',
+  'talent-showcase/assets/branding/phuket-kids-model-logo.png',
+  'talent-showcase/assets/fonts/LINESeedSansTH_W_Bd.woff2',
+  'talent-showcase/assets/fonts/LINESeedSansTH_W_Rg.woff2',
+  'talent-showcase/assets/fonts/PlusJakartaSans-Variable.woff2',
+  'talent-showcase/assets/social/facebook-f.svg',
+  'talent-showcase/assets/social/instagram.svg',
+  'talent-showcase/assets/social/x-twitter.svg',
+  'talent-showcase/assets/social/youtube.svg',
   'member-portal.html', 'admin.html', 'talent-discovery.html',
   'talent-profile.html', 'video-player.html',
   'journey/community.html', 'journey/culture.html', 'journey/fashion.html',
@@ -2284,13 +2305,17 @@ app.use((req, res, next) => {
     return res.status(400).end();
   }
   let relativePath = requestPath === '/' ? 'index.html' : requestPath.slice(1);
-  if (requestPath === '/membership-plans' || requestPath === '/membership-plans/') {
-    relativePath = 'membership-plans/index.html';
+  if (/^\/(membership-plans|talent-showcase|artists\/restart)$/.test(requestPath)) {
+    return res.redirect(308, requestPath + '/' + (req.url.slice(req.path.length) || ''));
   }
+  if (/^\/(membership-plans|talent-showcase|artists\/restart)\/$/.test(requestPath)) {
+    relativePath += 'index.html';
+  }
+  const showcaseImage = /^talent-showcase\/media\/[a-z]+-\d+(?:-small)?\.webp$/.test(relativePath);
   if (!publicStaticFiles.has(relativePath) && publicStaticFiles.has(`${relativePath}.html`)) {
     relativePath += '.html';
   }
-  if (!publicStaticFiles.has(relativePath)) return res.status(404).end();
+  if (!publicStaticFiles.has(relativePath) && !showcaseImage) return res.status(404).end();
   const filePath = path.resolve(publicRoot, relativePath);
   const resolvedDatabasePath = path.resolve(databasePath);
   if (isPathWithin(uploadDir, filePath) ||
