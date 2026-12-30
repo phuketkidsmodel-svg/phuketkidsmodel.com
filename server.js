@@ -2242,7 +2242,9 @@ app.get('/api/media/:id/download', requireAuth, (req, res) => {
   res.sendFile(resolved);
 });
 
+app.get('/pose-studio', (req, res, next) => req.path.endsWith('/') ? next() : res.redirect(302, 'pose-studio/'));
 const publicStaticFiles = new Set([
+  'pose-studio/index.html',
   'index.html', 'our-story.html', 'founder-journey.html', 'journey.html', 'membership.html', 'membership-plans/index.html',
   'talent-showcase/index.html',
   'talent-showcase/photo-credits.html',
@@ -2316,6 +2318,7 @@ app.use((req, res, next) => {
     return res.status(400).end();
   }
   let relativePath = requestPath === '/' ? 'index.html' : requestPath.slice(1);
+  if (requestPath === '/pose-studio/') relativePath = 'pose-studio/index.html';
   if (/^\/(membership-plans|talent-showcase|artists\/restart)$/.test(requestPath)) {
     return res.redirect(308, requestPath + '/' + (req.url.slice(req.path.length) || ''));
   }
