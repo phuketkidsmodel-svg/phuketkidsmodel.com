@@ -1,0 +1,70 @@
+// Run with Playwright and otpauth on NODE_PATH, using a disposable database.
+const {chromium}=require('playwright'),{TOTP,Secret}=require('otpauth');
+const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const {spawn}=require('node:child_process'),{once}=require('node:events');
+const tmp=fs.mkdtempSync(require('node:os').tmpdir()+'/one-'),dbPath=tmp+'/test.sqlite';
+const rnd=()=>crypto.randomBytes(32).toString('hex');
+const password=rnd(),email='owner@example.invalid',base='http://127.0.0.1:18349';
+const env={...process.env,NODE_ENV:'test',PKM_ONE_DEV:'1',PKM_ONE_SHEET_ID:'',PORT:'18349',SITE_URL:base,SESSION_SECRET:rnd(),MFA_ENCRYPTION_KEY:rnd(),DATABASE_PATH:dbPath,UPLOAD_DIR:tmp+'/uploads'};
+const db=require('../db').openDatabase(dbPath);
+db.prepare("INSERT INTO users (member_uuid,email,password_hash,role,access_role,display_name,active,approval_status) VALUES(?,?,?,'admin','owner','Demo',1,'approved')").run(crypto.randomUUID(),email,require('bcryptjs').hashSync(password,5));
+let server,browser,totp,page;
+async function start(){
+ server=spawn(process.execPath,['server.js'],{env,stdio:['ignore','pipe','inherit']});
+ for(let i=0;i<60;i++){
+   if(server.exitCode!=null)throw Error('startup failed');
+   try{const r=await fetch(base+'/one/');if(r.ok)return}catch{}
+   await new Promise(r=>setTimeout(r,100));
+ }
+ throw Error('server unavailable');
+}
+async function stop(){if(server?.exitCode===null){server.kill();await once(server,'exit')}}
+async function login(width){
+ const p=page=await browser.newPage({viewport:{width,height:844}});
+ p.setDefaultTimeout(4500);
+ p.on('pageerror',e=>console.error(e.message));
+ await p.goto(base+'/');
+ await p.click('a[href="/one/"]');
+ const status=()=>p.evaluate(async()=> (await fetch('/api/one')).status);
+ assert.equal(await status(),401);
+ await p.fill('[name=email]',email);await p.fill('[name=password]',password);await p.click('#signin button');
+ await p.waitForSelector('#verify:not([hidden])');assert.equal(await status(),403);
+ if(!totp)totp=new TOTP({secret:Secret.fromBase32(await p.textContent('#secret'))});
+ await p.fill('[name=code]',totp.generate());await p.click('#verify button');await p.waitForSelector('#add');
+ assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ return p;
+}
+(async()=>{
+ await start();browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined});
+ let p=await login(390);
+ await p.click('#add');await p.selectOption('#edit select','budget');
+ await p.fill('[name=title]','Demo');await p.fill('[name=team]','Test');await p.fill('[name=amount]','12.34');
+ await p.click('#save');await p.waitForSelector('article');
+ await p.click('article button');await p.fill('[name=title]','Demo 2');await p.click('#save');
+ await p.waitForSelector('h3:text("Demo 2")');
+ for(const state of ['review','approved']){
+   await p.click('article button');await p.selectOption('#decision select',state);await p.fill('[name=reason]','Demo');await p.click('#decision button');await p.waitForSelector('#editor',{state:'hidden'});
+ }
+ assert.equal(db.prepare('SELECT state FROM one_work').get().state,'approved');
+ assert.equal(db.prepare('SELECT count(*) n FROM one_history').get().n,4);
+ const result=await p.evaluate(async()=>{
+   const token=(await (await fetch('/api/auth/csrf')).json()).token;
+   const patch=async(rev,state,csrf=true)=>(await fetch('/api/one/1',{method:'PATCH',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf?token:''},body:JSON.stringify({rev,state,reason:'Demo'})})).status;
+   return [await patch(1,'done'),await patch(4,'draft'),await patch(4,'done',false)];
+ });
+ assert.deepEqual(result,[409,409,403]);
+ console.log('Mobile, MFA, edit, approval, revision, CSRF OK');
+ for(const key of await p.locator('#resource option').evaluateAll(x=>x.map(o=>o.value).filter(Boolean))){
+   await Promise.all([p.waitForResponse(r=>r.url()===base+'/api/admin/'+key&&r.ok()),p.selectOption('#resource',key)]);
+   await p.waitForSelector('#count:text("API")');
+   console.log(key,'OK');
+ }
+ await p.click('#exit');await p.waitForSelector('#signin');await p.close();await stop();await start();
+ p=await login(1366);await p.waitForSelector('h3:text("Demo 2")');assert.match(await p.textContent('article'),/12.34/);
+ db.prepare("UPDATE users SET access_role='super_admin'").run();
+ assert.equal(await p.evaluate(async()=>{
+ const token=(await (await fetch('/api/auth/csrf')).json()).token;
+ return (await fetch('/api/one/1',{method:'PATCH',headers:{'Content-Type':'application/json','X-CSRF-Token':token},body:JSON.stringify({rev:4,state:'done',reason:'Demo'})})).status}),403);
+ console.log('Desktop, restart, owner-only OK');
+})().catch(async e=>{console.error(e.message);if(page&&!page.isClosed())console.log(await page.textContent('#msg'),await page.textContent('#error'));process.exitCode=1})
+.finally(async()=>{await browser?.close();await stop();db.close();fs.rmSync(tmp,{recursive:true,force:true})});

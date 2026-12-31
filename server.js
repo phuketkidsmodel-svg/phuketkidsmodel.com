@@ -574,6 +574,11 @@ app.post('/api/payments/webhook', express.raw({ type: 'application/json' }), (re
 
 app.use(express.json({ limit: '1mb' }));
 
+const oneEnabled = process.env.PKM_ONE_DEV === '1' && ['development','test'].includes(process.env.NODE_ENV);
+if (oneEnabled) {
+  require('./one/routes')({ app, db, audit, requireAuth, requireRole });
+}
+
 function hashAuthToken(token) {
   return crypto.createHash('sha256').update(token).digest('hex');
 }
@@ -2344,6 +2349,10 @@ app.use((req, res, next) => {
     return next(error);
   }
   if (realPath !== filePath || !isPathWithin(publicRoot, realPath)) return res.status(404).end();
+  if (oneEnabled && relativePath === 'index.html') {
+    return res.type('html').set('Cache-Control', 'no-store').send(fs.readFileSync(filePath,'utf8')
+      .replace('<footer class="container">','<footer class="container"><a class="pill" href="/one/">PKM ONE · เข้าสู่ระบบ</a>'));
+  }
   if (talentCardPrototype && process.env.NODE_ENV === 'test' && relativePath.endsWith('.html')) {
     const source = fs.readFileSync(filePath, 'utf8');
     if (source.includes('data-pkm-release="content-only"')) {
@@ -2360,7 +2369,7 @@ app.use((error, req, res, next) => {
   res.status(500).json({ error: 'Unexpected server error' });
 });
 
-app.listen(port, '0.0.0.0', () => {
+app.listen(port, oneEnabled ? '127.0.0.1' : '0.0.0.0', () => {
   console.log(`PKM server listening on http://0.0.0.0:${port}`);
   console.log(`Site URL: ${siteUrl}`);
 });

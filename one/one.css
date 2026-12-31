@@ -1,0 +1,18 @@
+*{box-sizing:border-box}body{margin:0;background:#f0f4fa;color:#122845;font:16px/1.55 "Noto Sans Thai",Tahoma,sans-serif}
+[hidden]{display:none!important}header,.bar,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{background:#0a1b34;padding:16px 5%;color:#94c8ff;font:bold 13px Arial;letter-spacing:1px}
+header a{color:white;margin-right:auto;text-decoration:none}main{width:min(1100px,92%);margin:28px auto}h1,h2{margin:0 auto 0 0}h1{font-size:clamp(24px,4vw,36px)}
+button,select,input,textarea,nav a{font:inherit;padding:10px 13px;border:1px solid #c9d6e8;border-radius:10px;background:white;color:inherit;min-width:0;min-height:44px}
+button,nav a{cursor:pointer;font-weight:600}button:hover,nav a:hover{border-color:#2466d7}
+button:focus-visible,a:focus-visible,input:focus,select:focus,textarea:focus{outline:3px solid #629bec}
+form button,#add{background:#144fc5;color:white;border:none}header button{background:#243c61;color:white;border:none}
+#auth,article,dialog{background:white;border:1px solid #dbe4f1;border-radius:18px;padding:20px;box-shadow:0 6px 20px #11284406}
+#auth{max-width:450px;margin:8vh auto;padding:30px}small,#count,p{color:#536989;font-size:14px}
+form,label{display:grid;gap:6px}form{gap:14px;margin-top:16px}form>*{min-width:0}code,article,dialog{overflow-wrap:anywhere}
+#stats,.filters,#list{display:grid;gap:12px;margin:18px 0;grid-template-columns:repeat(4,minmax(0,1fr))}
+#stats button{background:#102b50;color:#c1ddff;border:none;text-align:left}#stats b{display:block;font-size:26px;color:white}
+#list{grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr))}article h3{margin:8px 0}
+article p{white-space:pre-wrap}article a{display:inline-block;margin:10px;color:#164eb7}
+dialog{width:min(510px,95%);max-height:90dvh;color:inherit}dialog::backdrop{background:#07193199}
+#msg,#error{color:#963921}#msg:empty,#error:empty{display:none}#decision{padding:14px;background:#ebf3ff;border-radius:12px}
+@media(max-width:700px){#stats,.filters{grid-template-columns:repeat(2,minmax(0,1fr))}#search,#resource{grid-column:1/-1}nav{gap:5px}nav>*{font-size:14px}header{letter-spacing:0}#auth{padding:18px}main{margin:16px auto}}
