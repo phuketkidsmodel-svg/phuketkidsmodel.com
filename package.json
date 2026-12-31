@@ -4,7 +4,7 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "check": "node --check server.js && node --check db.js && node --check features-api.js && node --check talent-card.js && node --check lib/guardian-authority-policy.js && node --check lib/adult-consent-policy.js && node --check lib/disclosure-policy.js && node --check lib/private-talent-card.js && node --check lib/mock-card-integration.js",
+    "check": "node --check server.js && node --check db.js && node --check features-api.js && node --check talent-card.js && node --check lib/guardian-authority-policy.js && node --check lib/adult-consent-policy.js && node --check lib/disclosure-policy.js && node --check lib/private-talent-card.js && node --check lib/mock-card-integration.js && node --check lib/studio-membership-mock.js",
     "setup-owner": "node scripts/create-owner.js",
     "test": "node --test tests/*.test.js"
   },
