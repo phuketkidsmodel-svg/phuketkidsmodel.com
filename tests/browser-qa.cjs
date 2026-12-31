@@ -370,6 +370,7 @@ async function main() {
     console.log('PKM_BROWSER_QA_PASS '+device+' '+viewport.width+'x'+viewport.height);
   } finally {
     if(browser)await browser.close();
+    if(studioServer)await new Promise(resolve=>studioServer.close(resolve));
     if(child&&child.exitCode===null){child.kill();await new Promise(resolve=>child.once('exit',resolve));}
     fs.rmSync(dir,{recursive:true,force:true});
   }
