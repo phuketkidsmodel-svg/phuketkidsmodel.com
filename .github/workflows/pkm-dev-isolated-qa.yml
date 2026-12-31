@@ -31,7 +31,7 @@ jobs:
           node-version: '22'
           cache: npm
       - name: Install locked dependencies
-        run: npm ci --ignore-scripts --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Static syntax checks
         run: npm run check
       - name: Synthetic test suite
