@@ -8,3 +8,5 @@ Studio Membership synthetic bridge QA.
 Studio Membership UI mock browser contract QA.
 
 Shared browser Node Membership bridge regression QA.
+
+Synthetic Studio talent preview consent and PII regression QA.
