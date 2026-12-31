@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const net = require('node:net');
+const http = require('node:http');
 const crypto = require('node:crypto');
 const { spawn } = require('node:child_process');
 const { chromium } = require('playwright');
@@ -25,7 +26,7 @@ async function main() {
   const databasePath = path.join(dir,'mock.sqlite');
   const uploadDir = path.join(dir,'uploads');
   const password = crypto.randomBytes(24).toString('hex');
-  let child, browser;
+  let child, browser, studioServer;
   try {
     fs.mkdirSync(uploadDir,{mode:0o700});
     createMockDatabase(databasePath,password);
@@ -43,12 +44,29 @@ async function main() {
       await new Promise(resolve=>setTimeout(resolve,100));
     }
     assert.ok(ready,'Isolated Express server must start');
+    // Local QA-only static origin: production Express deliberately does not expose /studio/.
+    const studioPort=await portAvailable();
+    const studioBase='http://127.0.0.1:'+studioPort;
+    const repoRoot=path.resolve(__dirname,'..');
+    const allowedStudioFiles=new Map([
+      ['/studio/',path.join(repoRoot,'studio/index.html')],
+      ['/studio/index.html',path.join(repoRoot,'studio/index.html')],
+      ['/studio/talent-preview-fixtures.js',path.join(repoRoot,'studio/talent-preview-fixtures.js')],
+      ['/lib/studio-membership-mock.js',path.join(repoRoot,'lib/studio-membership-mock.js')]
+    ]);
+    studioServer=http.createServer((req,res)=>{
+      const target=allowedStudioFiles.get(new URL(req.url,studioBase).pathname);
+      if(!target){res.writeHead(404);res.end();return;}
+      res.writeHead(200,{'Content-Type':target.endsWith('.js')?'text/javascript; charset=utf-8':'text/html; charset=utf-8','Cache-Control':'no-store'});
+      fs.createReadStream(target).pipe(res);
+    });
+    await new Promise(resolve=>studioServer.listen(studioPort,'127.0.0.1',resolve));
     browser=await chromium.launch({headless:true});
     const context=await browser.newContext({viewport,isMobile:device==='mobile',hasTouch:device==='mobile',deviceScaleFactor:1,locale:'th-TH'});
     // No external destinations, production APIs or external media requests.
     await context.route('**/*',route=>{
       const url=new URL(route.request().url());
-      return url.origin===base || ['data:','blob:'].includes(url.protocol)?route.continue():route.abort();
+      return (url.origin===base || url.origin===studioBase) || ['data:','blob:'].includes(url.protocol)?route.continue():route.abort();
     });
     const page=await context.newPage();
     page.setDefaultTimeout(12000);
@@ -75,7 +93,7 @@ async function main() {
       assert.ok(size.scroll<=size.width+2,label+' horizontal overflow: '+JSON.stringify(size));
     };
     // Integrated Studio UI QA: actual Chromium interactions, isolated local Express only.
-    await open('/studio/');
+    await open(studioBase+'/studio/');
     assert.equal(await page.locator('#member-total').textContent(),'4');
     assert.equal(await page.locator('#member-active').textContent(),'2');
     assert.equal(await page.locator('#membership-list .membership-row').count(),4);
