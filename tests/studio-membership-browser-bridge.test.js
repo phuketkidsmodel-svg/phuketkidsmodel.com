@@ -12,7 +12,7 @@ test('browser and Node use identical mock bridge with fail-closed checks',()=>{
  assert.equal(JSON.stringify(b).includes('email'),false);
 });
 test('Studio loads shared bridge before inline app and uses its gated result',()=>{
- assert.match(html,/<script src="\.\.\/lib\/studio-membership-mock\.js"><\/script>\s*<script>/);
+ assert.match(html,/<script src="\.\.\/lib\/studio-membership-mock\.js"><\/script>\s*<script src="\.\/talent-preview-fixtures\.js"><\/script>\s*<script>/);
  assert.match(html,/PKMStudioMembershipMock\?\.makeMembershipStudioSummary/);
  assert.match(html,/if\(!membershipSummary\)/);
  assert.doesNotMatch(html,/fetch\s*\(|XMLHttpRequest|WebSocket|\/api\//i);
