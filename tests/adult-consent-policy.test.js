@@ -1,0 +1,21 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { evaluateAdultConsent: decide } = require('../lib/adult-consent-policy');
+const now = new Date('2027-01-01T00:00:00.000Z');
+const capacity = { status: 'verified', legalBasisReviewed: true, isAdult: true, disputed: false };
+const consent = { scope: 'project_portfolio', granted: true, withdrawn: false, expiresAt: '2027-02-01T00:00:00.000Z' };
+const run = (overrides = {}) => decide({ capacity, consent, scope: 'project_portfolio', now, ...overrides });
+
+test('explicitly verified adult capacity and valid consent allow test-only access', () => assert.equal(run().allowed, true));
+test('missing capacity denies', () => assert.equal(run({ capacity: null }).allowed, false));
+test('unverified capacity denies', () => assert.equal(run({ capacity: { ...capacity, status: 'pending' } }).allowed, false));
+test('legal basis not reviewed denies', () => assert.equal(run({ capacity: { ...capacity, legalBasisReviewed: false } }).allowed, false));
+test('minor denies', () => assert.equal(run({ capacity: { ...capacity, isAdult: false } }).allowed, false));
+test('disputed adult status denies', () => assert.equal(run({ capacity: { ...capacity, disputed: true } }).allowed, false));
+test('missing consent denies', () => assert.equal(run({ consent: null }).allowed, false));
+test('withdrawn consent denies', () => assert.equal(run({ consent: { ...consent, withdrawn: true } }).allowed, false));
+test('expired consent denies', () => assert.equal(run({ consent: { ...consent, expiresAt: '2026-12-31T00:00:00.000Z' } }).allowed, false));
+test('invalid expiry denies', () => assert.equal(run({ consent: { ...consent, expiresAt: 'not-a-date' } }).allowed, false));
+test('scope mismatch denies', () => assert.equal(run({ scope: 'public_profile' }).allowed, false));
+test('unsupported scope denies', () => assert.equal(run({ scope: 'download' }).allowed, false));
