@@ -4,3 +4,5 @@ No production data, merge, deployment or billable runner.
 Studio demo QA check after initial mobile-first implementation.
 
 Studio Membership synthetic bridge QA.
+
+Studio Membership UI mock browser contract QA.
