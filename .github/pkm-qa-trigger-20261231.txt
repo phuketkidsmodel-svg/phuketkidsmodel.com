@@ -1,2 +1,4 @@
 PKM Gate 1/2 isolated QA execution marker — 2026-12-31.
 No production data, merge, deployment or billable runner.
+
+Studio demo QA check after initial mobile-first implementation.
