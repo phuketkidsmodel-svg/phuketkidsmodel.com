@@ -122,7 +122,9 @@ app.use(helmet({
 }));
 app.use(express.urlencoded({ extended: false, limit: '1mb' }));
 
+const oneEnabled = process.env.PKM_ONE_DEV === '1' && ['development','test'].includes(process.env.NODE_ENV);
 app.use(session({
+  ...(oneEnabled ? {store:new (require('./one/sessions'))(databasePath+'.sessions',sessionMaxAge)} : {}),
   name: 'pkm.sid',
   secret: sessionSecret,
   resave: false,
@@ -574,9 +576,26 @@ app.post('/api/payments/webhook', express.raw({ type: 'application/json' }), (re
 
 app.use(express.json({ limit: '1mb' }));
 
-const oneEnabled = process.env.PKM_ONE_DEV === '1' && ['development','test'].includes(process.env.NODE_ENV);
 if (oneEnabled) {
   require('./one/routes')({ app, db, audit, requireAuth, requireRole });
+  // Compare the version of the status seen on the local review card before a decision.
+  const oneResources = new Map([
+    ['members',['users','approval_status']], ['memberships',['memberships','status']],
+    ['portfolios',['portfolio_versions','status']], ['media',['media','status']],
+    ['employer-requests',['project_requests','status']], ['shortlists',['talent_shortlists','approval_status']]
+  ]);
+  app.patch(['/api/admin/:resource/:id','/api/admin/:resource/:id/approval'],requireAuth,(req,res,next)=>{
+    const target=oneResources.get(req.params.resource);
+    if(!target)return next();
+    requireRole('owner')(req,res,()=>{
+      const [table,column]=target;
+      const row=db.prepare('SELECT '+column+' AS current FROM '+table+' WHERE id=?').get(req.params.id);
+      if(!row||row.current!==req.body?.expectedStatus)return res.status(409).json({error:'สถานะเปลี่ยนแล้ว กรุณาโหลดใหม่'});
+      if(table==='portfolio_versions'&&(row.current==='published'||req.body.status==='published'))
+        return res.status(403).json({error:'ปิดการเผยแพร่ใน DEV'});
+      next();
+    });
+  });
 }
 
 function hashAuthToken(token) {

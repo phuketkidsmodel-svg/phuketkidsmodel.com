@@ -27,6 +27,10 @@ module.exports = ({app,db,audit,requireAuth,requireRole}) => {
       return res.status(403).json({error:'สิทธิ์ไม่พร้อมใช้งาน'});
     next();
   });
+  app.get(base+'/vault',requireRole('owner'),(req,res)=>{
+    try{res.json({pages:require('./vault')(process.env.PKM_ONE_VAULT),links:require('./vault').links(process.env.PKM_ONE_VAULT)})}
+    catch{res.status(503).json({error:'เปิดโฟลเดอร์ Second Brain ไม่ได้'})}
+  });
   app.get(base,(req,res)=>{
     const items=db.prepare('SELECT * FROM one_work ORDER BY updated DESC,id DESC').all();
     res.json({items,transitions,owner:req.authUser.access_role==='owner',

@@ -16,3 +16,4 @@ article p{white-space:pre-wrap}article a{display:inline-block;margin:10px;color:
 dialog{width:min(510px,95%);max-height:90dvh;color:inherit}dialog::backdrop{background:#07193199}
 #msg,#error{color:#963921}#msg:empty,#error:empty{display:none}#decision{padding:14px;background:#ebf3ff;border-radius:12px}
 @media(max-width:700px){#stats,.filters{grid-template-columns:repeat(2,minmax(0,1fr))}#search,#resource{grid-column:1/-1}nav{gap:5px}nav>*{font-size:14px}header{letter-spacing:0}#auth{padding:18px}main{margin:16px auto}}
+article select{max-width:100%;margin:5px 6px 5px 0}button:disabled{opacity:.55;cursor:default}summary{cursor:pointer}

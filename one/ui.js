@@ -4,20 +4,63 @@ const kinds={project:'โครงการ',task:'งาน',artist:'ศิล�
 const states={draft:'ร่าง',review:'รอตรวจ',hold:'พักงาน',approved:'อนุมัติ',done:'เสร็จแล้ว',archive:'เก็บประวัติ'};
 const views={
  members:['สมาชิก','display_name primary_talent approval_status consent_status'],
- memberships:['แผนสมาชิก','plan status starts_at renews_at'],
+ memberships:['แผนสมาชิก','display_name plan status starts_at renews_at'],
  portfolios:['พอร์ต','member_name year status media_count'],
  media:['คลังสื่อ','member_name kind portfolio_year status'],
  'employer-requests':['คำของาน','project_name talent_type preferred_date status'],
- shortlists:['รายชื่อคัดเลือก','id project_id approval_status'],
+ shortlists:['รายชื่อคัดเลือก','id name organization project_request_id approval_status'],
  consents:['ความยินยอม','member_user_id consent_type granted expires_at withdrawn_at'],
  'reports/finance':['รายงานการเงิน','month currency status payment_count total_amount'],
  audit:['ประวัติระบบ','action entity_type entity_id created_at']
 };
+const actions={
+ members:['approved','rejected'],
+ memberships:['pending','active','expired','cancelled','suspended'],
+ portfolios:['draft','pending_review'],
+ media:['pending','approved','rejected'],
+ 'employer-requests':['pending','approved','rejected','closed'],
+ shortlists:['approved','rejected']
+};
+const labels={approved:'อนุมัติ',rejected:'ปฏิเสธ',pending:'รอตรวจ',active:'ใช้งาน',expired:'หมดอายุ',cancelled:'ยกเลิก',suspended:'ระงับ',draft:'ร่าง',pending_review:'ส่งตรวจ',closed:'ปิดงาน'};
+function controls(card,key,row){
+ if(!actions[key]||!row.id||!db.owner)return;
+ const old=['members','shortlists'].includes(key)?row.approval_status:row.status;
+ if(key==='shortlists'&&!['pending','draft'].includes(old))return;
+ if(key==='portfolios'&&old==='published')return;
+ const select=el('select','');select.setAttribute('aria-label','สถานะใหม่');
+ options(select,{'':'เลือกสถานะใหม่',...Object.fromEntries(actions[key].filter(x=>x!==old).map(x=>[x,labels[x]]))});
+ const btn=el('button','บันทึกสถานะ');btn.disabled=true;
+ select.onchange=()=>{btn.disabled=!select.value};
+ btn.onclick=run(async()=>{
+   const status=select.value;
+   if(!status||!confirm('ยืนยันแก้ไขข้อมูลทดสอบ '+views[key][0]+' #'+row.id+' → '+labels[status]+' ?'))return;
+   const suffix=['members','shortlists'].includes(key)?'/approval':'';
+   await api('admin/'+key+'/'+row.id+suffix,'PATCH',{status,expectedStatus:old});
+   await load();$('msg').textContent='บันทึกสถานะแล้ว';
+ });
+ card.append(select,btn);
+}
+async function knowledge(q,list,ver){
+ const {pages,links}=await api('one/vault');
+ if(ver!==seq)return;
+ for(const [title,url] of links){
+   if(!title.toLowerCase().includes(q))continue;
+   const card=el('article',''),a=el('a',title+' ↗');
+   a.href=url;a.target='_blank';a.rel='noreferrer';card.append(a);list.append(card);
+ }
+ for(const p of pages){
+   if(!(p.title+' '+p.text).toLowerCase().includes(q))continue;
+   const card=el('article',''),details=el('details','');
+   details.append(el('summary',p.title),el('p',p.text));card.append(details);list.append(card);
+ }
+ $('count').textContent=list.children.length+' รายการ • คลังในเครื่องและทางลัดส่วนตัว ไม่มีการเขียนกลับ Drive';
+ if(!pages.length&&!links.length)$('count').textContent='ยังไม่พบไฟล์คลัง เปิดทะเบียนกลางด้านบน หรือเชื่อมโฟลเดอร์ส่วนตัวตามคู่มือ';
+}
 function options(s,o){s.replaceChildren(...Object.entries(o).map(([v,t])=>new Option(t,v)))}
 options($('kind'),{'':'ทุกหมวด',...kinds});
 options($('state'),{'':'ทุกสถานะ',...states});
 options($('edit').elements.kind,kinds);
-options($('resource'),{'':'งานภายใน',...Object.fromEntries(Object.entries(views).map(([k,v])=>[k,v[0]+' · อ่านเท่านั้น']))});
+options($('resource'),{'':'งานภายใน',...Object.fromEntries(Object.entries(views).map(([k,v])=>[k,v[0]+(actions[k]?'':' · อ่านเท่านั้น')]))});
 const el=(tag,t)=>{const n=document.createElement(tag);n.textContent=t;return n};
 let db,setup=false,current,calendar=false,seq=0;
 async function api(path,method='GET',body){
@@ -68,7 +111,11 @@ function select(state='',cal=false){
 }
 async function load(){
  const [data,d]=await Promise.all([api('one'),api('admin/dashboard')]);
- db=data;$('work').hidden=$('exit').hidden=false;$('auth').hidden=true;
+ db=data;
+ if(db.owner&&!$('resource').querySelector('[value=vault]'))$('resource').add(new Option('Second Brain','vault'));
+ $('vault').hidden=!db.owner;
+ $('vault').onclick=()=>{select();$('resource').value='vault';render()};
+ $('work').hidden=$('exit').hidden=false;$('auth').hidden=true;
  $('drive').href=db.sheet||'https://drive.google.com/drive/u/0/search?q=%22MASTER%20DASHBOARD%22';
  $('stats').replaceChildren();
  for(const [title,key,n] of [['งานทั้งหมด','',db.items.length],['รอตรวจ','review'],['พักงาน','hold'],['สมาชิก','members',d.memberStats.total]]){
@@ -84,7 +131,8 @@ async function render(){
  list.replaceChildren();$('count').textContent='กำลังโหลด…';
  if(key){
    try{
-     const data=await api('admin/'+key);
+     if(key==='vault')return await knowledge(q,list,ver);
+   const data=await api('admin/'+key);
      if(ver!==seq)return;
      const rows=data[({'employer-requests':'requests','reports/finance':'report'})[key]||key];
      for(const row of rows){
@@ -92,7 +140,7 @@ async function render(){
        for(const col of views[key][1].split(' ')){
          if(row[col]!=null)card.append(el('p',col+' · '+row[col]));
        }
-       if(card.textContent.toLowerCase().includes(q))list.append(card);
+       if(card.textContent.toLowerCase().includes(q)){controls(card,key,row);list.append(card)}
      }
    }catch(e){if(ver===seq)$('count').textContent=e.message;return}
  }else{

@@ -8,6 +8,19 @@ const password=rnd(),email='owner@example.invalid',base='http://127.0.0.1:18349'
 const env={...process.env,NODE_ENV:'test',PKM_ONE_DEV:'1',PKM_ONE_SHEET_ID:'',PORT:'18349',SITE_URL:base,SESSION_SECRET:rnd(),MFA_ENCRYPTION_KEY:rnd(),DATABASE_PATH:dbPath,UPLOAD_DIR:tmp+'/uploads'};
 const db=require('../db').openDatabase(dbPath);
 db.prepare("INSERT INTO users (member_uuid,email,password_hash,role,access_role,display_name,active,approval_status) VALUES(?,?,?,'admin','owner','Demo',1,'approved')").run(crypto.randomUUID(),email,require('bcryptjs').hashSync(password,5));
+env.PKM_ONE_VAULT=tmp;
+fs.writeFileSync(tmp+'/START_HERE.md','Demo knowledge');
+fs.writeFileSync(tmp+'/PKM_LINKS.json',JSON.stringify([['Docs','https://docs.google.com/'],['Other','https://example.invalid']]));
+db.exec(`
+INSERT INTO users(member_uuid,email,password_hash,role,access_role,display_name,active,approval_status)
+ VALUES('fixture','member@example.invalid','disabled','member','member','Member',0,'pending');
+INSERT INTO member_profiles(user_id) VALUES(2);
+INSERT INTO memberships(user_id,plan) VALUES(2,'Test');
+INSERT INTO portfolio_versions(member_profile_id,year,version_label) VALUES(1,2027,'Test');
+INSERT INTO media(user_id,kind,original_name,stored_name,mime_type,size_bytes,folder) VALUES(2,'photo','test.jpg','test.jpg','image/jpeg',5,'profile');
+INSERT INTO employer_accounts(organization,contact_name,contact_email,status) VALUES('Test','Demo','org@example.invalid','verified');
+INSERT INTO project_requests(employer_account_id,organization,contact_email,details) VALUES(1,'Test','org@example.invalid','Test');
+INSERT INTO talent_shortlists(employer_account_id,project_request_id,name) VALUES(1,1,'Test');`);
 let server,browser,totp,page;
 async function start(){
  server=spawn(process.execPath,['server.js'],{env,stdio:['ignore','pipe','inherit']});
@@ -54,12 +67,31 @@ async function login(width){
  });
  assert.deepEqual(result,[409,409,403]);
  console.log('Mobile, MFA, edit, approval, revision, CSRF OK');
- for(const key of await p.locator('#resource option').evaluateAll(x=>x.map(o=>o.value).filter(Boolean))){
+ await p.click('#vault');await p.waitForSelector('summary:text("START_HERE")');
+ assert.equal(await p.locator('article').count(),2);
+ await p.click('#all');
+ const changes={members:'approved',memberships:'active',portfolios:'pending_review',media:'approved','employer-requests':'approved',shortlists:'rejected'};
+ p.on('dialog',d=>d.accept());
+ for(const key of await p.locator('#resource option').evaluateAll(x=>x.map(o=>o.value).filter(k=>k&&k!=="vault"))){
    await Promise.all([p.waitForResponse(r=>r.url()===base+'/api/admin/'+key&&r.ok()),p.selectOption('#resource',key)]);
    await p.waitForSelector('#count:text("API")');
+   if(changes[key]){
+     await p.selectOption('article select',changes[key]);
+     const [response]=await Promise.all([p.waitForResponse(r=>r.request().method()==='PATCH'),p.click('article button')]);
+     assert.equal(response.status(),200,key);
+     await p.waitForSelector('#msg:text("บันทึกสถานะแล้ว")');
+     await p.waitForSelector('article p:text("'+changes[key]+'")');
+   }
    console.log(key,'OK');
  }
- await p.click('#exit');await p.waitForSelector('#signin');await p.close();await stop();await start();
+ const backup=require('../one/backup');
+ const saved=await backup.backup(dbPath);
+ const copy=backup.restoreCopy(saved,tmp+'/recovery');
+ const restored=new (require('better-sqlite3'))(copy,{readonly:true});
+ assert.equal(restored.prepare('SELECT count(*) n FROM one_history').get().n,4);restored.close();
+ await stop();await start();await p.reload();await p.waitForSelector('#add');
+ console.log('Vault, restored backup and persistent session OK');
+ await p.click('#exit');await p.waitForSelector('#signin');await p.close();
  p=await login(1366);await p.waitForSelector('h3:text("Demo 2")');assert.match(await p.textContent('article'),/12.34/);
  db.prepare("UPDATE users SET access_role='super_admin'").run();
  assert.equal(await p.evaluate(async()=>{
