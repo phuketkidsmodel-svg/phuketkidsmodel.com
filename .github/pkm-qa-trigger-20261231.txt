@@ -6,3 +6,5 @@ Studio demo QA check after initial mobile-first implementation.
 Studio Membership synthetic bridge QA.
 
 Studio Membership UI mock browser contract QA.
+
+Shared browser Node Membership bridge regression QA.
