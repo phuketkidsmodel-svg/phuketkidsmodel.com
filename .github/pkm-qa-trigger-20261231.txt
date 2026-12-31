@@ -12,3 +12,5 @@ Shared browser Node Membership bridge regression QA.
 Synthetic Studio talent preview consent and PII regression QA.
 
 Studio Talent consent-gated UI fixture QA.
+
+Repair stale integration test selectors after Talent UI addition.
