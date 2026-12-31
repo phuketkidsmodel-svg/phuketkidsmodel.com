@@ -16,3 +16,5 @@ Studio Talent consent-gated UI fixture QA.
 Repair stale integration test selectors after Talent UI addition.
 
 Full Studio Chromium desktop mobile interaction and persistence QA.
+
+Isolated Studio QA origin HTTP 404 fix and browser retest.
