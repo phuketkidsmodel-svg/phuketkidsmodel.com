@@ -41,3 +41,12 @@ jobs:
         run: npm run check
       - name: Synthetic test suite
         run: npm test
+      - name: Build synthetic offline Studio review
+        run: node scripts/build-studio-offline-review.js "$RUNNER_TEMP/PKM-Studio-Offline-Review.html"
+      - name: Upload short-lived owner review artifact (no deploy)
+        uses: actions/upload-artifact@v4
+        with:
+          name: PKM-Studio-Offline-Review
+          path: ${{ runner.temp }}/PKM-Studio-Offline-Review.html
+          retention-days: 2
+          if-no-files-found: error
