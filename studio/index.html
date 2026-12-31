@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="th" data-pkm-release="studio-demo-only">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090f1d"><title>PKM Studio — Private Demo</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Noto Sans Thai",sans-serif;color:#edf3ff;background:#090f1d;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0%,#153b75 0%,transparent 45%),#090f1d}button,input,select,textarea{font:inherit}button{cursor:pointer}
+.shell{max-width:1080px;margin:auto;padding:24px 18px 90px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:36px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.08em}.brand-mark{width:38px;height:38px;border-radius:13px;background:linear-gradient(140deg,#248fff,#87caff);color:#07152d;display:grid;place-items:center;font-size:23px}
+.tag{border:1px solid #47688e;background:#12233d;color:#b5d7ff;border-radius:100px;padding:7px 12px;font-size:12px}
+.hero{margin-bottom:24px}.eyebrow{font-size:12px;letter-spacing:.16em;color:#91b9e9;font-weight:700}h1{font-size:clamp(34px,7vw,60px);letter-spacing:-.05em;line-height:1.12;margin:10px 0 12px}p{color:#b0bfd6;line-height:1.6}.hero p{max-width:600px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0}.metric,.panel{background:rgba(18,31,52,.88);border:1px solid #263e60;border-radius:22px;padding:20px}.metric strong{display:block;font-size:32px;margin-top:9px}.metric span{color:#aabbd1;font-size:13px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:30px 0 14px}.toolbar h2{margin:0;font-size:23px;letter-spacing:-.03em}
+.btn{border:0;border-radius:13px;padding:12px 17px;background:#268cff;color:#fff;font-weight:700;min-height:44px}.btn.secondary{background:#223956;color:#dcecff}.btn.danger{background:#522e40;color:#ffe3e8}.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #8bc8ff;outline-offset:2px}
+.controls{display:flex;gap:10px;margin:0 0 14px}.controls input,.controls select,form input,form select,form textarea{min-width:0;background:#0b172b;color:#f4f8ff;border:1px solid #365071;border-radius:12px;padding:12px;width:100%;min-height:44px}.controls input{flex:1}.controls select{max-width:180px}
+.items{display:grid;gap:10px}.item{display:flex;justify-content:space-between;gap:15px;align-items:center;background:#122039;border:1px solid #2a4262;border-radius:17px;padding:16px}.item h3{margin:0 0 6px;font-size:16px}.item p{margin:0;font-size:13px}.item-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.status{border-radius:100px;padding:6px 10px;background:#203958;color:#b9d7ff;font-size:12px;white-space:nowrap}.status.done{background:#1c463e;color:#9df1d5}
+.item button{background:#253c5b;border:1px solid #3d5c7e;color:#eef5ff;border-radius:10px;min-height:40px;padding:8px 12px}
+.empty{text-align:center;padding:34px;color:#aebdd1;border:1px dashed #466083;border-radius:18px}
+.note{font-size:12px;color:#91a9c8;margin-top:22px}
+dialog{background:#14223a;color:#f0f6ff;border:1px solid #48678a;border-radius:22px;width:min(94vw,480px);padding:24px}dialog::backdrop{background:rgba(0,0,0,.72)}
+form{display:grid;gap:13px}form label{display:grid;gap:7px;font-size:13px;color:#c5d7ef}form textarea{min-height:88px;resize:vertical}.form-actions{display:flex;gap:10px;justify-content:flex-end}
+@media(max-width:600px){.shell{padding:20px 14px 80px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.metric{padding:13px;border-radius:16px}.metric strong{font-size:26px}.metric span{font-size:11px}.item{align-items:flex-start;flex-direction:column}.item-actions{width:100%;justify-content:flex-start}.controls select{max-width:135px}.top{margin-bottom:26px}}
+</style>
+</head>
+<body><main class="shell">
+<header class="top"><div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><span>PHUKET KIDS MODEL</span></div><span class="tag">PRIVATE DEMO · DEV</span></header>
+<section class="hero"><div class="eyebrow">PKM CREATIVE OPERATIONS</div><h1>One Studio.<br>Every possibility.</h1><p>ศูนย์จัดการงานทดลองของ PKM บนมือถือ — เพิ่มงาน จัดลำดับ และติดตามความคืบหน้าในที่เดียว</p></section>
+<section class="grid" aria-label="สรุปงาน"><div class="metric"><span>งานทั้งหมด</span><strong id="total">0</strong></div><div class="metric"><span>กำลังทำ</span><strong id="active">0</strong></div><div class="metric"><span>เสร็จแล้ว</span><strong id="done">0</strong></div></section>
+<div class="toolbar"><h2>Workspace</h2><button class="btn" id="add">+ เพิ่มงาน</button></div>
+<div class="controls"><input id="search" aria-label="ค้นหางาน" placeholder="ค้นหาชื่องานหรือโครงการ"><select id="filter" aria-label="กรองสถานะ"><option value="all">ทุกสถานะ</option><option value="todo">รอดำเนินการ</option><option value="doing">กำลังทำ</option><option value="done">เสร็จแล้ว</option></select></div>
+<section id="items" class="items" aria-label="รายการงาน"></section>
+<div class="toolbar"><button class="btn secondary" id="reset">คืนค่าข้อมูลตัวอย่าง</button><span class="tag" id="storage-state" role="status">กำลังตรวจพื้นที่บันทึก</span></div>
+<p class="note">ข้อมูลทั้งหมดเป็นข้อมูลจำลอง บันทึกเฉพาะเบราว์เซอร์นี้ ไม่เชื่อมบัญชี ฐานข้อมูลจริง ระบบสมาชิก หรือการชำระเงิน ห้ามกรอกข้อมูลส่วนบุคคลจริง</p>
+</main>
+<dialog id="editor" aria-labelledby="dialog-title"><form id="task-form"><h2 id="dialog-title">เพิ่มงานทดลอง</h2><input id="edit-id" type="hidden"><label>ชื่องาน<input id="task-title" maxlength="100" required placeholder="เช่น ตรวจหน้า Talent Profile"></label><label>โครงการ<select id="task-project"><option>PKM</option><option>RESTART</option><option>FEELMORE</option><option>REFEEL</option><option>เด็กมีของ</option></select></label><label>สถานะ<select id="task-status"><option value="todo">รอดำเนินการ</option><option value="doing">กำลังทำ</option><option value="done">เสร็จแล้ว</option></select></label><label>รายละเอียด (ไม่ใส่ข้อมูลจริง)<textarea id="task-note" maxlength="300" placeholder="รายละเอียดงานตัวอย่าง"></textarea></label><div class="form-actions"><button type="button" class="btn secondary" id="cancel">ยกเลิก</button><button class="btn" type="submit">บันทึก</button></div></form></dialog>
+<script>
+'use strict';
+(function(){
+ const KEY='pkm-studio-demo-v1';
+ const seed=[{id:'demo-1',title:'ตรวจหน้า Talent Profile',project:'PKM',status:'doing',note:'ทดสอบด้วยข้อมูลสมมติ'},{id:'demo-2',title:'วางคิวซ้อมวง',project:'RESTART',status:'todo',note:'ตัวอย่างเท่านั้น'},{id:'demo-3',title:'เตรียมแนวคิด Podcast',project:'เด็กมีของ',status:'done',note:'ตัวอย่างเท่านั้น'}];
+ const validStatuses=['todo','doing','done'],validProjects=['PKM','RESTART','FEELMORE','REFEEL','เด็กมีของ'];
+ const $=id=>document.getElementById(id);
+ let tasks=[],canStore=true;
+ const sanitize=items=>Array.isArray(items)?items.filter(x=>x&&typeof x.id==='string'&&typeof x.title==='string'&&validProjects.includes(x.project)&&validStatuses.includes(x.status)).slice(0,300).map(x=>({id:x.id.slice(0,80),title:x.title.slice(0,100),project:x.project,status:x.status,note:String(x.note||'').slice(0,300)})):seed.map(x=>({...x}));
+ try{const raw=localStorage.getItem(KEY);tasks=raw===null?seed.map(x=>({...x})):sanitize(JSON.parse(raw));}catch(e){tasks=seed.map(x=>({...x}));canStore=false}
+ function persist(){try{localStorage.setItem(KEY,JSON.stringify(tasks));canStore=true}catch(e){canStore=false}$('storage-state').textContent=canStore?'บันทึกในเครื่องนี้':'โหมดชั่วคราว · บันทึกไม่ได้'}
+ function node(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
+ function render(){const q=$('search').value.trim().toLocaleLowerCase(),f=$('filter').value;const shown=tasks.filter(x=>(f==='all'||x.status===f)&&(x.title+' '+x.project+' '+x.note).toLocaleLowerCase().includes(q));$('total').textContent=tasks.length;$('active').textContent=tasks.filter(x=>x.status==='doing').length;$('done').textContent=tasks.filter(x=>x.status==='done').length;const root=$('items');root.replaceChildren();if(!shown.length){root.append(node('div','ไม่พบงานที่ตรงกับการค้นหา','empty'));return}for(const task of shown){const card=node('article',undefined,'item'),info=node('div'),title=node('h3',task.title),description=node('p',task.project+(task.note?' · '+task.note:'')),actions=node('div',undefined,'item-actions'),status=node('span',({todo:'รอดำเนินการ',doing:'กำลังทำ',done:'เสร็จแล้ว'})[task.status],'status'+(task.status==='done'?' done':'')),edit=node('button','แก้ไข'),remove=node('button','ลบ');edit.type=remove.type='button';edit.addEventListener('click',()=>openEditor(task));remove.addEventListener('click',()=>{if(confirm('ลบงานทดลองนี้หรือไม่?')){tasks=tasks.filter(x=>x.id!==task.id);persist();render()}});info.append(title,description);actions.append(status,edit,remove);card.append(info,actions);root.append(card)}}
+ function openEditor(task){$('task-form').reset();$('edit-id').value=task?.id||'';$('task-title').value=task?.title||'';$('task-project').value=task?.project||'PKM';$('task-status').value=task?.status||'todo';$('task-note').value=task?.note||'';$('dialog-title').textContent=task?'แก้ไขงานทดลอง':'เพิ่มงานทดลอง';$('editor').showModal();$('task-title').focus()}
+ $('add').addEventListener('click',()=>openEditor(null));$('cancel').addEventListener('click',()=>$('editor').close());$('search').addEventListener('input',render);$('filter').addEventListener('change',render);
+ $('task-form').addEventListener('submit',e=>{e.preventDefault();const title=$('task-title').value.trim();if(!title)return;const id=$('edit-id').value||('demo-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7));const item={id,title:title.slice(0,100),project:$('task-project').value,status:$('task-status').value,note:$('task-note').value.trim().slice(0,300)};if(!validProjects.includes(item.project)||!validStatuses.includes(item.status))return;const index=tasks.findIndex(x=>x.id===id);if(index>=0)tasks[index]=item;else tasks.unshift(item);persist();render();$('editor').close()});
+ $('reset').addEventListener('click',()=>{if(confirm('คืนค่าข้อมูลตัวอย่างและลบรายการทดลองที่บันทึกในเบราว์เซอร์นี้?')){tasks=seed.map(x=>({...x}));persist();render()}});
+ persist();render();
+})();
+</script></body></html>
