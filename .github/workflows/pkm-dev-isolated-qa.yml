@@ -1,9 +1,14 @@
 name: PKM DEV Isolated QA (manual only)
 
-# SAFETY: No push, pull_request, schedule or deployment trigger.
-# Keep on DEV until owner has independently verified Actions quota/billing.
+# SAFETY: One-shot DEV-only trigger on a dedicated QA marker; no deploy or PR trigger.
+# Public repository, standard ubuntu-latest runner only.
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - dev/talent-ecosystem-gate12-20261231
+    paths:
+      - .github/pkm-qa-trigger-20261231.txt
 
 permissions:
   contents: read
