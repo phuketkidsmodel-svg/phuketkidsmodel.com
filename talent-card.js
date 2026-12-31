@@ -155,7 +155,14 @@
         }
         const hierarchy = await window.PKM_API.profileHierarchy();
         if (current !== requestId) return;
-        preview.replaceChildren(render(result.profile, session.user, hierarchy));
+        const view = window.PKM_PrivateTalentCard?.makePrivateTalentCard({ session, result, hierarchy });
+        if (!view) {
+          preview.replaceChildren();
+          localized(status, 'ไม่สามารถแสดงข้อมูลจำลองได้', 'Mock profile is unavailable.');
+          status.hidden = false;
+          return;
+        }
+        preview.replaceChildren(render(view, { memberUuid: view.member_uuid }, view));
         status.hidden = true;
         if (!document.querySelector('[data-feature-link="talent-card"]')) {
           const link = localized(node('a'), 'ตัวอย่าง Talent Card', 'Talent Card Preview');
