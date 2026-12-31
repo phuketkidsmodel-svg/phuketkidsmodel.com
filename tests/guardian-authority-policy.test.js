@@ -1,0 +1,20 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { evaluateGuardianAuthority: decide } = require('../lib/guardian-authority-policy');
+const now = new Date('2027-01-01T00:00:00.000Z');
+const memberConsent = { granted: true, withdrawn: false, expiresAt: '2027-02-01T00:00:00.000Z' };
+const authority = { legalAuthorityVerified: true, status: 'active', scope: 'project_portfolio', consentGranted: true, consentWithdrawn: false, consentExpiresAt: '2027-02-01T00:00:00.000Z' };
+const run = (override = {}) => decide({ memberConsent, guardianAuthorities: [authority], scope: 'project_portfolio', now, ...override });
+
+test('verified legal authority and current dual consent: prototype permits', () => assert.equal(run().allowed, true));
+test('relationship without legal authority: denied', () => assert.equal(run({ guardianAuthorities: [{ ...authority, legalAuthorityVerified: false }] }).allowed, false));
+test('no guardian authority: denied', () => assert.equal(run({ guardianAuthorities: [] }).allowed, false));
+test('multiple guardian authority records: ambiguous, denied', () => assert.equal(run({ guardianAuthorities: [authority, authority] }).allowed, false));
+test('guardian consent withdrawn: denied', () => assert.equal(run({ guardianAuthorities: [{ ...authority, consentWithdrawn: true }] }).allowed, false));
+test('member consent withdrawn: denied', () => assert.equal(run({ memberConsent: { ...memberConsent, withdrawn: true } }).allowed, false));
+test('expired guardian consent: denied', () => assert.equal(run({ guardianAuthorities: [{ ...authority, consentExpiresAt: '2026-12-31T00:00:00.000Z' }] }).allowed, false));
+test('expired member consent: denied', () => assert.equal(run({ memberConsent: { ...memberConsent, expiresAt: '2026-12-31T00:00:00.000Z' } }).allowed, false));
+test('scope mismatch: denied', () => assert.equal(run({ scope: 'public_profile' }).allowed, false));
+test('unsupported scope: denied', () => assert.equal(run({ scope: 'download' }).allowed, false));
+test('suspended authority: denied', () => assert.equal(run({ guardianAuthorities: [{ ...authority, status: 'suspended' }] }).allowed, false));
