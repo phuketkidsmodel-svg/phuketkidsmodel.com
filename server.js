@@ -2353,7 +2353,12 @@ app.use((req, res, next) => {
   if (!publicStaticFiles.has(relativePath) && publicStaticFiles.has(`${relativePath}.html`)) {
     relativePath += '.html';
   }
-  if (!publicStaticFiles.has(relativePath) && !showcaseImage) return res.status(404).end();
+  // DEV-only PKM ONE design assets used by the admin shell; keep the public allowlist unchanged.
+  const oneDesignAsset = oneEnabled && (
+    relativePath === 'pkm-one/design-system/tokens.css' ||
+    /^pkm-one\/design-system\/fonts\/(?:NotoSansThai|LiberationSans)-(?:Regular|Bold)\.ttf$/.test(relativePath)
+  );
+  if (!publicStaticFiles.has(relativePath) && !showcaseImage && !oneDesignAsset) return res.status(404).end();
   const filePath = path.resolve(publicRoot, relativePath);
   const resolvedDatabasePath = path.resolve(databasePath);
   if (isPathWithin(uploadDir, filePath) ||
