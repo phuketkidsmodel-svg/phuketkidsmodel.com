@@ -288,7 +288,7 @@ async function main() {
     assert.equal(await publicPage.locator('.pkm-release-fields:not([disabled]), .pkm-release-fields:not([hidden])').count(),0);
     await publicPage.locator('#benefits .membership-intro-actions a[href="#plans"]').click();
     await publicPage.waitForURL('**/membership.html#plans');
-    await publicPage.locator('a[href="membership-plans/"]').click();
+    await publicPage.locator('#join a[href="membership-plans/"]').click();
     await publicPage.waitForURL('**/membership-plans/');
     assert.equal(await publicPage.locator('form').count(),0);
     await checkPrototype('Linked membership plans');
