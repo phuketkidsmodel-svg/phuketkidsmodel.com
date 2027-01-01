@@ -25,4 +25,4 @@
 .pkm-one .admin-growth-bar{background:linear-gradient(180deg,#78a5ff,#3266e9)}
 .pkm-one .feature-card .pill,.pkm-one .feature-panel .pill{border-radius:999px}
 .pkm-one :is(h1,h2,h3,p,a,span,label,button,input,textarea,select){overflow-wrap:break-word}
-@media(max-width:620px){.pkm-one .feature-shell{padding-inline:16px;gap:16px}.pkm-one .feature-sidebar{position:static}.pkm-one .feature-table-wrap{max-width:100%;overflow-x:auto}}
+@media(max-width:620px){.pkm-one.feature-shell{padding-inline:16px;gap:16px}.pkm-one .feature-sidebar{position:static}.pkm-one .feature-table-wrap{max-width:100%;overflow-x:auto}}
