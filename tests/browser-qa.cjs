@@ -308,7 +308,8 @@ async function main() {
     const differing=await publicPage.locator('.comparison-feature:visible').count();
     assert.ok(differing>0&&differing<18);
     await prototypeLanguage('en');
-    assert.equal(await publicPage.locator('#plans-title').textContent(),'Membership plans and annual pricing');
+    assert.equal(await publicPage.locator('#plans-title').textContent(),'Founding Membership 2027');
+    assert.equal(await publicPage.locator('#founding-terms-title').textContent(),'Membership terms');
     await checkPrototype('Membership plans EN');
     await publicPage.goto(base+'/talent-showcase/index.html',{waitUntil:'domcontentloaded'});
     await checkPrototype('Talent showcase');
