@@ -5,8 +5,8 @@
 @font-face{font-family:"PKM Latin";src:url("./fonts/LiberationSans-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap;unicode-range:U+0000-0DFF,U+0E80-10FFFF}
 :root .pkm-one,.pkm-one{--pkm-bg:#f5f5f7;--pkm-surface:#fff;--pkm-text:#1d1d1f;--pkm-muted:#62646c;--pkm-blue:#3266e9;--pkm-border:#dedee4;--pkm-radius:20px;font-family:"PKM Latin","PKM Thai",sans-serif;color:var(--pkm-text);background:var(--pkm-bg);line-height:1.55}
 .pkm-one *{box-sizing:border-box}
-.pkm-one :lang(th){font-family:"PKM Thai",sans-serif}
-.pkm-one :lang(en){font-family:"PKM Latin",sans-serif}
+.pkm-one :lang(th){font-family:"PKM Latin","PKM Thai",sans-serif}
+.pkm-one :lang(en){font-family:"PKM Latin","PKM Thai",sans-serif}
 .pkm-one button,.pkm-one input,.pkm-one select,.pkm-one textarea{font:inherit}
 .pkm-one .pkm-card{background:var(--pkm-surface);border:1px solid var(--pkm-border);border-radius:var(--pkm-radius);padding:20px}
 .pkm-one .pkm-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 20px;border:0;border-radius:999px;background:var(--pkm-blue);color:#fff;text-decoration:none}
