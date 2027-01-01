@@ -1,22 +1,14 @@
-# PKM ONE Design System — DEV QA checkpoint (2027-01-01)
+# PKM ONE Design System — DEV acceptance, 1 January 2027
 
-## Verified via live GitHub connector (static checks)
-- admin.html loads the shared design tokens.
-- Admin shell is scoped with `.pkm-one`.
-- Content-only release flag remains set.
-- Admin authentication panel and feature shell remain hidden in HTML.
-- Three sensitive fieldsets retain `hidden disabled`.
-- All 10 navigation routes have matching content sections.
-- Four @font-face rules reference local Thai/Latin font assets.
-- Four binary font assets are present in the DEV repository.
-- CSS now explicitly preserves [hidden] display and provides mobile navigation layout.
+| Check | Acceptance evidence |
+| --- | --- |
+| Creative Workspace | All five tools use the shared tokens and generate a UTF-8 draft in the browser. The browser tests cover validation, preview, copy, export and reset. |
+| Thai and Latin font delivery | Regular and bold Noto Sans Thai and Liberation Sans load at 320, 390, 768 and 1440 CSS pixels. The repository includes the font notices. |
+| Accessibility | Automated checks cover keyboard focus, tool navigation, 200% CSS reflow and form text at 16px or larger. |
+| DEV permissions | Isolated fixture tests cover mock owner sign-in and MFA, owner-only Creative Workspace, work approval, audit, Vault, backup and restart. |
+| Physical iPhone Safari | The owner confirmed that Presentation Studio preview, copy and .txt export worked in the private Studio on 1 January. This is a smoke test of one tool. |
+| Private Studio | Version 6 of the existing owner-only Studio includes the five browser-local draft tools. Its static navigation keeps the Storyboard and the existing demo sections available. |
 
-## Not yet verified
-- Browser rendering and actual computed font selection on Safari iPhone and Windows.
-- Network response, MIME, cache and font license review for production.
-- Authentication, MFA, API and access-control runtime behavior.
-- End-to-end workflow for five creative modules; these are not implemented by the static preview.
-- 320/390/768/1440 visual screenshots, contrast and keyboard navigation.
+[Platform QA runs](https://github.com/phuketkidsmodel-svg/phuketkidsmodel.com/actions/workflows/pkm-one-platform-qa.yml) record the Windows Edge and macOS WebKit checks. [Backend QA runs](https://github.com/phuketkidsmodel-svg/phuketkidsmodel.com/actions/workflows/pkm-backend-qa.yml) record Chromium and the isolated Express and SQLite suite.
 
-## Release gate
-DEV code changes only. NO merge, deployment, payment, membership activation, production data or changes to ON HOLD projects. Do not describe as production-ready until browser/runtime QA and explicit owner approval.
+GitHub implementation and mock-data validation are on the DEV branch. Production release requires owner review.

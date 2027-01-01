@@ -12,6 +12,6 @@ Integration source: dev/pkm-website-integration-recovery-20261229. The legacy pu
 
 ## Browser acceptance
 
-[PKM ONE platform QA](../../.github/workflows/pkm-one-platform-qa.yml) runs the mock owner workspace on a Windows Edge runner and macOS WebKit, and exercises the five Studio tools in Safari on an iPhone Simulator. [The browser test](../../tests/one-creative.browser.cjs) checks actual font loading, four CSS viewport widths, keyboard focus, 200% CSS reflow, form validation, preview, UTF-8 text downloads and reset. Chromium and Edge also check clipboard round trips. Native iPhone Simulator QA checks form interaction and the content of the generated download link.
+[PKM ONE platform QA](../../.github/workflows/pkm-one-platform-qa.yml) runs the mock owner workspace on Windows with Microsoft Edge and on macOS with WebKit. [The browser test](../../tests/one-creative.browser.cjs) checks actual font loading, four CSS viewport widths, keyboard focus, 200% CSS reflow, form validation, preview, UTF-8 text downloads and reset. Chromium and Edge also check clipboard round trips. WebKit checks the copy outcome and text selection when clipboard permission is unavailable.
 
-On the owner's physical iPhone, open the private Studio in Safari, select **เปิด Creative Workspace**, fill one form with sample text, then use **คัดลอก**, **ดาวน์โหลด**, and **ล้างค่า**. Check that the downloaded file opens with Thai and English text and that pinch-to-zoom remains available. Record Safari/iOS version and any issue before release approval.
+On 1 January 2027 the owner confirmed the Presentation Studio smoke test in Safari on their physical iPhone. Preview, copy and **บันทึก .txt** passed with sample data. See the [acceptance record](qa-checkpoint-20270101.md).

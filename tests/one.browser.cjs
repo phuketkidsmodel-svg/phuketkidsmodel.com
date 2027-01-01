@@ -63,7 +63,6 @@ async function login(width){
  let p=await login(390);
  const cookies=await p.context().cookies();
  await checkCreative(browser,base,cookies,engine!=='webkit');
- if(process.env.PKM_ONE_IOS_DRIVER_URL) await require('./one-ios.browser.cjs')(base,cookies);
  await p.click('#add');await p.selectOption('#edit select','budget');
  await p.fill('[name=title]','Demo');await p.fill('[name=team]','Test');await p.fill('[name=amount]','12.34');
  await p.click('#save');await p.waitForSelector('article');

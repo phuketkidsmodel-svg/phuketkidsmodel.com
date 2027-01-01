@@ -85,10 +85,18 @@ module.exports = async function checkCreative(browser, baseURL, cookies, verifyC
         const preview = await result.locator('pre').innerText();
         assert.ok(preview.includes(sample), tool + ' must preserve Thai text and digits');
 
+        await result.locator('.copy').click();
+        const copyStatus = result.getByRole('status');
         if (verifyClipboard) {
-          await result.locator('.copy').click();
-          await result.getByRole('status').getByText('คัดลอกแล้ว', { exact: true }).waitFor();
-          assert.equal(await page.evaluate(() => navigator.clipboard.readText()), preview);
+          await copyStatus.getByText('คัดลอกแล้ว', { exact: true }).waitFor();
+          // Windows clipboard text uses CRLF even when the source is LF.
+          const copied = await page.evaluate(() => navigator.clipboard.readText());
+          assert.equal(copied.replace(/\r\n/g, '\n'), preview);
+        } else {
+          await copyStatus.getByText(/^(คัดลอกแล้ว|เลือกข้อความแล้ว)/).waitFor();
+          if ((await copyStatus.innerText()).startsWith('เลือกข้อความแล้ว')) {
+            assert.equal(await page.evaluate(() => getSelection().toString()), preview);
+          }
         }
 
         const [download] = await Promise.all([
