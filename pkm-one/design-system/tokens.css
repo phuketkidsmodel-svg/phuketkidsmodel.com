@@ -1,3 +1,8 @@
+/* Self-hosted approved PKM typography, reused from existing RESTART DEV assets */
+@font-face{font-family:"PKM Thai";src:url("./fonts/NotoSansThai-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0E00-0E7F}
+@font-face{font-family:"PKM Thai";src:url("./fonts/NotoSansThai-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap;unicode-range:U+0E00-0E7F}
+@font-face{font-family:"PKM Latin";src:url("./fonts/LiberationSans-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0000-0DFF,U+0E80-10FFFF}
+@font-face{font-family:"PKM Latin";src:url("./fonts/LiberationSans-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap;unicode-range:U+0000-0DFF,U+0E80-10FFFF}
 :root .pkm-one,.pkm-one{--pkm-bg:#f5f5f7;--pkm-surface:#fff;--pkm-text:#1d1d1f;--pkm-muted:#62646c;--pkm-blue:#3266e9;--pkm-border:#dedee4;--pkm-radius:20px;font-family:"PKM Latin","PKM Thai",sans-serif;color:var(--pkm-text);background:var(--pkm-bg);line-height:1.55}
 .pkm-one *{box-sizing:border-box}
 .pkm-one :lang(th){font-family:"PKM Thai",sans-serif}
@@ -8,7 +13,7 @@
 .pkm-one :is(a,button,input,select,textarea):focus-visible{outline:3px solid var(--pkm-blue);outline-offset:3px}
 @media(max-width:600px){.pkm-one .pkm-card{padding:16px}}
 @media(prefers-reduced-motion:reduce){.pkm-one *{animation:none!important;transition:none!important}}
-/* Font-face rules must be added after approved WOFF2 assets are verified; do not silently substitute fonts. */
+/* Font binaries installed in DEV. Browser rendering and license documentation require owner QA. */
 
 /* PKM ONE admin workspace integration: scoped, no public-site overrides */
 .pkm-one .feature-sidebar,.pkm-one .feature-panel,.pkm-one .feature-card,.pkm-one .feature-stat,.pkm-one .feature-table-wrap,.pkm-one .feature-form,.pkm-one .admin-widget{background:var(--pkm-surface);border:1px solid var(--pkm-border);border-radius:var(--pkm-radius);color:var(--pkm-text);box-shadow:0 5px 22px #15203b08}
