@@ -15,8 +15,11 @@ if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(base||''))throw Error('Set PKM_ONE_QA_BAS
    const checks=await page.evaluate(async()=>{
     const css=await fetch('/one/design-system/tokens.css');
     const fonts=await Promise.all(['NotoSansThai-Regular.ttf','NotoSansThai-Bold.ttf','LiberationSans-Regular.ttf','LiberationSans-Bold.ttf'].map(x=>fetch('/one/design-system/fonts/'+x)));
+    await document.fonts.load('400 16px "PKM Thai"','ภาษาไทย');
+    await document.fonts.load('400 16px "PKM Latin"','English 123');
     await document.fonts.ready;
-    return {css:css.status,fonts:fonts.map(x=>x.status),hidden:!document.querySelector('#work')?.getClientRects().length,
+    const fontFaces=[...document.fonts].filter(f=>['PKM Thai','PKM Latin'].includes(f.family));
+    return {fontFaces:fontFaces.map(f=>({family:f.family,status:f.status})),css:css.status,fonts:fonts.map(x=>x.status),hidden:!document.querySelector('#work')?.getClientRects().length,
       stylesheet:[...document.styleSheets].some(x=>x.href?.includes('/one/design-system/tokens.css')),
       overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+2,
       background:getComputedStyle(document.body).backgroundColor};
@@ -31,6 +34,8 @@ if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(base||''))throw Error('Set PKM_ONE_QA_BAS
    assert.match(adminHtml,/data-pkm-release="content-only"/);
    assert.match(adminHtml,/id="admin-auth-panel" hidden/);
    assert.deepEqual(checks.fonts,[200,200,200,200]);
+   assert.ok(checks.fontFaces.some(f=>f.family==='PKM Thai'&&f.status==='loaded'),'Thai font must load');
+   assert.ok(checks.fontFaces.some(f=>f.family==='PKM Latin'&&f.status==='loaded'),'Latin font must load');
    assert.equal(checks.hidden,true,'Unauthorized workspace must remain hidden');
    assert.equal(checks.stylesheet,true);
    assert.equal(checks.overflow,false,'Unexpected horizontal overflow at '+width);
