@@ -1,0 +1,11 @@
+:root .pkm-one,.pkm-one{--pkm-bg:#f5f5f7;--pkm-surface:#fff;--pkm-text:#1d1d1f;--pkm-muted:#62646c;--pkm-blue:#3266e9;--pkm-border:#dedee4;--pkm-radius:20px;font-family:"PKM Latin","PKM Thai",sans-serif;color:var(--pkm-text);background:var(--pkm-bg);line-height:1.55}
+.pkm-one *{box-sizing:border-box}
+.pkm-one :lang(th){font-family:"PKM Thai",sans-serif}
+.pkm-one :lang(en){font-family:"PKM Latin",sans-serif}
+.pkm-one button,.pkm-one input,.pkm-one select,.pkm-one textarea{font:inherit}
+.pkm-one .pkm-card{background:var(--pkm-surface);border:1px solid var(--pkm-border);border-radius:var(--pkm-radius);padding:20px}
+.pkm-one .pkm-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 20px;border:0;border-radius:999px;background:var(--pkm-blue);color:#fff;text-decoration:none}
+.pkm-one :is(a,button,input,select,textarea):focus-visible{outline:3px solid var(--pkm-blue);outline-offset:3px}
+@media(max-width:600px){.pkm-one .pkm-card{padding:16px}}
+@media(prefers-reduced-motion:reduce){.pkm-one *{animation:none!important;transition:none!important}}
+/* Font-face rules must be added after approved WOFF2 assets are verified; do not silently substitute fonts. */
