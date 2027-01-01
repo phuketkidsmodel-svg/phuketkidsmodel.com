@@ -40,8 +40,10 @@ async function login(width){
  await p.click('a[href="/one/"]');
  const status=()=>p.evaluate(async()=> (await fetch('/api/one')).status);
  assert.equal(await status(),401);
+ assert.equal((await p.request.get(base+'/one/creative')).status(),401);
  await p.fill('[name=email]',email);await p.fill('[name=password]',password);await p.click('#signin button');
  await p.waitForSelector('#verify:not([hidden])');assert.equal(await status(),403);
+ assert.ok([401,403].includes((await p.request.get(base+'/one/creative')).status()));
  if(!totp)totp=new TOTP({secret:Secret.fromBase32(await p.textContent('#secret'))});
  await p.fill('[name=code]',totp.generate());await p.click('#verify button');await p.waitForSelector('#add');
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -50,6 +52,37 @@ async function login(width){
 (async()=>{
  await start();browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined});
  let p=await login(390);
+ const creative = await browser.newPage({viewport:{width:390,height:844}});
+ await creative.context().addCookies(await p.context().cookies());
+ const pageErrors = [];
+ creative.on('pageerror',error=>pageErrors.push(error.message));
+ for (const width of [320,390,768,1440]) {
+   await creative.setViewportSize({width,height:900});
+   assert.equal((await creative.goto(base+'/one/creative')).status(),200);
+   assert.ok(await creative.evaluate(async()=>{
+     await document.fonts.ready;
+     const thai = await document.fonts.load('400 16px "PKM Thai"','ทดสอบ');
+     const latin = await document.fonts.load('400 16px "PKM Latin"','PKM 123');
+     return thai.length && latin.length && document.documentElement.scrollWidth <= innerWidth;
+   }), 'Creative fonts and responsive width: '+width);
+   for (const tool of ['presentation','website','content','research','workflow']) {
+     await creative.locator('a[href="#'+tool+'"]').click();
+     const form=creative.locator('form[data-tool="'+tool+'"]');
+     for (const input of await form.locator('input,textarea').all()) await input.fill('PKM QA');
+     await form.locator('button[type=submit]').click();
+     const result=form.locator('xpath=following-sibling::*[1]');
+     assert.match(await result.locator('pre').innerText(),/PKM QA/);
+     const [download]=await Promise.all([creative.waitForEvent('download'),result.locator('.save').click()]);
+     assert.equal(download.suggestedFilename(),'PKM_ONE_'+tool+'_draft.txt');
+     assert.match(fs.readFileSync(await download.path(),'utf8'),/PKM QA/);
+     await form.locator('button[type=reset]').click();
+     assert.equal(await result.isVisible(),false);
+   }
+ }
+ assert.deepEqual(pageErrors,[]);
+ await creative.close();
+ console.log('PASS Creative Workspace: five tools, preview, reset, export and fonts across four widths');
+
  await p.click('#add');await p.selectOption('#edit select','budget');
  await p.fill('[name=title]','Demo');await p.fill('[name=team]','Test');await p.fill('[name=amount]','12.34');
  await p.click('#save');await p.waitForSelector('article');
@@ -94,6 +127,7 @@ async function login(width){
  await p.click('#exit');await p.waitForSelector('#signin');await p.close();
  p=await login(1366);await p.waitForSelector('h3:text("Demo 2")');assert.match(await p.textContent('article'),/12.34/);
  db.prepare("UPDATE users SET access_role='super_admin'").run();
+ assert.equal((await p.request.get(base+'/one/creative')).status(),403);
  assert.equal(await p.evaluate(async()=>{
  const token=(await (await fetch('/api/auth/csrf')).json()).token;
  return (await fetch('/api/one/1',{method:'PATCH',headers:{'Content-Type':'application/json','X-CSRF-Token':token},body:JSON.stringify({rev:4,state:'done',reason:'Demo'})})).status}),403);

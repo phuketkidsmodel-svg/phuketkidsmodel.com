@@ -89,13 +89,16 @@ jobs:
         run: npm ci --include=dev --no-audit --no-fund
       - name: Install isolated browser tooling
         run: |
-          npm install --prefix "$RUNNER_TEMP/pkm-browser-tools" --no-audit --no-fund --no-package-lock playwright@1.66.0
+          npm install --prefix "$RUNNER_TEMP/pkm-browser-tools" --no-audit --no-fund --no-package-lock playwright@1.66.0 otpauth@9.5.0
           "$RUNNER_TEMP/pkm-browser-tools/node_modules/.bin/playwright" install --with-deps chromium
       - name: Test actual pages and SQLite-backed learning pilot
         env:
           PKM_QA_DEVICE: ${{ matrix.device }}
         run: |
           NODE_PATH="$RUNNER_TEMP/pkm-browser-tools/node_modules" node tests/browser-qa.cjs
+      - name: Test PKM ONE owner workspace and five creative tools
+        if: matrix.device == 'desktop' && startsWith(github.ref, 'refs/heads/dev/pkm-one-design-system-')
+        run: NODE_PATH="$RUNNER_TEMP/pkm-browser-tools/node_modules" node tests/one.browser.cjs
       - name: Record browser QA outcome
         if: always()
         env:

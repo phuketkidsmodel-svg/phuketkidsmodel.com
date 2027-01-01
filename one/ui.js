@@ -114,6 +114,7 @@ async function load(){
  db=data;
  if(db.owner&&!$('resource').querySelector('[value=vault]'))$('resource').add(new Option('Second Brain','vault'));
  $('vault').hidden=!db.owner;
+ $('creative').hidden=!db.owner;
  $('vault').onclick=()=>{select();$('resource').value='vault';render()};
  $('work').hidden=$('exit').hidden=false;$('auth').hidden=true;
  $('drive').href=db.sheet||'https://drive.google.com/drive/u/0/search?q=%22MASTER%20DASHBOARD%22';

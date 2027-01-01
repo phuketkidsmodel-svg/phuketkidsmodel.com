@@ -277,7 +277,7 @@ async function main() {
     const memberNav=publicPage.locator('#nav a[href="membership.html#benefits"]');
     assert.equal(await memberNav.count(),1);
     assert.equal(await publicPage.locator('a[href="artists/restart/index.html"]').count(),1);
-    assert.equal(await publicPage.locator('#join a[href="membership-plans/"]').count(),1);
+    assert.equal(await publicPage.locator('#plans a[href="membership-plans/"]').count(),1);
     if(!(await memberNav.isVisible()))await publicPage.locator('header .menu').click();
     await memberNav.waitFor({state:'visible'});
     const navBounds=await memberNav.boundingBox();
@@ -288,7 +288,7 @@ async function main() {
     assert.equal(await publicPage.locator('.pkm-release-fields:not([disabled]), .pkm-release-fields:not([hidden])').count(),0);
     await publicPage.locator('#benefits .membership-intro-actions a[href="#plans"]').click();
     await publicPage.waitForURL('**/membership.html#plans');
-    await publicPage.locator('#join a[href="membership-plans/"]').click();
+    await publicPage.locator('#plans a[href="membership-plans/"]').click();
     await publicPage.waitForURL('**/membership-plans/');
     assert.equal(await publicPage.locator('form').count(),0);
     await checkPrototype('Linked membership plans');

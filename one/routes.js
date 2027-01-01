@@ -37,6 +37,16 @@ module.exports = ({app,db,audit,requireAuth,requireRole}) => {
   for(const [url,file] of [['/one','index.html'],['/one/ui.js','ui.js'],['/one/one.css','one.css']]){
     app.get(url, (req,res)=>res.sendFile(path.join(__dirname,file)));
   }
+  for (const file of ['creative.html', 'creative.css', 'creative.js']) {
+    const url = '/one/' + (file === 'creative.html' ? 'creative' : file);
+    app.get(url, requireAuth, requireRole('owner'), (req, res) => {
+      const approved = db.prepare(
+        "SELECT 1 FROM users WHERE id=? AND approval_status='approved' AND mfa_enabled=1"
+      ).get(req.authUser.id);
+      if (!approved) return res.sendStatus(403);
+      return res.sendFile(path.join(__dirname, file));
+    });
+  }
   const base='/api/one';
   app.use(base,requireAuth,requireRole('super_admin'),(req,res,next)=>{
     if(!db.prepare("SELECT 1 FROM users WHERE id=? AND approval_status='approved' AND mfa_enabled=1").get(req.authUser.id))
