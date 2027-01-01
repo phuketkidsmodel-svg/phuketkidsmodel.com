@@ -22,6 +22,14 @@ if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(base||''))throw Error('Set PKM_ONE_QA_BAS
       background:getComputedStyle(document.body).backgroundColor};
    });
    assert.equal(checks.css,200);
+   const adminCss=await page.request.get(base+'/pkm-one/design-system/tokens.css');
+   assert.equal(adminCss.status(),200,'DEV admin stylesheet must be reachable');
+   const admin=await page.request.get(base+'/admin.html');
+   assert.equal(admin.status(),200,'Existing admin route must remain available');
+   const adminHtml=await admin.text();
+   assert.match(adminHtml,/pkm-one\/design-system\/tokens\.css/);
+   assert.match(adminHtml,/data-pkm-release="content-only"/);
+   assert.match(adminHtml,/id="admin-auth-panel" hidden/);
    assert.deepEqual(checks.fonts,[200,200,200,200]);
    assert.equal(checks.hidden,true,'Unauthorized workspace must remain hidden');
    assert.equal(checks.stylesheet,true);
