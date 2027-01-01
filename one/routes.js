@@ -1,6 +1,22 @@
 'use strict';
 const path = require('node:path');
 module.exports = ({app,db,audit,requireAuth,requireRole}) => {
+  // Local DEV-only allowlist for PKM ONE shared styles and fonts; never expose a directory.
+  const designAssets = new Map([
+    ['tokens.css', 'tokens.css'],
+    ['fonts/NotoSansThai-Regular.ttf', 'fonts/NotoSansThai-Regular.ttf'],
+    ['fonts/NotoSansThai-Bold.ttf', 'fonts/NotoSansThai-Bold.ttf'],
+    ['fonts/LiberationSans-Regular.ttf', 'fonts/LiberationSans-Regular.ttf'],
+    ['fonts/LiberationSans-Bold.ttf', 'fonts/LiberationSans-Bold.ttf']
+  ]);
+  for (const [name, file] of designAssets) {
+    for (const prefix of ['/one/design-system/', '/pkm-one/design-system/']) {
+      app.get(prefix + name, (req, res) => {
+        res.set('Cache-Control', 'no-store').set('X-Content-Type-Options', 'nosniff');
+        return res.sendFile(path.join(__dirname, '..', 'pkm-one', 'design-system', file));
+      });
+    }
+  }
   const kinds = ['project','task','artist','content','event','sponsor','budget','document'];
   const states = ['draft','review','hold','approved','done','archive'];
   const transitions = {draft:['review','hold','archive'],review:['draft','hold','approved'],hold:['draft'],approved:['done','hold'],done:['archive'],archive:['draft']};
