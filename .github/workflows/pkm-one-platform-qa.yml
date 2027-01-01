@@ -1,0 +1,123 @@
+name: PKM ONE platform QA
+
+on:
+  push:
+    branches: [dev/pkm-one-design-system-v01-20270101]
+    paths:
+      - '.github/workflows/pkm-one-platform-qa.yml'
+      - 'one/**'
+      - 'pkm-one/design-system/**'
+      - 'tests/one*.cjs'
+      - 'server.js'
+      - 'admin.html'
+      - 'package-lock.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pkm-one-platform-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser:
+    if: github.ref == 'refs/heads/dev/pkm-one-design-system-v01-20270101'
+    name: PKM ONE - ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 16
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows Microsoft Edge
+            runner: windows-2025
+            browser: edge
+          - name: macOS WebKit
+            runner: macos-15
+            browser: webkit
+    defaults:
+      run:
+        shell: bash
+    env:
+      NODE_ENV: test
+      STRIPE_SECRET_KEY: ''
+      STRIPE_WEBHOOK_SECRET: ''
+      NODE_PATH: ${{ github.workspace }}/.pkm-qa/node_modules
+      PKM_ONE_BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked server dependencies and browser test tooling
+        run: |
+          npm ci --include=dev --no-audit --no-fund
+          npm install --prefix .pkm-qa --no-audit --no-fund --no-package-lock playwright@1.66.0 otpauth@9.5.0
+      - name: Install WebKit
+        if: matrix.browser == 'webkit'
+        run: node .pkm-qa/node_modules/playwright/cli.js install webkit
+      - name: Check workspace, fonts, keyboard and exports using mock data
+        run: node tests/one.browser.cjs
+
+  iphone:
+    if: github.ref == 'refs/heads/dev/pkm-one-design-system-v01-20270101'
+    name: PKM ONE - Safari on iPhone Simulator
+    runs-on: macos-15
+    timeout-minutes: 24
+    env:
+      NODE_ENV: test
+      STRIPE_SECRET_KEY: ''
+      STRIPE_WEBHOOK_SECRET: ''
+      NODE_PATH: ${{ github.workspace }}/.pkm-qa/node_modules
+      PKM_ONE_BROWSER: webkit
+      PKM_ONE_IOS_DRIVER_URL: http://127.0.0.1:4723
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Select and boot the installed iPhone Simulator
+        run: |
+          xcodebuild -version
+          xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          for runtime, phones in sorted(devices.items(), key=lambda item: [int(n) for n in item[0].split("iOS-")[-1].split("-") if n.isdigit()], reverse=True):
+              if "SimRuntime.iOS-" not in runtime:
+                  continue
+              phone = next((device for device in phones if device["isAvailable"] and device["name"].startswith("iPhone")), None)
+              if phone:
+                  print("PKM_IOS_UDID=" + phone["udid"])
+                  print("PKM_IOS_DEVICE_NAME=" + phone["name"])
+                  print("PKM_IOS_VERSION=" + runtime.split("iOS-")[-1].replace("-", "."))
+                  break
+          else:
+              sys.exit("No installed iPhone Simulator")
+          ' >> "$GITHUB_ENV"
+      - name: Boot the simulator and install isolated tooling
+        run: |
+          xcrun simctl bootstatus "$PKM_IOS_UDID" -b
+          npm ci --include=dev --no-audit --no-fund
+          npm install --prefix .pkm-qa --no-audit --no-fund --no-package-lock playwright@1.66.0 otpauth@9.5.0 appium@4.2.0
+          node .pkm-qa/node_modules/playwright/cli.js install webkit
+          export APPIUM_HOME="$RUNNER_TEMP/pkm-appium"
+          .pkm-qa/node_modules/.bin/appium driver install xcuitest@13.17.10
+      - name: Check native Safari with the local mock server
+        run: |
+          export APPIUM_HOME="$RUNNER_TEMP/pkm-appium"
+          .pkm-qa/node_modules/.bin/appium --address 127.0.0.1 --port 4723 --log-level warn > "$RUNNER_TEMP/pkm-appium.log" 2>&1 &
+          driver_pid=$!
+          trap 'kill "$driver_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..40}; do
+            if curl --fail --silent "$PKM_ONE_IOS_DRIVER_URL/status" >/dev/null; then break; fi
+            sleep 1
+          done
+          if ! node tests/one.browser.cjs; then
+            tail -n 35 "$RUNNER_TEMP/pkm-appium.log"
+            exit 1
+          fi

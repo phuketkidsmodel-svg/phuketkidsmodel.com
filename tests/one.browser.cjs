@@ -1,8 +1,10 @@
 // Run with Playwright and otpauth on NODE_PATH, using a disposable database.
-const {chromium}=require('playwright'),{TOTP,Secret}=require('otpauth');
+const {chromium,webkit}=require('playwright'),{TOTP,Secret}=require('otpauth');
+const checkCreative=require('./one-creative.browser.cjs');
 const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const {spawn}=require('node:child_process'),{once}=require('node:events');
-const tmp=fs.mkdtempSync(require('node:os').tmpdir()+'/one-'),dbPath=tmp+'/test.sqlite';
+const path=require('node:path');
+const tmp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'one-')),dbPath=path.join(tmp,'test.sqlite');
 const rnd=()=>crypto.randomBytes(32).toString('hex');
 const password=rnd(),email='owner@example.invalid',base='http://127.0.0.1:18349';
 const env={...process.env,NODE_ENV:'test',PKM_ONE_DEV:'1',PKM_ONE_SHEET_ID:'',PORT:'18349',SITE_URL:base,SESSION_SECRET:rnd(),MFA_ENCRYPTION_KEY:rnd(),DATABASE_PATH:dbPath,UPLOAD_DIR:tmp+'/uploads'};
@@ -23,7 +25,7 @@ INSERT INTO project_requests(employer_account_id,organization,contact_email,deta
 INSERT INTO talent_shortlists(employer_account_id,project_request_id,name) VALUES(1,1,'Test');`);
 let server,browser,totp,page;
 async function start(){
- server=spawn(process.execPath,['server.js'],{env,stdio:['ignore','pipe','inherit']});
+ server=spawn(process.execPath,['server.js'],{env,stdio:['ignore','ignore','inherit']});
  for(let i=0;i<60;i++){
    if(server.exitCode!=null)throw Error('startup failed');
    try{const r=await fetch(base+'/one/');if(r.ok)return}catch{}
@@ -50,40 +52,18 @@ async function login(width){
  return p;
 }
 (async()=>{
- await start();browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined});
+ await start();
+ const engine=process.env.PKM_ONE_BROWSER||'chromium';
+ assert.ok(['chromium','edge','webkit'].includes(engine),'Unsupported QA browser');
+ if(engine==='webkit') browser=await webkit.launch();
+ else browser=await chromium.launch({
+   ...(engine==='edge' ? {channel:'msedge'} : {executablePath:process.env.CHROME_PATH||undefined})
+ });
+ console.log('QA browser:',engine,browser.version(),process.platform);
  let p=await login(390);
- const creative = await browser.newPage({viewport:{width:390,height:844}});
- await creative.context().addCookies(await p.context().cookies());
- const pageErrors = [];
- creative.on('pageerror',error=>pageErrors.push(error.message));
- for (const width of [320,390,768,1440]) {
-   await creative.setViewportSize({width,height:900});
-   assert.equal((await creative.goto(base+'/one/creative')).status(),200);
-   assert.ok(await creative.evaluate(async()=>{
-     await document.fonts.ready;
-     const thai = await document.fonts.load('400 16px "PKM Thai"','ทดสอบ');
-     const latin = await document.fonts.load('400 16px "PKM Latin"','PKM 123');
-     return thai.length && latin.length && document.documentElement.scrollWidth <= innerWidth;
-   }), 'Creative fonts and responsive width: '+width);
-   for (const tool of ['presentation','website','content','research','workflow']) {
-     await creative.locator('a[href="#'+tool+'"]').click();
-     const form=creative.locator('form[data-tool="'+tool+'"]');
-     for (const input of await form.locator('input,textarea').all()) await input.fill('PKM QA');
-     await form.locator('button[type=submit]').click();
-     const result=form.locator('xpath=following-sibling::*[1]');
-     assert.match(await result.locator('pre').innerText(),/PKM QA/);
-     const [download]=await Promise.all([creative.waitForEvent('download'),result.locator('.save').click()]);
-     assert.equal(download.suggestedFilename(),'PKM_ONE_'+tool+'_draft.txt');
-     assert.match(fs.readFileSync(await download.path(),'utf8'),/PKM QA/);
-     await form.locator('button[type=reset]').click();
-     assert.equal(await result.isVisible(),false);
-     await creative.locator('#'+tool+' a[href="#home"]').click();
-   }
- }
- assert.deepEqual(pageErrors,[]);
- await creative.close();
- console.log('PASS Creative Workspace: five tools, preview, reset, export and fonts across four widths');
-
+ const cookies=await p.context().cookies();
+ await checkCreative(browser,base,cookies,engine!=='webkit');
+ if(process.env.PKM_ONE_IOS_DRIVER_URL) await require('./one-ios.browser.cjs')(base,cookies);
  await p.click('#add');await p.selectOption('#edit select','budget');
  await p.fill('[name=title]','Demo');await p.fill('[name=team]','Test');await p.fill('[name=amount]','12.34');
  await p.click('#save');await p.waitForSelector('article');
