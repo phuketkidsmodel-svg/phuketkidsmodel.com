@@ -77,6 +77,7 @@ async function login(width){
      assert.match(fs.readFileSync(await download.path(),'utf8'),/PKM QA/);
      await form.locator('button[type=reset]').click();
      assert.equal(await result.isVisible(),false);
+     await creative.locator('#'+tool+' a[href="#home"]').click();
    }
  }
  assert.deepEqual(pageErrors,[]);
