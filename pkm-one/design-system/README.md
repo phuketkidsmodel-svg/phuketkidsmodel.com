@@ -1,7 +1,7 @@
 # PKM ONE Global Design System V1
 Status: DEV design standard only — not deployed, not merged
 
-Typography is mandatory: Noto Sans Thai for Thai, Liberation Sans for English and numerals. Both require verified, approved self-hosted WOFF2 files and actual font loading QA on iPhone Safari and Windows. This package intentionally does not claim that fonts are installed. Add @font-face only when the approved font assets are present. Apply language tags to mixed-script regions.
+Typography is mandatory: Noto Sans Thai for Thai, Liberation Sans for English and numerals. Both families now have self-hosted TTF assets reused from the RESTART DEV embedded fonts. CSS @font-face is installed. Real browser font loading and iPhone Safari / Windows visual QA are still required. Font license documentation should be checked before any production release. Apply language tags to mixed-script regions.
 
 Use `pkm-one/design-system/tokens.css` only under the `.pkm-one` root. Do not override the public PKM/RESTART brand CSS or any ON HOLD modules. All new PKM ONE admin screens should use the same tokens, components, focus states and responsive breakpoints.
 
