@@ -41,3 +41,20 @@
 .pkm-one .feature-table{color:var(--pkm-text)}
 .pkm-one .feature-sidebar,.pkm-one .feature-main{min-width:0}
 @media(max-width:760px){.pkm-one.feature-shell{grid-template-columns:minmax(0,1fr);padding-inline:16px}.pkm-one .feature-nav{flex-direction:row;flex-wrap:wrap}.pkm-one .feature-nav a{padding:8px 12px}}
+
+/* Actual PKM ONE localhost workspace: design only; keep existing JS selectors and auth flow. */
+.pkm-one-workspace{background:var(--pkm-bg);color:var(--pkm-text);min-height:100dvh}
+.pkm-one-workspace main{max-width:1180px}
+.pkm-one-workspace header{background:#111d34;color:#dce7ff}
+.pkm-one-workspace #auth,.pkm-one-workspace article,.pkm-one-workspace dialog{background:var(--pkm-surface);color:var(--pkm-text);border:1px solid var(--pkm-border);border-radius:var(--pkm-radius);box-shadow:0 8px 30px #12203a0b}
+.pkm-one-workspace :is(button,input,select,textarea,nav a){font-family:inherit;border-radius:12px}
+.pkm-one-workspace :is(input,select,textarea){background:#fff;color:var(--pkm-text);border:1px solid #cbd1da}
+.pkm-one-workspace :is(form button,#add){background:var(--pkm-blue);color:#fff;border:0;border-radius:999px}
+.pkm-one-workspace #stats button{background:#edf3ff;color:#214a94;border:1px solid #d9e5ff;border-radius:16px;text-align:left}
+.pkm-one-workspace #stats b{color:#143977}
+.pkm-one-workspace #decision{background:#edf3ff}
+.pkm-one-workspace :is(small,#count,p){color:var(--pkm-muted)}
+.pkm-one-workspace #msg,.pkm-one-workspace #error{color:#a13a22}
+.pkm-one-workspace [hidden]{display:none!important}
+.pkm-one-workspace :is(button,a,input,select,textarea):focus-visible{outline:3px solid var(--pkm-blue);outline-offset:3px}
+@media(max-width:700px){.pkm-one-workspace main{width:min(100% - 32px,1100px)}.pkm-one-workspace #stats,.pkm-one-workspace .filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
