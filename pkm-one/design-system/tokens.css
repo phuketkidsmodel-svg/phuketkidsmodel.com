@@ -9,3 +9,20 @@
 @media(max-width:600px){.pkm-one .pkm-card{padding:16px}}
 @media(prefers-reduced-motion:reduce){.pkm-one *{animation:none!important;transition:none!important}}
 /* Font-face rules must be added after approved WOFF2 assets are verified; do not silently substitute fonts. */
+
+/* PKM ONE admin workspace integration: scoped, no public-site overrides */
+.pkm-one .feature-sidebar,.pkm-one .feature-panel,.pkm-one .feature-card,.pkm-one .feature-stat,.pkm-one .feature-table-wrap,.pkm-one .feature-form,.pkm-one .admin-widget{background:var(--pkm-surface);border:1px solid var(--pkm-border);border-radius:var(--pkm-radius);color:var(--pkm-text);box-shadow:0 5px 22px #15203b08}
+.pkm-one .feature-sidebar{top:16px}
+.pkm-one .feature-sidebar h2,.pkm-one .admin-widget h2{color:var(--pkm-text)}
+.pkm-one .feature-nav a{color:var(--pkm-muted);text-decoration:none;border-radius:12px}
+.pkm-one .feature-nav a:hover,.pkm-one .feature-nav a[aria-current="page"]{background:#eaf0ff;color:#164fca}
+.pkm-one .feature-card p,.pkm-one .feature-panel p,.pkm-one .feature-stat span,.pkm-one .admin-status,.pkm-one .admin-account span,.pkm-one .admin-notifications span,.pkm-one .admin-notifications small,.pkm-one .feature-form label,.pkm-one .feature-field,.pkm-one .feature-table th{color:var(--pkm-muted)}
+.pkm-one .feature-form input,.pkm-one .feature-form select,.pkm-one .feature-form textarea,.pkm-one .feature-toolbar input,.pkm-one .feature-toolbar select{background:#fff;color:var(--pkm-text);border:1px solid #cbd1da;border-radius:12px;padding:10px 12px}
+.pkm-one .feature-status,.pkm-one .feature-chip{background:#f5f7fb;border-color:var(--pkm-border);color:var(--pkm-muted)}
+.pkm-one .feature-table th,.pkm-one .feature-table td,.pkm-one .admin-notifications li{border-bottom-color:var(--pkm-border)}
+.pkm-one .admin-review-button,.pkm-one .admin-password-toggle{background:#f3f6fc;border:1px solid var(--pkm-border);color:var(--pkm-text);border-radius:10px;min-height:40px}
+.pkm-one .admin-review-button:hover:not(:disabled){background:#eaf0ff}
+.pkm-one .admin-growth-bar{background:linear-gradient(180deg,#78a5ff,#3266e9)}
+.pkm-one .feature-card .pill,.pkm-one .feature-panel .pill{border-radius:999px}
+.pkm-one :is(h1,h2,h3,p,a,span,label,button,input,textarea,select){overflow-wrap:break-word}
+@media(max-width:620px){.pkm-one .feature-shell{padding-inline:16px;gap:16px}.pkm-one .feature-sidebar{position:static}.pkm-one .feature-table-wrap{max-width:100%;overflow-x:auto}}
